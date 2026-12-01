@@ -11,7 +11,7 @@ const watcher = genre({ top: 0x3a9ad8, pants: 0x2a3a5a, shoes: 0xffffff, hairC: 
 sitters.forEach(c => c.root.visible = false);
 scene.children.forEach(o => { if (o.userData.wheels && !movers.find(m => m.o === o) && o.position.x > 0 && o.position.z > -8 && o.position.z < 12) o.visible = false; });
 const palm = fireSystem(50, 0.5, 0.2), ball = fireSystem(80, 0.5, 0.32);
-const sparks = Array.from({ length: 110 }, (_, i) => { const s = new THREE.Sprite(glowMat(new THREE.Color(...[[2.8, 1.7, 0.5], [2.8, 0.8, 0.3], [2.6, 2.4, 1.2], [2.2, 0.6, 1.6]][i % 4]))); s.scale.setScalar(0.1); scene.add(s); const a = R(0, 6.3), b = R(-1, 1); return { s, d: new THREE.Vector3(Math.cos(a) * Math.sqrt(1 - b * b), b, Math.sin(a) * Math.sqrt(1 - b * b)), v: R(2.6, 4.2) }; });
+const sparks = Array.from({ length: 110 }, (_, i) => { const s = new THREE.Sprite(glowMat(new THREE.Color(...[[2.8, 1.7, 0.5], [2.8, 0.8, 0.3], [2.6, 2.4, 1.2], [2.2, 0.6, 1.6]][i % 4]))); s.scale.setScalar(0.1); scene.add(s); const a = R(0, 6.3), b = R(-1, 1); return { s, d: new THREE.Vector3(Math.cos(a) * Math.sqrt(1 - b * b), b, Math.sin(a) * Math.sqrt(1 - b * b)), v: R(1.8, 3.0) }; });
 const fireL = new THREE.PointLight(0xff8a30, 0, 6, 2); scene.add(fireL);
 const burstL = new THREE.PointLight(0xffa040, 0, 25, 2); scene.add(burstL);
 
@@ -24,12 +24,12 @@ const flyCurve = new THREE.CubicBezierCurve3(FLY0.clone(), new THREE.Vector3(6.7
 const flyU = t => { const x = clamp((t - T_LAUNCH) / (DURT - T_LAUNCH)), A = 0.3; return x < A ? x * x / (2 * A) / (1 - A / 2) : (x - A / 2) / (1 - A / 2); };
 function flyerPos(t) { if (t < T_LAUNCH) return FLY0.clone(); const p = flyCurve.getPointAt(clamp(flyU(t))); p.y += Math.sin((t - T_LAUNCH) * 2.4) * 0.06 * seg(t, T_LAUNCH + 0.6, T_LAUNCH + 1.2); return p; }
 let ballStart = null;
-const ballPath = t => { const u = clamp((t - T_BALL0) / (T_BURST - T_BALL0)); const p0 = ballStart || new THREE.Vector3(6.1, 1.5, -0.1); const p1 = new THREE.Vector3(6.1, 4.6, 1.6); const m = p0.clone().lerp(p1, 0.5).add(new THREE.Vector3(0, 1.0, 0)); const e = easeOut(u); return p0.clone().multiplyScalar((1 - e) * (1 - e)).addScaledVector(m, 2 * e * (1 - e)).addScaledVector(p1, e * e); };
+const ballPath = t => { const u = clamp((t - T_BALL0) / (T_BURST - T_BALL0)); const p0 = ballStart || new THREE.Vector3(6.1, 1.5, -0.1); const p1 = new THREE.Vector3(4.9, 3.5, 1.2); const m = p0.clone().lerp(p1, 0.5).add(new THREE.Vector3(0, 1.0, 0)); const e = easeOut(u); return p0.clone().multiplyScalar((1 - e) * (1 - e)).addScaledVector(m, 2 * e * (1 - e)).addScaledVector(p1, e * e); };
 
 function subject(t) {
   const h = new THREE.Vector3(HX, 1.0, heroZ(t) - 0.35);
   h.lerp(new THREE.Vector3(HX, 1.0, (heroZ(t) + FG.z) / 2), seg(t, 3.3, 4.2));
-  if (t > T_BALL0 - 0.1) h.lerp(ballPath(Math.min(t, T_BURST)).add(new THREE.Vector3(0, -1.1, 0)), 0.75 * seg(t, T_BALL0 - 0.1, T_BALL0 + 0.35) * (1 - seg(t, T_BURST + 0.5, T_BURST + 1.1)));
+  if (t > T_BALL0 - 0.1) h.lerp(ballPath(Math.min(t, T_BURST)).add(new THREE.Vector3(0, -0.7, 0)), 0.85 * seg(t, T_BALL0 - 0.1, T_BALL0 + 0.35) * (1 - seg(t, T_BURST + 0.5, T_BURST + 1.1)));
   if (t > T_LAUNCH - 0.6) h.lerp(new THREE.Vector3().addVectors(flyerPos(t), new THREE.Vector3(HX, 0.9, heroZ(t))).multiplyScalar(0.5), seg(t, T_LAUNCH - 0.6, T_LAUNCH + 0.4));
   return h; }
 function camTarget(t) { const s = new THREE.Vector3(); for (let k = 0; k < 10; k++) s.add(subject(Math.max(0, t - k * 0.05))); return s.multiplyScalar(0.1); }
@@ -38,7 +38,7 @@ function heroPose(t) {
   const f = -1;
   const d = heroDist(t), A = 0.6, legL = rig(hero).legL; const ph = d / (4 * legL * Math.sin(A)) * Math.PI * 2;
   const wk = 1 - seg(t, TS + 0.25, TSTOP + 0.05);
-  let p = lerpPose(idlePose(t, 0.4), walkPose(ph, A, f), wk);
+  let p = lerpPose(idlePose(t, 0.4), walkPose(ph, A, f), wk); p.turn = wk;
   const so = t > TSTOP - 0.1 ? Math.exp(-(t - TSTOP + 0.1) * 6) * Math.sin((t - TSTOP + 0.1) * 11) : 0; p.lean += -f * 0.12 * so; p.roll += -f * 0.06 * so;
   if (t > T_JUMP && t < T_JUMP + 1.1) { const u = (t - T_JUMP) / 1.1; p = jumpPose(u, 1); }
   return p;
@@ -50,11 +50,11 @@ function frame(t) {
   camera.fov = 52; camera.lookAt(tg); camera.rotateZ(Math.sin(t * 0.8) * 0.008); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   sun.position.copy(tg).addScaledVector(sunDir, 80); sun.target.position.copy(tg);
   walkers.forEach(w => { if (w.cross) { w.c.root.visible = false; return; } const c = w.c; const z = ((w.z0 + w.v * t + 80) % 110 + 110) % 110 - 80; c.root.position.set(w.x, SW, z); billboard(c);
-    const f = screenF(new THREE.Vector3(0, 0, w.v), rig(c).f); applyPose(c, walkPose(w.ph + Math.abs(w.v) * t / (4 * rig(c).legL * Math.sin(0.4)) * 6.28, 0.4, f), f, camYaw(c.root.position) + (w.v > 0 ? 0.5 : -0.5)); face(c, 'happy', t);
+    const f = screenF(new THREE.Vector3(0, 0, w.v), rig(c).f); applyPose(c, Object.assign(walkPose(w.ph + Math.abs(w.v) * t / (4 * rig(c).legL * Math.sin(0.4)) * 6.28, 0.4, f), { turn: 1 }), f, camYaw(c.root.position) + (w.v > 0 ? 0.5 : -0.5)); face(c, 'happy', t);
     c.root.visible = Math.hypot(w.x - camera.position.x, z - camera.position.z) > 1.6 && !(w.x > 0); });
   { const z = heroZ(t), ju = t > T_JUMP && t < T_JUMP + 1.1 ? (t - T_JUMP) / 1.1 : -1; hero.root.position.set(HX, SW + (ju >= 0 ? jumpY(ju) : 0), z); billboard(hero);
     const look = t > T_BALL0 && t < T_BURST + 0.7 ? ballPath(Math.min(t, T_BURST)) : t > T_LAUNCH ? flyerPos(t) : t > 3.6 ? FG.clone().add(new THREE.Vector3(0, 1.2, 0)) : null;
-    let yaw = camYaw(hero.root.position) - 0.6, pitch = 0; if (look) { yaw = Math.atan2(look.x - HX, look.z - z); pitch = -clamp((look.y - 1.4) * 0.2, 0, 0.55); }
+    let yaw = camYaw(hero.root.position) - 1.35, pitch = 0; if (look) { yaw = Math.atan2(look.x - HX, look.z - z); pitch = -clamp((look.y - 1.4) * 0.2, 0, 0.55); }
     applyPose(hero, heroPose(t), t > T_JUMP ? 1 : -1, yaw, pitch);
     face(hero, t < 3.6 ? 'happy' : t < T_BALL0 ? 'neutral' : t < T_BURST + 0.9 ? 'shock' : t < T_LAUNCH ? 'grin' : t < T_JUMP - 0.3 ? 'shock' : 'grin', t); }
   { const c = fireGuy; c.root.position.copy(FG); billboard(c); const f = 1; const rest = idlePose(t, 1); const tt = t - T_THROW;
@@ -64,7 +64,7 @@ function frame(t) {
     if (grow > 0.01) { const hp2 = hp.clone(); palm.update(t, tb => tb > 2.6 && tb < T_BALL0 ? { p: hp2.clone().add(new THREE.Vector3(0, 0.05, 0)), v: new THREE.Vector3() } : null, { size: 0.1 + 0.12 * grow, rise: 0.8, spread: 0.035 }); } else palm.hide();
     fireL.position.copy(hp); fireL.intensity = 3 * grow; if (t < T_BALL0) ballStart = hp.clone(); }
   if (t > T_BALL0 && t < T_BURST + 0.6) ball.update(t, tb => tb > T_BALL0 && tb < T_BURST ? { p: ballPath(tb), v: new THREE.Vector3() } : null, { size: 0.32, rise: 0.25, spread: 0.05, life: 0.45 }); else ball.hide();
-  { const u = (t - T_BURST) / 1.3; sparks.forEach(q => { q.s.visible = u > 0 && u < 1; if (!q.s.visible) return; q.s.position.copy(ballPath(T_BURST)).addScaledVector(q.d, q.v * easeOut(u) * 1.1).add(new THREE.Vector3(0, -1.2 * u * u, 0)); q.s.material.opacity = 1 - u; q.s.scale.setScalar(0.2 * (1 - u * 0.6)); });
+  { const u = (t - T_BURST) / 1.3; sparks.forEach(q => { q.s.visible = u > 0 && u < 1; if (!q.s.visible) return; q.s.position.copy(ballPath(T_BURST)).addScaledVector(q.d, q.v * easeOut(u) * 1.1).add(new THREE.Vector3(0, -1.2 * u * u, 0)); q.s.material.opacity = 1 - u; q.s.scale.setScalar(0.17 * (1 - u * 0.6)); });
     burstL.position.copy(ballPath(T_BURST)); burstL.intensity = u > 0 && u < 1 ? 40 * Math.exp(-u * 5) : 0; }
   { const c = flyer; const p = flyerPos(t); c.root.position.copy(p); billboard(c);
     const dt = 1 / 30, v = flyerPos(t + dt).sub(flyerPos(t - dt)).divideScalar(2 * dt); const f = screenF(v.lengthSq() > 0.01 ? v : new THREE.Vector3(0, 0, 1), rig(c).f);

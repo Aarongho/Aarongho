@@ -17,22 +17,25 @@ function rig(c) {
     return { L, K, shoe, sd: i ? 1 : -1 };
   });
   const torsoTop = c.headY - c.R0 * 0.72;
-  c.rig = { legs, legL, f: 1, hipY: c.legs[0].position.y, torsoTop }; return c.rig;
+  c.rig = { legs, legL, f: 1, hipY: c.legs[0].position.y, torsoTop, armX: c.arms.map(a => a.A.position.x), legX: c.legs.map(L => L.position.x) }; return c.rig;
 }
-const POSE0 = () => ({ hip: [0, 0], knee: [0, 0], sh: [-0.12, 0.12], el: [-0.15, 0.15], lean: 0, dy: 0, roll: 0, sx: 1, sy: 1, hdy: 0 });
+const POSE0 = () => ({ hip: [0, 0], knee: [0, 0], sh: [-0.12, 0.12], el: [-0.15, 0.15], lean: 0, dy: 0, roll: 0, sx: 1, sy: 1, hdy: 0, turn: 0 });
 function lerpPose(a, b, w) { const r = {}; for (const k in a) r[k] = Array.isArray(a[k]) ? a[k].map((x, i) => lerp(x, b[k][i], w)) : lerp(a[k], b[k] ?? a[k], w); return r; }
 // apply after billboard(c): lean pivots at the hips, head follows the neck and tilts
 function applyPose(c, p, f, headYaw = null, headPitch = 0) {
   const r = rig(c); r.f = f;
   r.legs.forEach((g, i) => { g.L.rotation.z = p.hip[i]; g.K.rotation.z = p.knee[i]; g.shoe.rotation.z = -(p.hip[i] + p.knee[i]) * 0.9; g.shoe.scale.x = -g.sd * f; g.L.position.y = r.hipY; });
-  c.arms.forEach((a, i) => { a.A.rotation.z = p.sh[i]; a.F.rotation.z = p.el[i]; });
+  // profile turn (side view while travelling): arms/legs gather to the centre, the far limbs go behind the torso, body slims
+  const tn = p.turn || 0;
+  c.arms.forEach((a, i) => { a.A.rotation.z = p.sh[i]; a.F.rotation.z = p.el[i]; const far = (i ? 1 : -1) === -f; a.A.position.x = lerp(r.armX[i], (far ? -f : f) * 0.025, tn); a.A.position.z = far ? -0.05 * tn : 0.012 * tn; });
+  r.legs.forEach((g, i) => { const far = g.sd === -f; g.L.position.x = lerp(r.legX[i], (far ? -f : f) * 0.02, tn); g.L.position.z = far ? -0.04 * tn : 0; });
   const yaw = c.body.rotation.y, cr = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
-  c.body.rotation.z = p.lean; c.body.scale.set(p.sx, p.sy, 1);
+  c.body.rotation.z = p.lean; c.body.scale.set(p.sx * (1 - 0.14 * tn), p.sy, 1);
   const hy = r.hipY;
   c.body.position.set(0, p.dy, 0).addScaledVector(cr, hy * Math.sin(p.lean)); c.body.position.y += hy * (1 - Math.cos(p.lean));
   const nk = (c.headY - hy) * p.sy;
   c.head.position.set(0, 0, 0).addScaledVector(cr, -nk * Math.sin(p.lean)); c.head.position.y = p.dy + hy + nk * Math.cos(p.lean) + p.hdy;
-  if (headYaw !== null) { const cy = camYaw(c.root.getWorldPosition(new THREE.Vector3())); let d = Math.atan2(Math.sin(headYaw - cy), Math.cos(headYaw - cy)); d = clamp(d, -0.85, 0.85); headLook(c, cy + d, headPitch); }
+  if (headYaw !== null) { const cy = camYaw(c.root.getWorldPosition(new THREE.Vector3())); let d = Math.atan2(Math.sin(headYaw - cy), Math.cos(headYaw - cy)); d = clamp(d, -0.85 - 0.5 * tn, 0.85 + 0.5 * tn); headLook(c, cy + d, headPitch); }
   c.head.rotation.z = p.roll + p.lean * 0.55;
 }
 // energetic cartoon walk (RickClips-style): long strides, strong knee lift, bob down on each contact,
