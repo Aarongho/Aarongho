@@ -1,0 +1,115 @@
+// ================= MOTION LIB: knees, elbows, lean, walk/run/fly/throw, fire particles =================
+// Learned from the RickClips reference: bendy knees, big strides, body leans into motion and bobs per step,
+// head lags and tilts, every action = anticipation -> fast action -> follow-through -> settle.
+const easeIn = x => x * x * x, easeOut = x => 1 - Math.pow(1 - x, 3), easeIO = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const spring = x => x >= 1 ? 1 : 1 - Math.exp(-6 * x) * Math.cos(9 * x); // overshoot + settle
+function rig(c) {
+  if (c.rig) return c.rig;
+  const o = c.o, legL = c.R0 * 2 * 0.8, half = legL / 2;
+  const thW = o.sig ? [0.04, 0.037] : o.minimal ? [0.026, 0.025] : [0.075, 0.066], shW = o.sig ? [0.037, 0.034] : o.minimal ? [0.025, 0.024] : [0.066, 0.058];
+  const col = o.sig ? o.limbC : o.minimal ? 0x141018 : o.pants, lw = o.sig ? 0.006 : o.minimal ? 0.004 : 0.012;
+  const legs = c.legs.map((L, i) => {
+    const [legInk, shoe] = [...L.children]; L.remove(legInk); L.remove(shoe);
+    L.add(inkPart(taperPts(thW[0], thW[1], half + 0.014), col, 0.01, o, lw));
+    const K = new THREE.Group(); K.position.y = -half; L.add(K);
+    K.add(inkPart(taperPts(shW[0], shW[1], half), col, 0.0105, o, lw));
+    K.add(shoe); shoe.position.y = -half + 0.02;
+    return { L, K, shoe, sd: i ? 1 : -1 };
+  });
+  const torsoTop = c.headY - c.R0 * 0.72;
+  c.rig = { legs, legL, f: 1, hipY: c.legs[0].position.y, torsoTop }; return c.rig;
+}
+const POSE0 = () => ({ hip: [0, 0], knee: [0, 0], sh: [-0.12, 0.12], el: [-0.15, 0.15], lean: 0, dy: 0, roll: 0, sx: 1, sy: 1, hdy: 0 });
+function lerpPose(a, b, w) { const r = {}; for (const k in a) r[k] = Array.isArray(a[k]) ? a[k].map((x, i) => lerp(x, b[k][i], w)) : lerp(a[k], b[k] ?? a[k], w); return r; }
+// apply after billboard(c): lean pivots at the hips, head follows the neck and tilts
+function applyPose(c, p, f, headYaw = null, headPitch = 0) {
+  const r = rig(c); r.f = f;
+  r.legs.forEach((g, i) => { g.L.rotation.z = p.hip[i]; g.K.rotation.z = p.knee[i]; g.shoe.rotation.z = -(p.hip[i] + p.knee[i]) * 0.9; g.shoe.scale.x = -g.sd * f; g.L.position.y = r.hipY; });
+  c.arms.forEach((a, i) => { a.A.rotation.z = p.sh[i]; a.F.rotation.z = p.el[i]; });
+  const yaw = c.body.rotation.y, cr = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+  c.body.rotation.z = p.lean; c.body.scale.set(p.sx, p.sy, 1);
+  const hy = r.hipY;
+  c.body.position.set(0, p.dy, 0).addScaledVector(cr, hy * Math.sin(p.lean)); c.body.position.y += hy * (1 - Math.cos(p.lean));
+  const nk = (c.headY - hy) * p.sy;
+  c.head.position.set(0, 0, 0).addScaledVector(cr, -nk * Math.sin(p.lean)); c.head.position.y = p.dy + hy + nk * Math.cos(p.lean) + p.hdy;
+  if (headYaw !== null) { const cy = camYaw(c.root.getWorldPosition(new THREE.Vector3())); let d = Math.atan2(Math.sin(headYaw - cy), Math.cos(headYaw - cy)); d = clamp(d, -0.85, 0.85); headLook(c, cy + d, headPitch); }
+  c.head.rotation.z = p.roll + p.lean * 0.55;
+}
+// energetic cartoon walk (RickClips-style): long strides, strong knee lift, bob down on each contact,
+// torso squash on contact, small forward/back rock per step, head bobs a beat later (lag)
+function walkPose(ph, A, f, run = 0) {
+  const p = POSE0();
+  for (let i = 0; i < 2; i++) { const s = Math.sin(ph + i * Math.PI), co = Math.cos(ph + i * Math.PI);
+    p.hip[i] = f * (A * s + 0.06);
+    p.knee[i] = -f * (0.1 + (1.35 + run * 0.9) * A * Math.pow(Math.max(0, co), 1.2) + (s < -0.2 ? 0.25 * A * (-s) : 0));
+    p.sh[i] = (i ? 0.12 : -0.12) - f * A * (1.05 + run * 0.8) * s;
+    p.el[i] = f * (0.3 + 0.45 * A + run * 0.9 + 0.35 * Math.max(0, s));
+  }
+  const c2 = Math.abs(Math.cos(ph)), lagc = Math.abs(Math.cos(ph - 0.55));
+  p.dy = -0.045 * (A / 0.45) * (1 - c2) + run * 0.035 * c2;
+  p.sy = 1 - 0.035 * (1 - c2); p.sx = 1 + 0.025 * (1 - c2);
+  p.hdy = -0.03 * (A / 0.45) * (1 - lagc) + 0.03 * (A / 0.45) * (1 - c2);
+  p.lean = -f * (0.08 + 0.22 * run) - f * 0.04 * Math.cos(2 * ph);
+  p.roll = -f * 0.05 * Math.sin(2 * ph - 0.6) + f * 0.03;
+  return p;
+}
+function jumpPose(u, f) { // u: 0..1 over the jump (crouch .25, air .5, land .25)
+  const C = crouchPose(f, 0.8), S = POSE0(); S.sy = 1.12; S.sx = 0.92; S.sh = [-2.7, 2.7]; S.el = [-0.3, 0.3]; S.hip = [f * 0.1, -f * 0.1]; S.knee = [-f * 0.6, -f * 0.6];
+  const T = POSE0(); T.sh = [-2.5, 2.5]; T.el = [-0.6, 0.6]; T.hip = [f * 0.6, f * 0.4]; T.knee = [-f * 1.3, -f * 1.1]; T.sy = 1.0;
+  const L = crouchPose(f, 0.6); L.sy = 0.88; L.sx = 1.08; L.sh = [-1.2, 1.2];
+  if (u < 0.22) return lerpPose(POSE0(), C, easeIO(u / 0.22));
+  if (u < 0.32) return lerpPose(C, S, easeOut((u - 0.22) / 0.1));
+  if (u < 0.72) return lerpPose(S, T, easeIO((u - 0.32) / 0.4));
+  if (u < 0.8) return lerpPose(T, L, easeIn((u - 0.72) / 0.08));
+  return lerpPose(L, POSE0(), spring((u - 0.8) / 0.2));
+}
+const jumpY = u => u < 0.3 || u > 0.78 ? 0 : 0.55 * Math.sin(Math.PI * (u - 0.3) / 0.48);
+function idlePose(t, ph = 0) { const p = POSE0(); p.dy = Math.sin(t * 2.1 + ph) * 0.005; p.sh = [-0.12 - Math.sin(t * 1.3 + ph) * 0.03, 0.12 + Math.sin(t * 1.1 + ph) * 0.03]; p.roll = Math.sin(t * 0.9 + ph) * 0.03; p.knee = [-0.04, 0.04]; return p; }
+function crouchPose(f, k = 1) { const p = POSE0(); p.hip = [f * 0.55 * k, f * 0.35 * k]; p.knee = [-f * 1.1 * k, -f * 0.9 * k]; p.dy = -0.1 * k; p.lean = -f * 0.25 * k; p.sh = [-f * 0.8 * k - 0.1, -f * 0.8 * k + 0.1]; p.el = [f * 0.5, f * 0.5]; p.sy = 1 - 0.06 * k; p.sx = 1 + 0.04 * k; return p; }
+function flyPose(vel, t, f, ph = 0) {
+  const p = POSE0(); const hs = Math.hypot(vel.x, vel.z), vs = vel.y, k = clamp(hs / 5), up = clamp(vs / 4, -1, 1);
+  p.lean = -f * (0.12 + 1.05 * k * (1 - Math.max(0, up) * 0.6));
+  const fl = Math.sin(t * 3.2 + ph) * 0.07;
+  p.hip = [-f * (0.15 + 0.25 * k) + fl, -f * (0.35 + 0.25 * k) - fl]; p.knee = [-f * (0.25 + 0.3 * k), -f * (0.55 + 0.25 * k)];
+  // leading arm reaches forward/up (superhero), the other trails along the body
+  const lead = f > 0 ? 1 : 0; p.sh[lead] = f * (2.2 + 0.5 * k); p.el[lead] = f * 0.1; p.sh[1 - lead] = -f * (0.25 + 0.35 * k) + fl; p.el[1 - lead] = -f * 0.25;
+  p.roll = -f * 0.15 * k; p.sy = 1 + 0.06 * k; p.sx = 1 - 0.04 * k;
+  return p;
+}
+// throw keyposes (ti = throwing arm index)
+function throwPoses(f) {
+  const ti = f > 0 ? 0 : 1, oi = 1 - ti;
+  const W = POSE0(); W.lean = f * 0.2; W.sh[ti] = -f * 2.0; W.el[ti] = -f * 0.9; W.sh[oi] = f * 0.7; W.el[oi] = f * 0.4; W.hip = [-f * 0.15, f * 0.25]; W.knee = [-f * 0.35, -f * 0.2]; W.dy = -0.05; W.roll = f * 0.12; W.sy = 0.96;
+  const X = POSE0(); X.lean = -f * 0.3; X.sh[ti] = f * 2.1; X.el[ti] = f * 0.15; X.sh[oi] = -f * 0.7; X.el[oi] = -f * 0.3; X.hip = [f * 0.35, -f * 0.3]; X.knee = [-f * 0.15, -f * 0.45]; X.dy = -0.03; X.roll = -f * 0.15; X.sy = 1.05;
+  const F = POSE0(); F.lean = -f * 0.22; F.sh[ti] = f * 1.2; F.el[ti] = f * 0.6; F.sh[oi] = -f * 0.4; F.el[oi] = -f * 0.4; F.hip = [f * 0.3, -f * 0.25]; F.knee = [-f * 0.2, -f * 0.4]; F.dy = -0.04; F.roll = -f * 0.08;
+  return { W, X, F, ti };
+}
+// t relative to the throw start; returns pose; release happens at T_REL
+const T_WIND = 0.45, T_REL = 0.6, T_FOL = 0.82, T_END = 1.5;
+function throwPose(tt, f, rest) {
+  const { W, X, F } = throwPoses(f);
+  if (tt <= 0) return rest;
+  if (tt < T_WIND) return lerpPose(rest, W, easeIO(tt / T_WIND));
+  if (tt < T_REL) return lerpPose(W, X, easeIn((tt - T_WIND) / (T_REL - T_WIND)));
+  if (tt < T_FOL) return lerpPose(X, F, easeOut((tt - T_REL) / (T_FOL - T_REL)));
+  return lerpPose(F, rest, spring((tt - T_FOL) / (T_END - T_FOL)));
+}
+function handPos(c, i, out = new THREE.Vector3()) { c.root.updateMatrixWorld(true); return c.arms[i].F.localToWorld(out.set(0, -0.25, 0.06)); }
+function screenF(vel, prev = 1) { const cr = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0); const d = vel.dot(cr), sp = vel.length(); if (sp < 1e-4 || Math.abs(d) < 0.25 * sp) return prev; return d > 0 ? 1 : -1; }
+
+// ---------- fire particles (deterministic per frame) ----------
+const fireTex = (() => { const [c, g] = cvs(64, 64); const gr = g.createRadialGradient(32, 34, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.75)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return tex(c); })();
+function fireSystem(n, life = 0.55, size = 0.16) {
+  const sp = Array.from({ length: n }, (_, i) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: fireTex, color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); scene.add(m); return { m, off: i / n * life, j: new THREE.Vector3(R(-1, 1), R(0.6, 1.4), R(-1, 1)), ph: R(0, 6.3) }; });
+  const C0 = new THREE.Color(3.0, 2.6, 1.6), C1 = new THREE.Color(2.6, 1.1, 0.25), C2 = new THREE.Color(1.3, 0.25, 0.05), C3 = new THREE.Color(0.08, 0.03, 0.03);
+  return {
+    // emit(tb) -> {p: world position at birth, v: emitter velocity} or null when not emitting
+    update(t, emit, o = {}) { const L = o.life || life, S = (o.size || size), spread = o.spread ?? 0.05, rise = o.rise ?? 0.7, drag = o.drag ?? 0.35;
+      sp.forEach(q => { const age = ((t - q.off) % L + L) % L, tb = t - age, e = emit(tb); if (!e) { q.m.visible = false; return; } q.m.visible = true; const u = age / L;
+        q.m.position.copy(e.p).addScaledVector(e.v || v3.set(0, 0, 0), age * drag).add(new THREE.Vector3(q.j.x * spread * (1 + u * 2) + Math.sin(t * 9 + q.ph) * 0.02 * u, q.j.y * rise * age, q.j.z * spread * (1 + u * 2)));
+        const col = u < 0.3 ? C0.clone().lerp(C1, u / 0.3) : u < 0.75 ? C1.clone().lerp(C2, (u - 0.3) / 0.45) : C2.clone().lerp(C3, (u - 0.75) / 0.25);
+        q.m.material.color.copy(col).multiplyScalar(o.gain ?? 1); q.m.material.opacity = (u < 0.06 ? u / 0.06 : 1) * Math.pow(1 - u, 0.6);
+        q.m.scale.setScalar(S * (u < 0.15 ? 0.6 + u / 0.15 * 0.6 : 1.2 - (u - 0.15) * 0.8)); }); },
+    hide() { sp.forEach(q => q.m.visible = false); }
+  };
+}
