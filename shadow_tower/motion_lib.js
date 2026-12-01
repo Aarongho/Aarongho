@@ -12,23 +12,44 @@ function rig(c) {
     const [legInk, shoe] = [...L.children]; L.remove(legInk); L.remove(shoe);
     L.add(inkPart(taperPts(thW[0], thW[1], half + 0.014), col, 0.01, o, lw));
     const K = new THREE.Group(); K.position.y = -half; L.add(K);
-    K.add(inkPart(taperPts(shW[0], shW[1], half), col, 0.0105, o, lw));
-    K.add(shoe); shoe.position.y = -half + 0.02;
-    return { L, K, shoe, sd: i ? 1 : -1 };
+    K.add(inkPart(taperPts(shW[0], shW[1], half - 0.035), col, 0.0105, o, lw));
+    // side-view sneaker (points +x, ankle at origin): rounded toe box, heel, white sole with toe spring, laces
+    const sh = new THREE.Group(); const S2 = (x, y) => new THREE.Vector2(x, y);
+    const up = new THREE.Shape(); up.moveTo(-0.062, -0.012); up.quadraticCurveTo(-0.072, 0.03, -0.05, 0.058); up.quadraticCurveTo(-0.02, 0.078, 0.012, 0.062); up.quadraticCurveTo(0.05, 0.05, 0.085, 0.038); up.quadraticCurveTo(0.122, 0.022, 0.118, -0.004); up.lineTo(-0.062, -0.012);
+    sh.add(inkPart(up.getPoints(10), o.minimal ? 0x141018 : o.shoes, 0.02, o, o.minimal ? 0.004 : 0.007));
+    const so = new THREE.Shape(); so.moveTo(-0.07, -0.006); so.lineTo(0.112, -0.006); so.quadraticCurveTo(0.135, -0.004, 0.13, -0.02); so.quadraticCurveTo(0.12, -0.034, 0.1, -0.034); so.lineTo(-0.06, -0.034); so.quadraticCurveTo(-0.076, -0.032, -0.074, -0.018); so.lineTo(-0.07, -0.006);
+    sh.add(inkPart(so.getPoints(8), 0xffffff, 0.0205, o, 0.005));
+    if (!o.minimal) for (let k = 0; k < 3; k++) { const lc = new THREE.Mesh(new THREE.PlaneGeometry(0.022, 0.007), new THREE.MeshBasicMaterial({ color: 0xffffff })); lc.position.set(0.008 + k * 0.022, 0.058 - k * 0.007, 0.0215); lc.rotation.z = -0.35; sh.add(lc); }
+    K.add(sh); sh.position.y = -half + 0.04;
+    return { L, K, shoe: sh, sd: i ? 1 : -1 };
   });
+  // cleaner profile mitten: oval palm, thumb on the front-top, tiny finger line (replaces the round ball + blob thumb)
+  c.arms.forEach(a => { const kids = [...a.F.children]; kids.slice(1).forEach(k => a.F.remove(k));
+    const hg = new THREE.Group(); hg.position.y = -0.245; a.F.add(hg); const hc = o.handC || 0xfdf9f6;
+    const pal = new THREE.Shape(); pal.absellipse(0, 0, 0.036, 0.046, 0, Math.PI * 2, false, 0); hg.add(inkPart(pal.getPoints(24), hc, 0.043, o, o.sig ? 0.007 : 0.009));
+    const th = new THREE.Shape(); th.absellipse(0.03, 0.012, 0.016, 0.024, 0, Math.PI * 2, false, -0.5); hg.add(inkPart(th.getPoints(16), hc, 0.0428, o, o.sig ? 0.006 : 0.008));
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.004, 0.03), o.inkM || INKW); fl.position.set(-0.01, -0.012, 0.0445); fl.rotation.z = 0.15; hg.add(fl); });
+  const shared = new Set([o.inkM, typeof INKW !== 'undefined' ? INKW : null, typeof PAPERW !== 'undefined' ? PAPERW : null, typeof PSHADOW !== 'undefined' ? PSHADOW : null]);
+  const fills = g => { const out = []; g.traverse(m => { if (m.isMesh && m.material && !shared.has(m.material) && m.material.color) { m.material = m.material.clone(); out.push({ m: m.material, c: m.material.color.clone() }); } }); return out; };
+  legs.forEach(g => g.fills = fills(g.L)); c.arms.forEach(a => a.fills = fills(a.A));
   const torsoTop = c.headY - c.R0 * 0.72;
-  c.rig = { legs, legL, f: 1, hipY: c.legs[0].position.y, torsoTop, armX: c.arms.map(a => a.A.position.x), legX: c.legs.map(L => L.position.x) }; return c.rig;
+  c.rig = { legs, legL, half, f: 1, hipY: c.legs[0].position.y, torsoTop, armX: c.arms.map(a => a.A.position.x), legX: c.legs.map(L => L.position.x) }; return c.rig;
 }
-const POSE0 = () => ({ hip: [0, 0], knee: [0, 0], sh: [-0.12, 0.12], el: [-0.15, 0.15], lean: 0, dy: 0, roll: 0, sx: 1, sy: 1, hdy: 0, turn: 0 });
+const POSE0 = () => ({ hip: [0, 0], knee: [0, 0], foot: [0, 0], sh: [-0.12, 0.12], el: [-0.15, 0.15], lean: 0, dy: 0, roll: 0, sx: 1, sy: 1, hdy: 0, turn: 0, ground: 0 });
 function lerpPose(a, b, w) { const r = {}; for (const k in a) r[k] = Array.isArray(a[k]) ? a[k].map((x, i) => lerp(x, b[k][i], w)) : lerp(a[k], b[k] ?? a[k], w); return r; }
 // apply after billboard(c): lean pivots at the hips, head follows the neck and tilts
 function applyPose(c, p, f, headYaw = null, headPitch = 0) {
+  p = Object.assign(POSE0(), p);
   const r = rig(c); r.f = f;
-  r.legs.forEach((g, i) => { g.L.rotation.z = p.hip[i]; g.K.rotation.z = p.knee[i]; g.shoe.rotation.z = -(p.hip[i] + p.knee[i]) * 0.9; g.shoe.scale.x = -g.sd * f; g.L.position.y = r.hipY; });
+  r.legs.forEach((g, i) => { g.L.rotation.z = p.hip[i]; g.K.rotation.z = p.knee[i]; g.shoe.rotation.z = -(p.hip[i] + p.knee[i] + p.lean) + f * (p.foot ? p.foot[i] : 0); g.shoe.scale.x = f; g.L.position.y = r.hipY; });
+  // ground solve: the lowest foot rests on the ground -> natural bob, no floating or sinking feet
+  const reach = i => ((r.half + 0.014) * Math.cos(p.lean + p.hip[i]) + (r.half - 0.01) * Math.cos(p.lean + p.hip[i] + p.knee[i])) * p.sy;
+  const dyG = Math.max(reach(0), reach(1)) - (2 * r.half + 0.004);
+  p = Object.assign({}, p, { dy: p.dy + (p.ground || 0) * dyG });
   // profile turn (side view while travelling): arms/legs gather to the centre, the far limbs go behind the torso, body slims
   const tn = p.turn || 0;
-  c.arms.forEach((a, i) => { a.A.rotation.z = p.sh[i]; a.F.rotation.z = p.el[i]; const far = (i ? 1 : -1) === -f; a.A.position.x = lerp(r.armX[i], (far ? -f : f) * 0.025, tn); a.A.position.z = far ? -0.05 * tn : 0.012 * tn; });
-  r.legs.forEach((g, i) => { const far = g.sd === -f; g.L.position.x = lerp(r.legX[i], (far ? -f : f) * 0.02, tn); g.L.position.z = far ? -0.04 * tn : 0; });
+  c.arms.forEach((a, i) => { a.A.rotation.z = p.sh[i]; a.F.rotation.z = p.el[i]; a.F.scale.x = tn > 0.3 ? -f * (i ? 1 : -1) : 1; const far = (i ? 1 : -1) === -f; a.A.position.x = lerp(r.armX[i], (far ? -f : f) * 0.02, tn); a.A.position.z = far ? -0.05 * tn : 0.012 * tn; a.fills.forEach(q => q.m.color.copy(q.c).multiplyScalar(far ? 1 - 0.3 * tn : 1)); });
+  r.legs.forEach((g, i) => { const far = g.sd === -f; g.L.position.x = lerp(r.legX[i], (far ? -f : f) * 0.018, tn); g.L.position.z = far ? -0.04 * tn : 0; g.fills.forEach(q => q.m.color.copy(q.c).multiplyScalar(far ? 1 - 0.38 * tn : 1)); });
   const yaw = c.body.rotation.y, cr = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
   c.body.rotation.z = p.lean; c.body.scale.set(p.sx * (1 - 0.14 * tn), p.sy, 1);
   const hy = r.hipY;
@@ -41,18 +62,20 @@ function applyPose(c, p, f, headYaw = null, headPitch = 0) {
 // energetic cartoon walk (RickClips-style): long strides, strong knee lift, bob down on each contact,
 // torso squash on contact, small forward/back rock per step, head bobs a beat later (lag)
 function walkPose(ph, A, f, run = 0) {
-  const p = POSE0();
+  const p = POSE0(); p.ground = 1;
   for (let i = 0; i < 2; i++) { const s = Math.sin(ph + i * Math.PI), co = Math.cos(ph + i * Math.PI);
-    p.hip[i] = f * (A * s + 0.06);
-    p.knee[i] = -f * (0.1 + (1.35 + run * 0.9) * A * Math.pow(Math.max(0, co), 1.2) + (s < -0.2 ? 0.25 * A * (-s) : 0));
-    p.sh[i] = (i ? 0.12 : -0.12) - f * A * (1.05 + run * 0.8) * s;
-    p.el[i] = f * (0.3 + 0.45 * A + run * 0.9 + 0.35 * Math.max(0, s));
+    p.hip[i] = f * (A * s + 0.05 + (co > 0 ? 0.12 * A * co : 0));
+    p.knee[i] = -f * (0.08 + (1.65 + run * 0.8) * A * Math.pow(Math.max(0, co), 1.1) + (s < -0.3 ? 0.2 * A * (-s) : 0));
+    // heel strike (toe up) -> flat -> toe-off (heel up) -> toe lifts through the swing
+    p.foot[i] = co > 0 ? lerp(-0.55, 0.3, (s + 1) / 2) : (s > 0.55 ? 0.3 * (s - 0.55) / 0.45 : s < -0.55 ? -0.55 * (-s - 0.55) / 0.45 : 0);
+    p.sh[i] = (i ? 0.1 : -0.1) - f * A * (0.72 + run * 0.9) * s;
+    p.el[i] = f * (0.38 + run * 0.9 + 0.3 * Math.max(0, s));
   }
   const c2 = Math.abs(Math.cos(ph)), lagc = Math.abs(Math.cos(ph - 0.55));
-  p.dy = -0.045 * (A / 0.45) * (1 - c2) + run * 0.035 * c2;
-  p.sy = 1 - 0.035 * (1 - c2); p.sx = 1 + 0.025 * (1 - c2);
-  p.hdy = -0.03 * (A / 0.45) * (1 - lagc) + 0.03 * (A / 0.45) * (1 - c2);
-  p.lean = -f * (0.08 + 0.22 * run) - f * 0.04 * Math.cos(2 * ph);
+  p.dy = run * 0.04 * c2;
+  p.sy = 1 - 0.03 * (1 - c2); p.sx = 1 + 0.02 * (1 - c2);
+  p.hdy = -0.025 * (1 - lagc) + 0.02 * (1 - c2);
+  p.lean = -f * (0.07 + 0.22 * run) - f * 0.035 * Math.cos(2 * ph);
   p.roll = -f * 0.05 * Math.sin(2 * ph - 0.6) + f * 0.03;
   return p;
 }
