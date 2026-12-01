@@ -16,9 +16,9 @@ const fireL = new THREE.PointLight(0xff8a30, 0, 6, 2); scene.add(fireL);
 const burstL = new THREE.PointLight(0xffa040, 0, 25, 2); scene.add(burstL);
 
 const HX = 5.9, FG = new THREE.Vector3(6.35, SW, -0.25), FLY0 = new THREE.Vector3(6.8, SW, -1.35);
-const V = 1.45, TS = 3.5, TSTOP = 4.15;
+const V = 1.0, TS = 3.5, TSTOP = 4.15;
 const heroDist = t => t < TS ? V * t : t < TSTOP ? V * TS + V * (TSTOP - TS) * (1 - Math.pow(1 - (t - TS) / (TSTOP - TS), 2)) / 2 : V * TS + V * (TSTOP - TS) / 2;
-const heroZ = t => 6.5 - heroDist(t);
+const heroZ = t => 4.78 - heroDist(t);
 const T_THROW = 4.0, T_BALL0 = T_THROW + T_REL, T_BURST = T_BALL0 + 0.85, T_LAUNCH = 6.45, T_JUMP = 8.7;
 const flyCurve = new THREE.CubicBezierCurve3(FLY0.clone(), new THREE.Vector3(6.7, 2.0, -1.3), new THREE.Vector3(6.4, 3.2, -0.2), new THREE.Vector3(5.6, 3.4, 1.6));
 const flyU = t => { const x = clamp((t - T_LAUNCH) / (DURT - T_LAUNCH)), A = 0.3; return x < A ? x * x / (2 * A) / (1 - A / 2) : (x - A / 2) / (1 - A / 2); };
@@ -36,9 +36,11 @@ function camTarget(t) { const s = new THREE.Vector3(); for (let k = 0; k < 10; k
 
 function heroPose(t) {
   const f = -1;
-  const d = heroDist(t), A = 0.6, legL = rig(hero).legL; const ph = d / (4 * legL * Math.sin(A)) * Math.PI * 2;
-  const wk = 1 - seg(t, TS + 0.25, TSTOP + 0.05);
-  let p = lerpPose(idlePose(t, 0.4), walkPose(ph, A, f), wk); p.turn = wk;
+  const d = heroDist(t);
+  const wk = 1 - seg(t, TSTOP - 0.05, TSTOP + 0.35);
+  // walk to a stop: keep the IK walk until the feet come together, then blend to idle
+  const dd = d;
+  let p = lerpPose(idlePose(t, 0.4), walkIK(hero, dd, f, { stride: 0.62, turn: 1 }), wk); p.turn = wk;
   const so = t > TSTOP - 0.1 ? Math.exp(-(t - TSTOP + 0.1) * 6) * Math.sin((t - TSTOP + 0.1) * 11) : 0; p.lean += -f * 0.12 * so; p.roll += -f * 0.06 * so;
   if (t > T_JUMP && t < T_JUMP + 1.1) { const u = (t - T_JUMP) / 1.1; p = jumpPose(u, 1); }
   return p;
@@ -50,7 +52,7 @@ function frame(t) {
   camera.fov = 52; camera.lookAt(tg); camera.rotateZ(Math.sin(t * 0.8) * 0.008); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   sun.position.copy(tg).addScaledVector(sunDir, 80); sun.target.position.copy(tg);
   walkers.forEach(w => { if (w.cross) { w.c.root.visible = false; return; } const c = w.c; const z = ((w.z0 + w.v * t + 80) % 110 + 110) % 110 - 80; c.root.position.set(w.x, SW, z); billboard(c);
-    const f = screenF(new THREE.Vector3(0, 0, w.v), rig(c).f); applyPose(c, Object.assign(walkPose(w.ph + Math.abs(w.v) * t / (4 * rig(c).legL * Math.sin(0.4)) * 6.28, 0.4, f), { turn: 1 }), f, camYaw(c.root.position) + (w.v > 0 ? 0.5 : -0.5)); face(c, 'happy', t);
+    const f = screenF(new THREE.Vector3(0, 0, w.v), rig(c).f); applyPose(c, walkIK(c, w.ph * 0.1 + Math.abs(w.v) * t, f, { stride: 0.6 }), f, camYaw(c.root.position) + (w.v > 0 ? 0.5 : -0.5)); face(c, 'happy', t);
     c.root.visible = Math.hypot(w.x - camera.position.x, z - camera.position.z) > 1.6 && !(w.x > 0); });
   { const z = heroZ(t), ju = t > T_JUMP && t < T_JUMP + 1.1 ? (t - T_JUMP) / 1.1 : -1; hero.root.position.set(HX, SW + (ju >= 0 ? jumpY(ju) : 0), z); billboard(hero);
     const look = t > T_BALL0 && t < T_BURST + 0.7 ? ballPath(Math.min(t, T_BURST)) : t > T_LAUNCH ? flyerPos(t) : t > 3.6 ? FG.clone().add(new THREE.Vector3(0, 1.2, 0)) : null;

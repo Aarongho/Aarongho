@@ -139,3 +139,47 @@ function fireSystem(n, life = 0.55, size = 0.16) {
     hide() { sp.forEach(q => q.m.visible = false); }
   };
 }
+
+// ================= IK WALK (planted feet, no sliding) =================
+// Each foot follows a step path in the character's frame: stance (60 %) = locked to the ground while the body
+// passes over it (heel strike -> flat -> heel rise on the toe), swing (40 %) = smooth arc forward, toe lifts, lands heel first.
+// Hip and knee angles come from 2-bone IK; hip height = what the legs can reach (natural bob).
+function legIK(dx, dy, L1, L2, f) { // dx,dy: ankle target relative to the hip in the body plane (dy < 0)
+  let d = Math.hypot(dx, dy); d = Math.min(d, (L1 + L2) * 0.999); d = Math.max(d, Math.abs(L1 - L2) + 1e-3);
+  const a = Math.atan2(dx, -dy);
+  const b = Math.acos(clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1));
+  const g = Math.acos(clamp((L1 * L1 + L2 * L2 - d * d) / (2 * L1 * L2), -1, 1));
+  return { hip: a + f * b, knee: -f * (Math.PI - g) };
+}
+function footCycle(u, Ls) { // u in [0,1): returns {x (forward), y (ankle lift), a (toe-up angle)}
+  const ST = 0.6, HEEL = 0.065, TOE = 0.115;
+  if (u < ST) { const w = u / ST; const x = Ls * (0.3 - 0.6 * w) / 1; // locked: moves back relative to the hip
+    let a = 0; if (w < 0.15) a = 0.28 * Math.pow(1 - w / 0.15, 2); else if (w > 0.72) a = -0.55 * Math.pow((w - 0.72) / 0.28, 1.6);
+    const y = a > 0 ? HEEL * Math.sin(a) : TOE * Math.sin(-a); return { x, y, a }; }
+  const w = (u - ST) / (1 - ST), e = easeIO(w);
+  const x = Ls * (-0.3 + 0.6 * e);
+  const a = lerp(-0.55, 0.28, easeIO(clamp(w * 1.15))) ;
+  const lift = 0.085 * Math.pow(Math.sin(Math.PI * Math.min(1, w * 1.08)), 1.3);
+  const y = lift + (a < 0 ? TOE * Math.sin(-a) : HEEL * Math.sin(a)) * (1 - Math.sin(Math.PI * w));
+  return { x, y, a };
+}
+function walkIK(c, dist, f, o = {}) {
+  const r = rig(c), Ls = o.stride || 0.62, L1 = r.half + 0.014, L2 = r.half - 0.04, ankleH = 0.034;
+  const lean = -f * (o.lean ?? 0.06);
+  const cyc = dist / Ls;
+  const feet = [0, 0.5].map(off => footCycle(((cyc + off) % 1 + 1) % 1, Ls));
+  const hipH = d2 => { const fs = [0, 0.5].map(off => footCycle((((d2 / Ls) + off) % 1 + 1) % 1, Ls)); let h = r.hipY - 0.012; fs.forEach(ft => { const lim = ankleH + ft.y + Math.sqrt(Math.max(0, Math.pow((L1 + L2) * 0.975, 2) - ft.x * ft.x)); h = Math.min(h, lim); }); return h; };
+  const H = hipH(dist);
+  const p = POSE0(); p.lean = lean; p.turn = o.turn ?? 1;
+  feet.forEach((ft, i) => { // target relative to the hip, rotated into the leaning body frame
+    const tx = f * ft.x, ty = (ankleH + ft.y) - H; const cl = Math.cos(-lean), sl = Math.sin(-lean);
+    const lx = tx * cl - ty * sl, ly = tx * sl + ty * cl; const s = legIK(lx, ly, L1, L2, f);
+    p.hip[i] = s.hip; p.knee[i] = s.knee; p.foot[i] = ft.a; });
+  p.dy = H - r.hipY;
+  // arms swing opposite to the legs, elbows softly bent forward
+  for (let i = 0; i < 2; i++) { const other = feet[1 - i]; const sw = other.x / (0.3 * Ls); p.sh[i] = (i ? 0.08 : -0.08) + f * 0.42 * sw; p.el[i] = f * (0.32 + 0.18 * Math.max(0, sw)); }
+  // head lags the body bob a little, tiny rock per step
+  p.hdy = (hipH(dist - 0.06) - H) * 0.7;
+  p.roll = -f * 0.035 * Math.sin(cyc * Math.PI * 4 - 0.6) + f * 0.02;
+  return p;
+}

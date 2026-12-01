@@ -5,12 +5,12 @@ def noise(d): return rng.standard_normal(int(d*SR))
 def step(a=0.25):
     n=int(0.09*SR); x=np.arange(n)/SR; return a*(lpf(noise(0.09),900)*np.exp(-x*45)+0.6*np.sin(2*np.pi*90*x)*np.exp(-x*40))
 # footsteps from the walk phase (same formula as the engine)
-V,TS,TSTOP=1.45,3.5,4.15
+V,TS,TSTOP=1.0,3.5,4.15
 def dist(t): return V*t if t<TS else (V*TS+V*(TSTOP-TS)*(1-(1-(t-TS)/(TSTOP-TS))**2)/2 if t<TSTOP else V*TS+V*(TSTOP-TS)/2)
-cyc=4*0.4*math.sin(0.6); k=0; tt=np.arange(0,4.3,1/600); ds=np.array([dist(x) for x in tt])
-for k in range(30):
-    d=cyc*(0.25+k*0.5); idx=np.searchsorted(ds,d)
-    if idx<len(tt) and ds[-1]>d: place(sfx,step(0.22+0.05*(k%2)),tt[idx])
+tt=np.arange(0,4.3,1/600); ds=np.array([dist(x) for x in tt])
+for k in range(1,40):
+    d=0.31*k; idx=np.searchsorted(ds,d)
+    if ds[-1]>d: place(sfx,step(0.2+0.05*(k%2)),tt[idx])
 # light bouncy music
 beat=60/116; prog=[[60,64,67],[65,69,72],[67,71,74],[64,67,71]]
 for k in range(int(10/(beat/2))):
