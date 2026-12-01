@@ -222,9 +222,49 @@ function fifth(){let g='';
  s+=`<text x="0" y="-150" font-family="F" font-size="120" fill="#f4f4ff" opacity=".12" text-anchor="middle">?</text>`;
  return s;}
 
+
+// ---------- TINY DEITY (floating spirit) ----------
+function deity(){
+ defs+=`<radialGradient id="rk3" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#e8d6b8"/><stop offset=".6" stop-color="#c2a983"/><stop offset="1" stop-color="#8f7a61"/></radialGradient>
+ <radialGradient id="aura"><stop offset="0" stop-color="#8dffb4" stop-opacity=".55"/><stop offset="1" stop-color="#8dffb4" stop-opacity="0"/></radialGradient>`;
+ let s=`<circle cx="0" cy="-330" r="190" fill="url(#aura)"/>`;
+ let g='';
+ const y0=-300;
+ // tail with leaf
+ g+=`<path d="M-40 ${y0+60} Q-85 ${y0+70} -95 ${y0+40}" stroke="${P}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M-95 ${y0+40} Q-120 ${y0+10} -100 ${y0} Q-85 ${y0+20} -95 ${y0+40}Z" fill="#5fd38a" stroke="${P}" stroke-width="4"/>`;
+ // tiny body
+ g+=`<ellipse cx="0" cy="${y0+55}" rx="52" ry="44" fill="url(#rk3)" stroke="${P}" stroke-width="6"/>`;
+ g+=`<path d="M-25 ${y0+40} q8 -6 16 0 M10 ${y0+62} q8 -6 16 0" stroke="#9a8468" stroke-width="4" fill="none"/>`;
+ // stubby legs
+ for(const x of [-34,-12,12,34]) g+=`<ellipse cx="${x}" cy="${y0+96}" rx="12" ry="14" fill="#a8916f" stroke="${P}" stroke-width="4.5"/>`;
+ // ears
+ g+=`<path d="M-80 ${y0-110} Q-115 ${y0-170} -70 ${y0-160} Q-55 ${y0-135} -60 ${y0-115}Z" fill="#c2a983" stroke="${P}" stroke-width="5"/><path d="M-78 ${y0-128} Q-92 ${y0-152} -74 ${y0-148}" stroke="#ff9fb0" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+ g+=`<path d="M80 ${y0-110} Q115 ${y0-170} 70 ${y0-160} Q55 ${y0-135} 60 ${y0-115}Z" fill="#c2a983" stroke="${P}" stroke-width="5"/><path d="M78 ${y0-128} Q92 ${y0-152} 74 ${y0-148}" stroke="#ff9fb0" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+ // big head
+ g+=`<ellipse cx="0" cy="${y0-60}" rx="98" ry="86" fill="url(#rk3)" stroke="${P}" stroke-width="6"/>`;
+ // moss tuft on top
+ g+=`<path d="M-30 ${y0-142} q10 -22 22 -6 q8 -20 20 -2 q12 -16 20 4" stroke="#5fb85a" stroke-width="11" fill="none" stroke-linecap="round"/>`;
+ // forehead gem
+ g+=`<g filter="url(#glow)"><path d="M0 ${y0-125} L12 ${y0-110} L0 ${y0-95} L-12 ${y0-110}Z" fill="#6bff9a"/></g>`;
+ // snout + cute horns
+ g+=`<ellipse cx="0" cy="${y0-12}" rx="48" ry="30" fill="#e9dcc6" stroke="${P}" stroke-width="5"/>`;
+ g+=`<path d="M-14 ${y0-34} Q-6 ${y0-90} 22 ${y0-100} Q6 ${y0-70} 14 ${y0-34}Z" fill="#fff6e3" stroke="${P}" stroke-width="5" stroke-linejoin="round"/>`;
+ g+=`<circle cx="-12" cy="${y0-8}" r="4" fill="${P}"/><circle cx="12" cy="${y0-8}" r="4" fill="${P}"/>`;
+ g+=`<path d="M-10 ${y0+6} Q0 ${y0+14} 10 ${y0+6}" stroke="${P}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+ // huge eyes
+ for(const k of [-1,1]){const x=k*50,y=y0-62;
+  g+=`<ellipse cx="${x}" cy="${y}" rx="27" ry="33" fill="#1c1426" stroke="${P}" stroke-width="4"/>`;
+  g+=`<ellipse cx="${x}" cy="${y+8}" rx="21" ry="22" fill="#2bd67a"/><ellipse cx="${x}" cy="${y+12}" rx="13" ry="14" fill="#118a4a"/>`;
+  g+=`<circle cx="${x-9}" cy="${y-12}" r="10" fill="#fff"/><circle cx="${x+10}" cy="${y+12}" r="4.5" fill="#fff"/>`;}
+ g+=blush(0,y0-50,98);
+ // tiny arms
+ g+=`<ellipse cx="-50" cy="${y0+40}" rx="13" ry="11" fill="#a8916f" stroke="${P}" stroke-width="4.5"/><ellipse cx="52" cy="${y0+30}" rx="13" ry="11" fill="#a8916f" stroke="${P}" stroke-width="4.5"/>`;
+ s+=`<g ${STK}>${g}</g>`;
+ for(const [x,y,r] of [[-150,-420,14],[140,-460,10],[160,-250,12],[-160,-230,9],[110,-150,7]]) s+=star(x,y,r,'#fffbe0');
+return s;}
 const row1=[
  {tag:'THE HERO',name:'ME',col:'#e39400',p1:'GUARDIAN OF EARTH',p2:'Hid the Earth Deity',p3:'for twelve years.',art:hero,s:1},
- {tag:'EARTH DEITY',name:'THE RHINO',col:'#8a6d4b',p1:'NATURE DEITY',p2:'Giant stone rhino.',p3:'Its bond lives in me.',art:rhino,s:.95},
+ {tag:'EARTH DEITY',name:'THE RHINO',col:'#8a6d4b',p1:'TINY NATURE DEITY',p2:'A floating stone rhino',p3:'spirit. Bonded to me.',art:deity,s:.9},
  {tag:'MERGED',name:'EARTH FORM',col:'#2e9e5e',p1:'STONE ARMOR + HAMMER',p2:'Rhino armor, horn hammer.',p3:'Lasts 10 minutes.',art:earthForm,s:.8},
  {tag:'THE VILLAIN',name:'EVIL SHADOW',col:'#8a2bb8',p1:'POWER THIEF',p2:'Absorbs the power of',p3:'everyone he defeats.',art:shadow,s:.86},
 ];
