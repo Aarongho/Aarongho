@@ -1,29 +1,40 @@
-# In This Town — The Shadow Tower (Part 1)
+# In This Town — The Five Spirits (Part 1)
 
-Length: 421 words, about 1:55–2:05 · Narrator: first person "I" (hero = character C, power = light)
-Rule of the town: when the Black Tower's shadow falls on you, your power switches off. Light is the only thing a shadow can't own.
+Length: 442 words, about 2:00–2:10 · Narrator: first person "I" (hero = character C)
+Rule of the town: everyone is born with a power. Evil Shadow swallows the power of everyone he defeats.
+Hero: son of the Guardians of Earth, with the 5 nature spirits hidden inside him. Only Earth is awake so far.
 
-## Voiceover (record this in ElevenLabs)
-See `vo.txt` (same text, ready to paste).
+Voiceover text (ready to paste into ElevenLabs): `vo.txt`
+
+## Evil Shadow's 5 subordinates
+| # | Name | Unique power | Guards |
+|---|---|---|---|
+| 1 | Kryo | Freezes anything he touches | Fire spirit (locked in ice) |
+| 2 | Dune | Turns into sand, soaks up water | Water spirit (dried up) |
+| 3 | Mirra | Throws every attack straight back | Lightning spirit (worn as a necklace) |
+| 4 | Hush | Makes the air stand still, total silence | Wind spirit (silent cage) |
+| 5 | ??? | Unknown, face never seen | Evil Shadow himself |
 
 ## Shot table
 | # | Voiceover | Set | Camera | Faces |
 |---|---|---|---|---|
-| 1 | In this town, everyone has a power. Mine was the weakest. And that's exactly why I'm the only one who can beat Evil Shadow. | Golden-hour Main Street, Black Tower on the skyline | Slow push from street level to the hero, then tilt up to the tower | Hero: determined → smirk |
-| 2 | Everyone here is born with one. The baker… fire hands. The mailman flies the letters… My neighbor lifts her car… | Bakery, sky above the street, driveway | Whip-pan between the three | Baker: proud grin · Mailman: happy · Neighbor: casual hum |
-| 3 | But every evening… its shadow crawls across the whole town… Fire? Out. Flying? Down. The car? Thud. | Wide over the roofs, the shadow line sweeping the street | Aerial following the shadow edge, 3 quick punch-ins | Baker: shock · Mailman: scared (falling into a hedge) · Neighbor: sweat drop |
-| 4 | Because at the top of that tower lives Evil Shadow… Nobody even says his name. | Tower top, purple storm clouds; townsfolk below | Slow crane up the tower to Evil Shadow, red eyes glow | Evil Shadow: smug · Townsfolk: scared, look away |
-| 5 | And then there's me… I glow… night-light. Lamp Boy… "phone flashlight with legs." | Classroom, then schoolyard | Push in on the glowing finger, whip to the bully | Hero: embarrassed (blush, sweat) · Bully + kids: laughing |
-| 6 | But one night, the shadow rolled over our street… Except mine. | Hero's street at dusk, all lights dying | Dolly in as the shadow passes, hero's finger stays bright | Neighbors: shocked · Hero: shocked → amazed |
-| 7 | You see, a shadow is just a place where light can't reach… inside you? | Close on the hero in the dark | Slow arc, the glow lights his face | Hero: amazed → determined |
-| 8 | So I trained… a candle. Then a flashlight. Then, a lighthouse. | Rooftop at night, inside the shadow | Each step pulls further back, last one a huge beam into the sky | Hero: strain → grin → proud |
-| 9 | One year later, I walked up to the Black Tower. | Tower base, golden hour | Low angle tracking behind/beside the hero | Hero: determined |
-| 10 | But you don't just knock… four bodyguards. | Tower cutaway, 4 floors light up | Tilt up floor by floor | — |
-| 11 | Granite… Mirra… Rewind… Hush… | One hero card per guard (see `bodyguards_sketch.png`) | Whip-pan between the four floors | Each guard: smug / sly / bored / creepy calm |
-| 12 | Floor one… Granite cracked his knuckles… "can't even scratch me." | Stone hall, torches, pillars | Push in on knuckles, pebbles falling | Granite: smug laugh · Hero: calm |
-| 13 | He was right… I made him shine. Brighter ×3 | Same hall | 3 punch-ins, the room turns white-gold | Hero: smirk → strain · Granite: confused → worried |
-| 14 | You see, stone soaks up heat… pizza oven. | Close on Granite, heat haze | Slow orbit | Granite: sweating, pain |
-| 15 | Sweating. Steaming. Window. Fountain. Tsssss. | Hall → outside → town fountain plaza | Follow him through the window, crash-zoom on the splash + steam | Granite: panic → relieved in water · Townsfolk: shocked |
-| 16 | The whole town saw it… somebody smiled at the Black Tower. | Fountain plaza, townsfolk look up | Crane up from the crowd to the tower | Townsfolk: shocked → smile · Hero (in window): proud |
-| 17 | I climbed to floor two. A girl in a dress made of mirrors… | Mirror hall, a thousand reflections | Slow dolly up the stairs, reveal | Hero: determined → worried |
-| 18 | "Hi, Lamp Boy," said Mirra. "Let's see how you like it." | Same | Push in on Mirra, her light flares → cut to black, "TO BE CONTINUED" | Mirra: sly grin · Hero: shocked |
+| 1 | In this town, everyone is born with a power. But one man collects them. | Golden-hour Main Street, people using powers; a dark tower on the skyline | Fast push down the street, whip up to the tower | Townsfolk: happy · Hero (in crowd): calm |
+| 2 | His name is Evil Shadow… fire thrower… flyer… stop the rain… | Tower top, purple storm | 3 quick punch-ins: each power is pulled out of a person as a glowing orb into his hand | Evil Shadow: smug (red eyes flare) · Victims: scared |
+| 3 | Nobody fights him… stronger. | Town square, people look down | Slow arc over bowed heads | Townsfolk: scared, look away |
+| 4 | But his reign is about to fall… he missed one. Me. | Close on the hero | Crash push-in on "Me" | Hero: determined |
+| 5 | My parents were the Guardians of Earth… Fire. Water. Earth. Lightning. Wind. | Flashback: a hill cottage, 5 glowing spirit orbs around Mom and Dad | Orbit, each spirit pops on its word | Mom + Dad: warm smile · Baby: happy |
+| 6 | That night… sky turned purple… "Be brave, little one…" | Same cottage at night, purple sky, shaking ground | Handheld shake, push in on Mom's hand glowing on the baby's chest | Mom: scared → loving · Evil Shadow (silhouette): angry |
+| 7 | Then everything went white. | White flash | Whip into white | — |
+| 8 | When I woke up… never knew there was a baby… | Ruins at dawn, a baby in a glowing earth shell | Slow crane down | Baby: crying |
+| 9 | I grew up as the quiet kid… street cracked in half. | Schoolyard → street | Push in on the shove, then the camera drops as the road splits | Bully: smug → shocked · Hero: sad → shocked |
+| 10 | You see, my mom… five. | Hero's chest glows with 5 spirit symbols | Slow push in, the 5 orbs circle him | Hero: amazed |
+| 11 | But right now, only one of them is awake. Earth. | Four orbs dim, the green-brown Earth one stays bright | Rack focus | Hero: determined |
+| 12 | So I trained… pebble. Boulder. Whole hill. | Quarry / hills at golden hour | Each step pulls further back; the hill rises on "hill" | Hero: strain → grin → proud |
+| 13 | To wake the other four… Evil Shadow knows I exist. | Tower top | Push in on Evil Shadow opening his eyes | Evil Shadow: angry → smug |
+| 14 | He sent his five subordinates… | 5 silhouettes landing on rooftops | Tilt across the roofline | — |
+| 15 | Kryo… Dune… Mirra… Hush… | One reveal shot each, with its caged spirit | Whip-pan between the four | Kryo: cold smirk · Dune: lazy grin · Mirra: sly · Hush: calm finger to lips |
+| 16 | And the fifth?… guards Evil Shadow himself. | Dark doorway, only the outline | Slow push into the black | ??? : unseen |
+| 17 | Tonight, the first one found me… "Found you, little guardian." | Hero's street at night, frost spreading | Low angle tracking the frost up the walls | Hero: scared → brave · Kryo: smug |
+| 18 | Ice spear… stone wall… crack… thousand rocks… | Same street | Fast action: whip, punch-ins, slow-mo on the rocks | Hero: strain → fierce · Kryo: surprised → laughing |
+| 19 | "Rocks? Ice doesn't care…" | Kryo with the Fire spirit frozen in ice behind him | Push in past Kryo to the dimming fire | Kryo: smug · Hero: worried |
+| 20 | He was right. To beat ice, I need fire… beat him first. | Close on the hero | Slow push, then cut to black + "TO BE CONTINUED" | Hero: worried → determined |
