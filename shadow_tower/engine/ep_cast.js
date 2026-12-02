@@ -96,3 +96,63 @@ function heroHammer(t, wp, f, tt = -1) { const two = tt > 0 ? easeIO(seg(tt, 0.0
   const sm = ham2.userData.smear; const k = tt > 0.45 && tt < 0.75 ? Math.sin(seg(tt, 0.45, 0.75) * Math.PI) : 0; sm.visible = k > 0.01; if (sm.visible) { const sh = hero.arms[0].A.position; sm.position.set(0, rig(hero).torsoTop - 0.12, 0.041); sm.rotation.z = f > 0 ? -Math.PI / 2 - 1.2 + seg(tt, 0.45, 0.62) * 0.4 : Math.PI / 2 - 0.4 - seg(tt, 0.45, 0.62) * 0.4; sm.material.opacity = 0.55 * k; }
   impactStar.visible = tt > 0.58 && tt < 0.8; if (impactStar.visible) { hero.root.updateMatrixWorld(true); const hp = new THREE.Vector3(0, 0.73, 0); ham2.localToWorld(hp); impactStar.position.copy(hp); impactStar.scale.setScalar(0.6 * Math.sin(seg(tt, 0.58, 0.8) * Math.PI)); impactStar.material.rotation = tt * 3; } }
 armor.parts = armor.parts.filter(p => p !== armor.hammer); armor.hammer.visible = false;
+// ---------- rhino -> stone SHIELD morph (and dome shell for the dawn) ----------
+const shieldG = new THREE.Group(); scene.add(shieldG); shieldG.visible = false;
+{ const sM = new THREE.MeshToonMaterial({ color: 0xbfa27c, emissive: 0x3a2e20, emissiveIntensity: 0.4 }), inkB = new THREE.MeshBasicMaterial({ color: 0x3a2048, side: THREE.BackSide });
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.1, 40), sM); disc.rotation.x = Math.PI / 2; shieldG.add(disc); const dI = new THREE.Mesh(disc.geometry, inkB); dI.rotation.copy(disc.rotation); dI.scale.set(1.04, 1.2, 1.04); shieldG.add(dI);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.06, 10, 48), new THREE.MeshToonMaterial({ color: 0x8f7a5e })); rim.position.z = 0.05; shieldG.add(rim);
+  const boss = new THREE.Mesh(new THREE.SphereGeometry(0.2, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), sM); boss.rotation.x = Math.PI / 2; boss.position.z = 0.05; shieldG.add(boss);
+  const horn = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.24, 14), new THREE.MeshToonMaterial({ color: 0xfff3dc })); horn.rotation.x = Math.PI / 2 - 0.5; horn.position.set(0, 0.05, 0.22); shieldG.add(horn);
+  const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.06, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 2.6, 1.0), toneMapped: false })); gem.position.set(0, 0.24, 0.1); shieldG.add(gem);
+  for (let k = 0; k < 6; k++) { const cr = new THREE.Mesh(new THREE.PlaneGeometry(0.018, 0.22), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 2.2, 0.9), toneMapped: false })); const a = k / 6 * Math.PI * 2 + 0.3; cr.position.set(Math.cos(a) * 0.4, Math.sin(a) * 0.4, 0.056); cr.rotation.z = a + 0.4; shieldG.add(cr); } }
+const shellG = new THREE.Group(); scene.add(shellG); shellG.visible = false;
+{ const sM = new THREE.MeshToonMaterial({ color: 0xbfa27c, emissive: 0x3a2e20, emissiveIntensity: 0.4, side: THREE.DoubleSide }); const dome = new THREE.Mesh(new THREE.SphereGeometry(0.42, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), sM); shellG.add(dome); const dI = new THREE.Mesh(dome.geometry, new THREE.MeshBasicMaterial({ color: 0x3a2048, side: THREE.BackSide })); dI.scale.setScalar(1.05); shellG.add(dI);
+  for (let k = 0; k < 7; k++) { const p = new THREE.Mesh(new THREE.TorusGeometry(0.42 - k * 0.0, 0.012, 6, 32, Math.PI), new THREE.MeshBasicMaterial({ color: 0x8f7a5e })); p.rotation.y = k / 7 * Math.PI; shellG.add(p); }
+  const horn = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.2, 12), new THREE.MeshToonMaterial({ color: 0xfff3dc })); horn.position.set(0, 0.48, 0); shellG.add(horn);
+  const gl = new THREE.Sprite(glowMat(new THREE.Color(0.3, 1.2, 0.55))); gl.scale.setScalar(1.4); gl.position.y = 0.2; shellG.add(gl); }
+const swirl = Array.from({ length: 26 }, () => { const s = new THREE.Sprite(glowMat(new THREE.Color(0.5, 2.2, 0.9))); s.scale.setScalar(0.07); scene.add(s); s.visible = false; return s; });
+// green swirl that spirals INTO a point (k: 0..1) — used for every morph so transformations read as one smooth change
+function swirlFX(center, k, r0 = 0.7, h = 0.8) { swirl.forEach((s, i) => { s.visible = k > 0 && k < 1; if (!s.visible) return; const a = i / swirl.length * Math.PI * 2 + k * 9; const r = r0 * (1 - easeIn(k)); s.position.copy(center).add(new THREE.Vector3(Math.cos(a) * r, (i % 5 / 5 - 0.5) * h * (1 - k), Math.sin(a) * r)); s.scale.setScalar(0.08 * (1 - k * 0.5)); }); }
+// pop-in scale with overshoot (squash & stretch for appearing things)
+const popS = k => k <= 0 ? 0.001 : k >= 1 ? 1 : easeOut(k) * (1 + 0.22 * Math.sin(k * Math.PI));
+// ---------- smooth Earth-form transformation: the armour BUILDS from the feet up behind a rising energy ring ----------
+const armorTh = () => [[armor.parts.find(p => p === armor.gem), 0.45]];
+const heroGlow = new THREE.Sprite(glowMat(new THREE.Color(0.35, 1.5, 0.65))); scene.add(heroGlow); heroGlow.visible = false;
+function armorSweep(u, hp) { // u 0..1 over ~1.3 s
+  const order = armor.parts; const ths = order.map((p, i) => [0.12, 0.3, 0.5, 0.72][i] ?? 0.6);
+  order.forEach((p, i) => { const k = seg(u, ths[i], ths[i] + 0.28); p.visible = k > 0.01; p.scale.setScalar(popS(k)); });
+  ringFX.visible = u > 0 && u < 1; ringFX.position.copy(hp).add(new THREE.Vector3(0, 0.05 + easeIO(u) * 1.65, 0)); ringFX.scale.setScalar(0.55 + 0.1 * Math.sin(u * 12)); ringFX.material.opacity = 0.9 * Math.sin(u * Math.PI);
+  heroGlow.visible = u > 0 && u < 1.2; heroGlow.position.copy(hp).add(new THREE.Vector3(0, 0.95, 0.1)); heroGlow.scale.setScalar(1.6 + 0.6 * Math.sin(u * Math.PI)); heroGlow.material.opacity = 0.55 * Math.sin(Math.min(1, u) * Math.PI);
+}
+// ---------- the 4 other deities: BLACK animal silhouettes on a glowing element background (identity still a mystery) ----------
+function deityCard(kind) { const S = 512; const [c, g] = cvs(S, S); const cx = S / 2, cy = S / 2;
+  const bgs = { fire: ['#fff2a8', '#ff8a1e', '#c2240e'], water: ['#d8f6ff', '#3aa8e8', '#123a8a'], lightning: ['#fffbd0', '#ffd23a', '#5a2a9a'], wind: ['#f0fff8', '#7ee8d0', '#1f6f73'] }[kind];
+  const gr = g.createRadialGradient(cx, cy, 10, cx, cy, S / 2); gr.addColorStop(0, bgs[0]); gr.addColorStop(0.55, bgs[1]); gr.addColorStop(1, bgs[2]); g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, S / 2 - 6, 0, 7); g.fill();
+  g.save(); g.beginPath(); g.arc(cx, cy, S / 2 - 6, 0, 7); g.clip();
+  if (kind === 'fire') for (let i = 0; i < 26; i++) { const x = rnd() * S, h = R(80, 220); g.fillStyle = `rgba(255,${R(120, 230) | 0},40,${R(0.25, 0.55)})`; g.beginPath(); g.moveTo(x - 30, S); g.quadraticCurveTo(x - 25, S - h * 0.6, x, S - h); g.quadraticCurveTo(x + 25, S - h * 0.6, x + 30, S); g.fill(); }
+  if (kind === 'water') for (let i = 0; i < 9; i++) { g.strokeStyle = `rgba(255,255,255,${0.15 + i * 0.03})`; g.lineWidth = 10; g.beginPath(); g.arc(cx, cy, 40 + i * 26, i * 0.7, i * 0.7 + 3.6); g.stroke(); }
+  if (kind === 'lightning') for (let i = 0; i < 6; i++) { g.strokeStyle = 'rgba(255,255,220,0.8)'; g.lineWidth = 7; g.beginPath(); let x = rnd() * S, y = 0; g.moveTo(x, y); while (y < S) { x += R(-40, 40); y += R(30, 60); g.lineTo(x, y); } g.stroke(); }
+  if (kind === 'wind') for (let i = 0; i < 10; i++) { g.strokeStyle = 'rgba(255,255,255,0.45)'; g.lineWidth = 8; g.beginPath(); const y = R(60, S - 60); g.moveTo(20, y); g.bezierCurveTo(S * 0.35, y - 50, S * 0.6, y + 50, S - 40, y - 10); g.stroke(); }
+  g.restore();
+  // black silhouette
+  g.fillStyle = '#120a14'; g.save(); g.translate(cx, cy);
+  if (kind === 'fire') { // phoenix: spread wings + long tail feathers
+    g.beginPath(); g.ellipse(0, 10, 34, 62, 0, 0, 7); g.fill(); g.beginPath(); g.arc(0, -64, 26, 0, 7); g.fill(); g.beginPath(); g.moveTo(-8, -66); g.lineTo(-44, -58); g.lineTo(-8, -54); g.fill();
+    for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(sd * 20, -10); g.bezierCurveTo(sd * 120, -120, sd * 200, -90, sd * 220, -150); g.bezierCurveTo(sd * 190, -60, sd * 160, -20, sd * 200, 10); g.bezierCurveTo(sd * 140, 0, sd * 90, 20, sd * 20, 30); g.fill(); }
+    for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(-10, 60); g.quadraticCurveTo(k * 50, 140, k * 70, 210); g.quadraticCurveTo(k * 40, 150, 10, 60); g.fill(); }
+    g.beginPath(); g.moveTo(-8, -88); g.lineTo(0, -120); g.lineTo(8, -88); g.fill(); }
+  if (kind === 'water') { // koi fish, curved body, flowing fins
+    g.beginPath(); g.moveTo(-150, -20); g.bezierCurveTo(-120, -90, 40, -110, 110, -30); g.bezierCurveTo(140, 0, 120, 40, 90, 50); g.bezierCurveTo(30, 90, -110, 60, -150, -20); g.fill();
+    g.beginPath(); g.moveTo(100, 10); g.bezierCurveTo(170, -80, 210, -60, 220, -100); g.bezierCurveTo(200, -20, 210, 40, 230, 110); g.bezierCurveTo(190, 70, 160, 50, 100, 30); g.fill();
+    g.beginPath(); g.moveTo(-20, 55); g.quadraticCurveTo(-30, 130, 20, 150); g.quadraticCurveTo(10, 100, 30, 60); g.fill(); g.beginPath(); g.moveTo(-10, -85); g.quadraticCurveTo(10, -150, 60, -150); g.quadraticCurveTo(40, -110, 40, -80); g.fill();
+    g.beginPath(); g.moveTo(-150, -20); g.quadraticCurveTo(-190, -10, -200, 30); g.stroke(); }
+  if (kind === 'lightning') { // wolf sitting, head up howling
+    g.beginPath(); g.moveTo(-90, 200); g.bezierCurveTo(-110, 100, -80, 20, -30, -20); g.lineTo(-10, -110); g.lineTo(40, -190); g.lineTo(60, -175); g.lineTo(52, -150); g.lineTo(80, -140); g.lineTo(60, -110); g.bezierCurveTo(70, -40, 90, 40, 80, 120); g.lineTo(110, 200); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(0, -150); g.lineTo(10, -200); g.lineTo(28, -160); g.fill(); g.beginPath(); g.moveTo(-90, 180); g.bezierCurveTo(-170, 170, -200, 120, -180, 60); g.bezierCurveTo(-150, 120, -120, 140, -80, 140); g.fill(); }
+  if (kind === 'wind') { // eagle gliding, wide wings with finger feathers
+    g.beginPath(); g.ellipse(0, 10, 28, 70, 0, 0, 7); g.fill(); g.beginPath(); g.arc(0, -66, 22, 0, 7); g.fill(); g.beginPath(); g.moveTo(0, -60); g.lineTo(30, -50); g.lineTo(4, -44); g.fill();
+    for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(sd * 16, -20); g.bezierCurveTo(sd * 90, -70, sd * 170, -60, sd * 230, -30); for (let k = 0; k < 5; k++) { g.lineTo(sd * (230 - k * 14), -10 + k * 8); g.lineTo(sd * (222 - k * 14), -24 + k * 8); } g.bezierCurveTo(sd * 140, 20, sd * 70, 30, sd * 16, 30); g.fill(); }
+    g.beginPath(); g.moveTo(-26, 70); g.lineTo(0, 130); g.lineTo(26, 70); g.fill(); }
+  g.restore(); g.lineWidth = 14; g.strokeStyle = '#3a2048'; g.beginPath(); g.arc(cx, cy, S / 2 - 8, 0, 7); g.stroke(); g.lineWidth = 8; g.strokeStyle = '#f7f3ea'; g.beginPath(); g.arc(cx, cy, S / 2 - 20, 0, 7); g.stroke();
+  return tex(c); }
+const DCARDS = ['fire', 'water', 'lightning', 'wind'].map((k, i) => { const m = new THREE.Mesh(new THREE.CircleGeometry(0.42, 48), new THREE.MeshBasicMaterial({ map: deityCard(k), transparent: true, toneMapped: false })); scene.add(m); m.visible = false; const gl = new THREE.Sprite(glowMat(new THREE.Color(...DEI[i].c).multiplyScalar(0.22))); gl.scale.setScalar(1.25); m.add(gl); gl.position.z = -0.02; return m; });

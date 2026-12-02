@@ -116,7 +116,7 @@ const handGlows = [mom, dad].map(c => c.arms.map(a => { const s = new THREE.Spri
 const rhino = new THREE.Group(); scene.add(rhino); rhino.scale.setScalar(1.3);
 const rh = {};
 { const stoneT = (() => { const [c, g] = cvs(256, 256); g.fillStyle = '#cdb594'; g.fillRect(0, 0, 256, 256); noise(g, 256, 256, 2500, 0.18); g.strokeStyle = 'rgba(110,85,60,.55)'; g.lineWidth = 3; for (let i = 0; i < 8; i++) { g.beginPath(); let x = rnd() * 256, y = rnd() * 256; g.moveTo(x, y); for (let k = 0; k < 4; k++) { x += R(-30, 30); y += R(-30, 30); g.lineTo(x, y); } g.stroke(); } return tex(c); })();
-  const sm = new THREE.MeshStandardMaterial({ map: stoneT, roughness: 0.75, emissive: 0x8a7050, emissiveIntensity: 0.55 });
+  const sm = new THREE.MeshStandardMaterial({ map: stoneT, roughness: 0.75, emissive: 0x8a7050, emissiveIntensity: 0.18 });
   const add = (geo, mat, x, y, z, sx = 1, sy = 1, sz = 1, hull = true, par = rhino) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.castShadow = true; par.add(m); if (hull) { const h = inkHull(geo, 1); h.scale.set(sx * 1.07, sy * 1.07, sz * 1.07); h.position.copy(m.position); par.add(h); } return m; };
   const S = 0.16; // head radius
   const headG = new THREE.Group(); rhino.add(headG); rh.head = headG;
