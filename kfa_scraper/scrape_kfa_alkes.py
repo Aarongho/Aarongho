@@ -145,16 +145,39 @@ def variant_row(code):
     return flatten_variant(d) if d else None
 
 
-def variant_rows_of_template(template_code):
-    """Semua varian 1 template lewat variant-list (100 per request)."""
-    rows, page = [], 1
+PAGE_MAX = 3000   # ukuran halaman terbesar yang masih dilayani server
+
+
+def variant_codes_search(template_code):
+    """Kode semua varian 1 template lewat search-variant (paging-nya stabil, tidak dobel)."""
+    codes, page = [], 1
     while True:
-        r = post("/product-template/variant-list",
-                 {"page": page, "size": 100, "kfa_template_code": template_code}) or {}
-        rows += [flatten_variant(x) for x in r.get("data", [])]
+        r = post("/product-variant/search-variant",
+                 {"page": page, "size": PAGE_MAX, "search": "", "kfa_code": template_code,
+                  "made_origin": "", "bmhp": "", "registrar": "", "manufacturer": ""}) or {}
+        codes += [x["kfaCode"] for x in r.get("data") or []]
         if page >= (r.get("meta") or {}).get("totalPage", 1):
-            return rows
+            return list(dict.fromkeys(codes))
         page += 1
+
+
+def variant_rows_of_template(template_code):
+    """Semua varian 1 template.
+    variant-list dengan halaman kecil itu TIDAK stabil (varian dobel & terlewat), jadi:
+    - <= 3000 varian: 1 halaman variant-list berisi semuanya;
+    - lebih banyak / ada yang kurang: daftar kode dari search-variant + detail-variant untuk sisanya."""
+    r = post("/product-template/variant-list",
+             {"page": 1, "size": PAGE_MAX, "kfa_template_code": template_code}) or {}
+    rows = {}
+    for x in r.get("data") or []:
+        row = flatten_variant(x)
+        rows.setdefault(row.get("Info Produk (Kode KFA (PA))"), row)
+    total = (r.get("meta") or {}).get("total", len(rows))
+    if len(rows) < total:
+        for c in variant_codes_search(template_code):
+            if c not in rows:
+                rows[c] = variant_row(c)
+    return [v for v in rows.values() if v]
 
 
 def variant_codes(template_code):
