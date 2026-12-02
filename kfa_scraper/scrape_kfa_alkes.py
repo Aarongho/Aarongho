@@ -174,9 +174,11 @@ def variant_rows_of_template(template_code):
         rows.setdefault(row.get("Info Produk (Kode KFA (PA))"), row)
     total = (r.get("meta") or {}).get("total", len(rows))
     if len(rows) < total:
-        for c in variant_codes_search(template_code):
-            if c not in rows:
-                rows[c] = variant_row(c)
+        missing = [c for c in variant_codes_search(template_code) if c not in rows]
+        print(f"  template {template_code}: {total} varian, {len(missing)} diambil via detail")
+        with ThreadPoolExecutor(WORKERS) as ex:   # paralel, supaya template besar tidak menahan antrean
+            for c, row in zip(missing, ex.map(variant_row, missing)):
+                rows[c] = row
     return [v for v in rows.values() if v]
 
 
