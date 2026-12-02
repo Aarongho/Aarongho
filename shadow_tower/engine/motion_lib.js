@@ -33,9 +33,11 @@ function rig(c) {
   const fills = g => { const out = []; g.traverse(m => { if (m.isMesh && m.material && !shared.has(m.material) && m.material.color) { m.material = m.material.clone(); out.push({ m: m.material, c: m.material.color.clone() }); } }); return out; };
   legs.forEach(g => g.fills = fills(g.L)); c.arms.forEach(a => a.fills = fills(a.A));
   const torsoTop = c.headY - c.R0 * 0.72;
+  // shoulders: a little inside the outline and lower than the bean's top, like a real shoulder line
+  c.arms.forEach(a => { a.A.position.x *= 0.97; a.A.position.y -= 0.04; });
   c.rig = { legs, legL, half, f: 1, hipY: c.legs[0].position.y, torsoTop, armX: c.arms.map(a => a.A.position.x), legX: c.legs.map(L => L.position.x) }; return c.rig;
 }
-const POSE0 = () => ({ hip: [0, 0], knee: [0, 0], foot: [0, 0], sh: [-0.12, 0.12], el: [-0.15, 0.15], lean: 0, dy: 0, roll: 0, sx: 1, sy: 1, hdy: 0, turn: 0, ground: 0 });
+const POSE0 = () => ({ hip: [0, 0], knee: [0, 0], foot: [0, 0], sh: [-0.35, 0.35], el: [0.28, -0.28], lean: 0, dy: 0, roll: 0, sx: 1, sy: 1, hdy: 0, turn: 0, ground: 0 });
 function lerpPose(a, b, w) { const r = {}; for (const k in a) r[k] = Array.isArray(a[k]) ? a[k].map((x, i) => lerp(x, b[k][i], w)) : lerp(a[k], b[k] ?? a[k], w); return r; }
 // apply after billboard(c): lean pivots at the hips, head follows the neck and tilts
 function applyPose(c, p, f, headYaw = null, headPitch = 0) {
@@ -90,7 +92,7 @@ function jumpPose(u, f) { // u: 0..1 over the jump (crouch .25, air .5, land .25
   return lerpPose(L, POSE0(), spring((u - 0.8) / 0.2));
 }
 const jumpY = u => u < 0.3 || u > 0.78 ? 0 : 0.55 * Math.sin(Math.PI * (u - 0.3) / 0.48);
-function idlePose(t, ph = 0) { const p = POSE0(); p.dy = Math.sin(t * 2.1 + ph) * 0.005; p.sh = [-0.12 - Math.sin(t * 1.3 + ph) * 0.03, 0.12 + Math.sin(t * 1.1 + ph) * 0.03]; p.roll = Math.sin(t * 0.9 + ph) * 0.03; p.knee = [-0.04, 0.04]; return p; }
+function idlePose(t, ph = 0) { const p = POSE0(); p.dy = Math.sin(t * 2.1 + ph) * 0.005; p.sh = [-0.38 - Math.sin(t * 1.3 + ph) * 0.03, 0.38 + Math.sin(t * 1.1 + ph) * 0.03]; p.el = [0.3, -0.3]; p.roll = Math.sin(t * 0.9 + ph) * 0.03; p.knee = [-0.04, 0.04]; return p; }
 function crouchPose(f, k = 1) { const p = POSE0(); p.hip = [f * 0.55 * k, f * 0.35 * k]; p.knee = [-f * 1.1 * k, -f * 0.9 * k]; p.dy = -0.1 * k; p.lean = -f * 0.25 * k; p.sh = [-f * 0.8 * k - 0.1, -f * 0.8 * k + 0.1]; p.el = [f * 0.5, f * 0.5]; p.sy = 1 - 0.06 * k; p.sx = 1 + 0.04 * k; return p; }
 function flyPose(vel, t, f, ph = 0) {
   const p = POSE0(); const hs = Math.hypot(vel.x, vel.z), vs = vel.y, k = clamp(hs / 5), up = clamp(vs / 4, -1, 1);
@@ -186,21 +188,26 @@ function walkIK(c, dist, f, o = {}) {
 
 // ================= HELD WEAPONS (RickClips-style): 2D weapon in the body plane, both fists IK-gripped on the shaft =================
 // weapon pose = {x, y, th} of the shaft's bottom end in body-local coords (th: rotation of the shaft from straight up, + = head toward -x)
-function armIK(c, i, tx, ty, bend) { const a = c.arms[i]; const sx = a.A.position.x, sy = a.A.position.y; const L1 = 0.24, L2 = 0.245;
+function armIK(c, i, tx, ty, bend) { const a = c.arms[i]; const sx = a.A.position.x, sy = a.A.position.y, sd = i ? 1 : -1; const L1 = 0.24, L2 = 0.245;
   let dx = tx - sx, dy = ty - sy; let d = Math.hypot(dx, dy); d = clamp(d, 0.05, (L1 + L2) * 0.995);
   const ang = Math.atan2(dx, -dy); const b = Math.acos(clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1)); const g = Math.acos(clamp((L1 * L1 + L2 * L2 - d * d) / (2 * L1 * L2), -1, 1));
-  a.A.rotation.z = ang + bend * b; a.F.rotation.z = -bend * (Math.PI - g); a.F.scale.x = 1; }
+  // real arms: the elbow stays BELOW the shoulder and points OUTWARD, the upper arm never folds into the torso
+  let best = null; for (const s of [1, -1]) { const r = ang + s * b; const ex = Math.sin(r) * L1, ey = -Math.cos(r) * L1; const score = sd * ex * 2 - Math.max(0, ey + 0.02) * 6; if (!best || score > best.score) best = { s, r, score }; }
+  if (bend) best = { s: bend, r: ang + bend * b };
+  a.A.rotation.z = best.r; a.F.rotation.z = -best.s * (Math.PI - g); a.F.scale.x = 1; }
 function weaponPoint(wp, s) { return { x: wp.x - Math.sin(wp.th) * s, y: wp.y + Math.cos(wp.th) * s }; }
-function holdWeapon(c, wgrp, wp, f, grips = [0.1, 0.32]) {
+function holdWeapon(c, wgrp, wp, f, grips = [0.1, 0.32], two = 1) {
   wgrp.position.set(wp.x, wp.y, 0.042); wgrp.rotation.z = wp.th; wgrp.visible = true;
   // the lower grip goes to the hand on the weapon's back side, the upper one to the front hand
   const g0 = weaponPoint(wp, grips[0]), g1 = weaponPoint(wp, grips[1]); const back = f > 0 ? 0 : 1, front = 1 - back;
-  armIK(c, back, g0.x, g0.y, f > 0 ? 1 : -1); armIK(c, front, g1.x, g1.y, f > 0 ? 1 : -1);
+  // front hand always on the handle; the back hand blends in/out smoothly for two-handed swings (no snapping)
+  const gF = two > 0 ? weaponPoint(wp, lerp(grips[0], grips[1], two)) : g0; armIK(c, front, gF.x, gF.y, 0);
+  if (two > 0) { const a = c.arms[back]; const r0 = a.A.rotation.z, e0 = a.F.rotation.z; armIK(c, back, g0.x, g0.y, 0); a.A.rotation.z = lerp(r0, a.A.rotation.z, two); a.F.rotation.z = lerp(e0, a.F.rotation.z, two); }
 }
 const lerpWP = (a, b, k) => ({ x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), th: lerp(a.th, b.th, k) });
 // hammer swing keyposes for a character (f = facing); hy = hip height in body coords
 function hammerKeys(c, f) { const hy = rig(c).hipY; const m = (x, y, th) => ({ x: x * f, y: hy + y, th: th * f });
-  return { REST: m(0.05, 0.16, -0.42), WIND: m(-0.06, 0.34, 1.05), HIT: m(0.16, 0.16, -1.8), FOL: m(0.18, 0.1, -2.15), RAISE: m(0.02, 0.3, -0.12) }; }
+  return { REST: m(0.36, 0.2, Math.PI - 0.22), WIND: m(-0.04, 0.36, 1.0), HIT: m(0.18, 0.2, -1.75), FOL: m(0.22, 0.12, -2.1), RAISE: m(0.36, 0.3, Math.PI - 0.45) }; }
 function hammerSwing(c, tt, f) { const K = hammerKeys(c, f); if (tt <= 0) return K.REST;
   if (tt < 0.45) return lerpWP(K.REST, K.WIND, easeIO(tt / 0.45)); if (tt < 0.6) return lerpWP(K.WIND, K.HIT, easeIn((tt - 0.45) / 0.15));
   if (tt < 0.82) return lerpWP(K.HIT, K.FOL, easeOut((tt - 0.6) / 0.22)); if (tt < 1.6) return lerpWP(K.FOL, K.REST, spring((tt - 0.82) / 0.78)); return K.REST; }

@@ -20,7 +20,6 @@ const armor = { parts: [] };
   const chest = inkPart(beanPts(bodyW * 1.08, bodyH * 0.8, 2.6, 0, 0.05), 0xb59a76, 0.036, o, 0.014); chest.position.y = torsoTop - 0.02; hero.body.add(chest); armor.parts.push(chest);
   const belt = inkPart(beanPts(bodyW * 1.1, 0.07, 3, 0, 0), 0x8f7a61, 0.037, o, 0.01); belt.position.y = torsoTop - bodyH * 0.55; hero.body.add(belt); armor.parts.push(belt);
   const gem = inkPart(beanPts(0.07, 0.07, 2, 0, 0), 0x6bff9a, 0.038, o, 0.008); gem.position.y = torsoTop - bodyH * 0.28; hero.body.add(gem); armor.parts.push(gem); armor.gem = gem;
-  for (const a of hero.arms) { const pad = inkPart(beanPts(0.13, 0.1, 2.4, 0, 0), 0x9a8468, 0.045, o, 0.01); pad.position.y = -0.02; a.A.add(pad); armor.parts.push(pad); }
   // helmet: stone cap + horn on the forehead
   const hel = new THREE.Group(); hero.head.add(hel); armor.parts.push(hel);
   const cap = new THREE.Mesh(new THREE.SphereGeometry(R0 * 1.1, 40, 20, 0, Math.PI * 2, 0, 1.25), stoneM); cap.rotation.x = -0.25; hel.add(cap); const capInk = new THREE.Mesh(cap.geometry, new THREE.MeshBasicMaterial({ color: 0x3a2048, side: THREE.BackSide })); capInk.scale.setScalar(1.05); capInk.rotation.copy(cap.rotation); hel.add(capInk);
@@ -93,7 +92,7 @@ const ham2 = new THREE.Group(); hero.body.add(ham2); ham2.visible = false;
   // smear arc (motion trail behind the head during the strike) + impact star
   const sm = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.86, 48, 1, 0, 1.6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })); hero.body.add(sm); sm.position.z = 0.041; ham2.userData.smear = sm; }
 const impactStar = new THREE.Sprite(new THREE.SpriteMaterial({ map: (() => { const [c, g] = cvs(128, 128); g.translate(64, 64); g.fillStyle = '#fff6c8'; g.beginPath(); for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, r = k % 2 ? 22 : 60; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); return tex(c); })(), transparent: true, depthWrite: false, toneMapped: false })); scene.add(impactStar); impactStar.visible = false;
-function heroHammer(t, wp, f, tt = -1) { holdWeapon(hero, ham2, wp, f); armor.hammer.visible = false;
+function heroHammer(t, wp, f, tt = -1) { const two = tt > 0 ? easeIO(seg(tt, 0.0, 0.3)) * (1 - easeIO(seg(tt, 1.0, 1.5))) : 0; holdWeapon(hero, ham2, wp, f, [0.1, 0.32], two); armor.hammer.visible = false;
   const sm = ham2.userData.smear; const k = tt > 0.45 && tt < 0.75 ? Math.sin(seg(tt, 0.45, 0.75) * Math.PI) : 0; sm.visible = k > 0.01; if (sm.visible) { const sh = hero.arms[0].A.position; sm.position.set(0, rig(hero).torsoTop - 0.12, 0.041); sm.rotation.z = f > 0 ? -Math.PI / 2 - 1.2 + seg(tt, 0.45, 0.62) * 0.4 : Math.PI / 2 - 0.4 - seg(tt, 0.45, 0.62) * 0.4; sm.material.opacity = 0.55 * k; }
   impactStar.visible = tt > 0.58 && tt < 0.8; if (impactStar.visible) { hero.root.updateMatrixWorld(true); const hp = new THREE.Vector3(0, 0.73, 0); ham2.localToWorld(hp); impactStar.position.copy(hp); impactStar.scale.setScalar(0.6 * Math.sin(seg(tt, 0.58, 0.8) * Math.PI)); impactStar.material.rotation = tt * 3; } }
 armor.parts = armor.parts.filter(p => p !== armor.hammer); armor.hammer.visible = false;
