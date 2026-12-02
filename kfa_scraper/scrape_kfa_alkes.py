@@ -198,7 +198,7 @@ def sample(code):
         info = {"productVariantCount": len([v for v in vs if v]),
                 "madeOrigins": [{"type": k, "total": n} for k, n in cnt.items()]}
     t = template_row(code, info)
-    tdf = pd.DataFrame([t])
+    tdf = add_variant_names(pd.DataFrame([t]), [v for v in vs if v])
     vdf = pd.DataFrame([v for v in vs if v])
     out = Path(f"contoh_alkes_{code}.xlsx")
     with pd.ExcelWriter(out) as w:
@@ -311,8 +311,22 @@ def variant_rows_all(detail):
             yield r
 
 
+def add_variant_names(tdf, variant_rows):
+    """Template: daftar nama & kode semua variannya, dipisah koma (urutan sama)."""
+    names, codes = {}, {}
+    for r in variant_rows:
+        t = r.get("Produk Cangkang (Kode KFA)")
+        names.setdefault(t, []).append(r.get("Info Produk (Nama produk varian)") or "")
+        codes.setdefault(t, []).append(r.get("Info Produk (Kode KFA (PA))") or "")
+    key = tdf["Info Produk (Kode KFA (PV))"]
+    tdf["Produk Varian (Nama produk varian)"] = key.map(lambda k: ", ".join(names.get(k, [])))
+    tdf["Produk Varian (Kode KFA (PA))"] = key.map(lambda k: ", ".join(codes.get(k, [])))
+    return tdf
+
+
 def export(with_detail=False):
     tdf = pd.DataFrame([j["v"] for j in read_jsonl(OUT / "cache_template.jsonl") if j["v"]])
+    tdf = add_variant_names(tdf, (r for j in read_jsonl(OUT / "cache_variant_list.jsonl") for r in (j["v"] or [])))
     tdf.to_csv(OUT / "kfa_alkes_template.csv", index=False, encoding="utf-8-sig")
     detail = {j["k"]: j["v"] for j in read_jsonl(OUT / "cache_variant_detail.jsonl")} if with_detail else {}
     cols = {}
