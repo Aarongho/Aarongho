@@ -1,42 +1,33 @@
-# In This Town — The Earth Guardian (Part 1)
+# In This World — The Earth Guardian (Part 1)
 
-Length: ~452 words, about 2:00–2:10 · Narrator: first person "I" (hero = character C)
-Rule of the town: everyone is born with a power. Evil Shadow swallows the power of everyone he defeats.
-Hero: son of the Guardians of Earth. He is now the guardian of the Earth deity, a giant stone rhino.
-Power: hero + rhino MERGE → EARTH FORM (stone armor, rhino-horn hammer). The merge has a time limit.
-
-Voiceover text (ready to paste into ElevenLabs): `vo.txt`
-
-## The 5 subordinates
-| # | Name | Power | Guards |
-|---|---|---|---|
-| 1 | Kryo | Clones (a hundred of himself) | Fire deity |
-| 2 | Dune | Space (doors in the air, folds space) | Water deity |
-| 3 | Mirra | Puppets (controls anyone with strings) | Lightning deity |
-| 4 | Hush | Sound (her whisper shatters stone) | Wind deity |
-| 5 | ??? | Unknown, face never seen | Evil Shadow himself |
+The user's own script (follow it exactly). 458 words, about 2 minutes. Narrator: "I" (hero = character C).
+Voiceover text for ElevenLabs: `vo.txt`. Characters: `characters_sketch.png`.
 
 ## Shot table
-| # | Voiceover | Set | Camera | Faces |
+| # | Voiceover | Set | Camera | Faces / action |
 |---|---|---|---|---|
-| 1 | In this town, everyone is born with a power… one man collects them. | Golden-hour Main Street, people using powers; dark tower on the skyline | Fast push down the street, whip up to the tower | Townsfolk: happy |
-| 2 | His name is Evil Shadow… became his. | Tower top, purple storm | 3 punch-ins: each power pulled out as a glowing orb into his hand | Evil Shadow: smug · victims: scared |
-| 3 | Nobody fights him… stronger. | Town square | Slow arc over bowed heads | Townsfolk: scared |
-| 4 | But his reign is about to fall… Me. | Close on the hero | Crash push-in on "Me" | Hero: determined |
-| 5 | My parents were the Guardians of Earth… five nature deities. | Flashback: hill cottage, 5 deities glowing around Mom and Dad | Orbit, each deity pops on its word | Mom + Dad: warm smile · baby: happy |
-| 6 | That night… "Protect him." | Same cottage at night, purple sky | Handheld shake, push in as the giant stone rhino steps in front of the baby | Mom: scared → loving · Evil Shadow (silhouette): angry · Rhino: fierce |
-| 7 | Then everything went white. | White flash | Whip into white | — |
-| 8 | When I woke up… curled around me like a rock shell. | Ruins at dawn | Slow crane down to the rhino curled around the baby | Baby: sleepy · Rhino: gentle |
-| 9 | Since that day, I became its guardian. And it became mine. | Montage: kid + rhino growing up | Slow drift | Hero: happy · Rhino: happy |
-| 10 | Quiet kid… bully shoved me… stone rhino burst out of the ground. | Schoolyard | Push in on the shove, camera jolts as the rhino erupts | Bully: smug → terrified · Hero: sad → shocked |
-| 11 | You see… we have to merge… armor… hammer. | Hero + rhino, glowing | Slow orbit, armor and hammer shown in a VFX diagram | Hero: proud |
-| 12 | So we trained… one second. One minute. Ten whole minutes. | Quarry at golden hour | Pull back each step | Hero: strain → grin → proud |
-| 13 | But earth is only one of five… he knows I exist. | Tower top | Push in on Evil Shadow opening his eyes | Evil Shadow: angry → smug |
-| 14 | He sent his five subordinates… | 5 silhouettes landing on rooftops | Tilt across the roofline | — |
-| 15 | Kryo… Dune… Mirra… Hush… | One reveal each with their power | Whip-pan between the four | Kryo: cocky · Dune: lazy grin · Mirra: sly · Hush: calm, finger on lips |
-| 16 | And the fifth?… | Dark doorway, outline only | Slow push into the black | unseen |
-| 17 | Tonight, the first one found me… Then fifty. Kryo. | Hero's street at night | Tilt up the roof as clones keep appearing | Kryo(s): smug · Hero: nervous → brave |
-| 18 | "Rhino. Now!"… Earth form. | Same street | Big hero-transformation orbit, low angle | Hero: fierce · Rhino: roar |
-| 19 | I swung the hammer. Boom… popped like bubbles. | Same street | Slow-mo shockwave rolling away from camera | Clones: shocked |
-| 20 | …two more came back… "only one of you." | Street filling with clones | Pull back to show the crowd of Kryos | Kryos: laughing · Hero: worried |
-| 21 | He was right… real Kryo… Fire deity… before my earth form runs out. | Close on the hero, armor starting to crack | Slow push, then cut to black + "TO BE CONTINUED" | Hero: worried → determined |
+| 1 | Twelve years ago, the most powerful man in the world killed my parents and destroyed the last Earth Deity. | Night hill cottage, purple storm | Crane down, Evil Shadow floats in, purple beam, white flash | Parents: determined → scared · Evil Shadow: red eyes flare |
+| 2 | At least, that's what he believes. | Ruins at night | Low push to the rubble; tiny rhino peeks out, blinks | Rhino: sleepy → bright |
+| 3 | In this world, everyone is born with a power. Some control fire. Some can fly. Others can bend reality itself. | Golden-hour city street | Whip-pan; fire hand / flyer take-off / a street bending like a wave | Townsfolk: happy, proud |
+| 4 | But one man can steal them all. His name is Evil Shadow. | City → tower top | Tilt up to a dark tower; Evil Shadow reveal | Evil Shadow: smug |
+| 5 | Every person he defeats, he absorbs their power… almost nobody can challenge him. | Tower top, storm | Glowing power orbs pulled into his hand | Victims: scared · Evil Shadow: smug |
+| 6 | But twelve years ago, he made one mistake. He thought the Earth Deity died with my parents. It didn't. | Hero's room / rooftop | Push in on the hero; the tiny rhino floats up beside him | Hero: determined · Rhino: happy |
+| 7 | My parents were its guardians… Fire, Water, Earth, Lightning, and Wind. | Flashback: cottage by day | Orbit; the 5 deities glow on their words | Mom + Dad: warm smile |
+| 8 | That night, Evil Shadow came for Earth. The sky turned purple. The ground shook. | Cottage at night | Handheld shake | Mom: scared |
+| 9 | My mother pushed me behind the rhino and whispered: "Protect him." Then everything went white. | Same | Close on Mom, then white flash | Mom: loving · Baby: scared |
+| 10 | When I woke up… curled around me like a stone shell. And somehow, its bond had transferred to me. | Ruins at dawn | Crane down to the rhino glowing around the baby | Baby: crying → calm |
+| 11 | For twelve years, I've kept it hidden. I don't have the power of Earth. The rhino does. | Hero's room, rhino in the hoodie pocket | Slow push | Hero: smug · Rhino: peeking |
+| 12 | But when we merge, its armor becomes mine, and its horn becomes my hammer. | Quarry | Merge VFX orbit → Earth form | Hero: fierce |
+| 13 | We've trained every single day. First, one second. Then one minute. Now, I can hold the form for ten. | Quarry montage | Pull back each step | Hero: strain → proud |
+| 14 | But Earth is only one of the five deities. And I know where the others are. | Map / city at dusk | Push in on 4 glowing points | Hero: determined |
+| 15 | Evil Shadow has four elite warriors guarding them. Kryo… Dune… Mirra… Hush… | 4 reveal shots | Whip-pan between them | Kryo: cocky · Dune: lazy grin · Mirra: sly · Hush: calm |
+| 16 | There's also a fifth warrior… Nobody knows what he's capable of. | Dark doorway | Slow push into the black | ??? unseen |
+| 17 | I can't fight Evil Shadow yet. So I'm going after his warriors, one by one. And my first target is Kryo. | Rooftop at night | Hero walks to the edge (IK walk) | Hero: determined |
+| 18 | Tonight, I found him. Or rather, a hundred versions of him found me. | Night street | Reverse reveal: clones appear behind | Hero: shock |
+| 19 | A boy in a red scarf appeared on a rooftop. "Well, well. What do we have here?" Another… Then ten. Then fifty. | Rooftops | Tilt across roofs as clones pop in | Kryo: smug |
+| 20 | A hundred Kryos surrounded the street. | Street | Crane up: a circle of clones | Hero: worried |
+| 21 | "Rhino! Merge!" The ground exploded. Stone armor covered my body, and a massive hammer formed in my hand. | Street | Low hero orbit, rocks fly | Hero: fierce |
+| 22 | I swung. BOOM! A shockwave ripped through the street, destroying dozens of clones. | Street | Throw-style swing (anticipation → hit → follow-through); slow-mo shockwave | Clones: shock |
+| 23 | But for every clone I destroyed, two more appeared. "There's a hundred of me," they laughed. "And only one of you." | Street | Pull back: the crowd grows | Kryos: laughing · Hero: worried |
+| 24 | I tightened my grip. I didn't need to defeat all of them. I just needed to find the real one. | Close on the hero | Push in to his eyes, scanning | Hero: determined |
+| 25 | Because somewhere in this crowd was the warrior guarding the Fire Deity. And tonight, I'm taking it back. | Street → glow of the Fire Deity | Rack focus to one Kryo with a faint fire glow; cut to black | Hero: smirk |
