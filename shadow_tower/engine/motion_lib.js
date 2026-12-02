@@ -183,3 +183,24 @@ function walkIK(c, dist, f, o = {}) {
   p.roll = -f * 0.035 * Math.sin(cyc * Math.PI * 4 - 0.6) + f * 0.02;
   return p;
 }
+
+// ================= HELD WEAPONS (RickClips-style): 2D weapon in the body plane, both fists IK-gripped on the shaft =================
+// weapon pose = {x, y, th} of the shaft's bottom end in body-local coords (th: rotation of the shaft from straight up, + = head toward -x)
+function armIK(c, i, tx, ty, bend) { const a = c.arms[i]; const sx = a.A.position.x, sy = a.A.position.y; const L1 = 0.24, L2 = 0.245;
+  let dx = tx - sx, dy = ty - sy; let d = Math.hypot(dx, dy); d = clamp(d, 0.05, (L1 + L2) * 0.995);
+  const ang = Math.atan2(dx, -dy); const b = Math.acos(clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1)); const g = Math.acos(clamp((L1 * L1 + L2 * L2 - d * d) / (2 * L1 * L2), -1, 1));
+  a.A.rotation.z = ang + bend * b; a.F.rotation.z = -bend * (Math.PI - g); a.F.scale.x = 1; }
+function weaponPoint(wp, s) { return { x: wp.x - Math.sin(wp.th) * s, y: wp.y + Math.cos(wp.th) * s }; }
+function holdWeapon(c, wgrp, wp, f, grips = [0.1, 0.32]) {
+  wgrp.position.set(wp.x, wp.y, 0.042); wgrp.rotation.z = wp.th; wgrp.visible = true;
+  // the lower grip goes to the hand on the weapon's back side, the upper one to the front hand
+  const g0 = weaponPoint(wp, grips[0]), g1 = weaponPoint(wp, grips[1]); const back = f > 0 ? 0 : 1, front = 1 - back;
+  armIK(c, back, g0.x, g0.y, f > 0 ? 1 : -1); armIK(c, front, g1.x, g1.y, f > 0 ? 1 : -1);
+}
+const lerpWP = (a, b, k) => ({ x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), th: lerp(a.th, b.th, k) });
+// hammer swing keyposes for a character (f = facing); hy = hip height in body coords
+function hammerKeys(c, f) { const hy = rig(c).hipY; const m = (x, y, th) => ({ x: x * f, y: hy + y, th: th * f });
+  return { REST: m(0.05, 0.16, -0.42), WIND: m(-0.06, 0.34, 1.05), HIT: m(0.16, 0.16, -1.8), FOL: m(0.18, 0.1, -2.15), RAISE: m(0.02, 0.3, -0.12) }; }
+function hammerSwing(c, tt, f) { const K = hammerKeys(c, f); if (tt <= 0) return K.REST;
+  if (tt < 0.45) return lerpWP(K.REST, K.WIND, easeIO(tt / 0.45)); if (tt < 0.6) return lerpWP(K.WIND, K.HIT, easeIn((tt - 0.45) / 0.15));
+  if (tt < 0.82) return lerpWP(K.HIT, K.FOL, easeOut((tt - 0.6) / 0.22)); if (tt < 1.6) return lerpWP(K.FOL, K.REST, spring((tt - 0.82) / 0.78)); return K.REST; }
