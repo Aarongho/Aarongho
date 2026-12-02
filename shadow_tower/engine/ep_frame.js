@@ -2,7 +2,7 @@
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 function frame(t) {
   const sc = sceneAt(t), n = sc[0];
-  const mode = { attack1: 'night', ruins1: 'night', city: 'city', drain: 'cityDusk', heroIntro: 'city', dayflash: 'dayHill', attack2: 'night', dawn: 'dawnHill', teen: 'city', merge: 'city', train: 'dayHill', five: 'cityDusk', stage: 'stage', nightwalk: 'cityNight', kryo: 'cityNight' }[n];
+  const mode = { attack1: 'night', ruins1: 'night', city: 'city', drain: 'cityDusk', heroIntro: 'city', dayflash: 'dayHill', shrine: 'shrine', attack2: 'night', dawn: 'dawnHill', teen: 'city', merge: 'city', train: 'dayHill', five: 'cityDusk', stage: 'stage', nightwalk: 'cityNight', kryo: 'cityNight' }[n];
   setLook(mode, t); if (n === 'five') { renderer.toneMappingExposure *= 0.85; sky.visible = false; cityDome.visible = true; cityDome.material.map = duskTex; cityDome.material.color.setRGB(0.85, 0.8, 0.9); } else { cityDome.material.map = skyTex; cityDome.material.color.set(0x6a5a88); } if (n === 'drain') renderer.toneMappingExposure *= 0.85;
   // camera
   const [cp, cq, fov] = cam(t, sc); { const zf = zoomF(t, n); cp.sub(cq).multiplyScalar(zf).add(cq); } camera.position.copy(cp); camera.position.x += Math.sin(t * 1.3) * 0.015; camera.position.y += Math.sin(t * 1.9) * 0.01; camera.fov = fov; camera.lookAt(cq);
@@ -36,9 +36,21 @@ function frame(t) {
       const pk = new THREE.Vector3(); hero.root.updateMatrixWorld(true); hero.body.localToWorld(pk.set(0, hero.headY * 0.45, 0.06)); const up = ease(seg(t, tD - 0.25, tD + 0.35)); if (t > tD - 0.3) rhinoAt(pk.clone().lerp(hero.root.position.clone().add(V3(-0.15, 1.55, 0.35)), up), t, { scale: lerp(0.5, 1.0, up), aura: 0.35 * up, light: up, bob: up, eye: 1 });
       break; }
     case 'dayflash': { stand(mom, MOM0.clone().add(V3(0, hillY(MOM0.x, MOM0.z), 0)), t, 'happy', 1, 0.3); stand(dad, DAD0.clone().add(V3(0, hillY(DAD0.x, DAD0.z), 0)), t, 'happy', 1, 0.5); cottage.visible = true; cottageState(t, 999); winLight.intensity = 0;
-      const tE = wAt('earth', 37); rhinoAt(N(0.28, 1.15, 2.1), t, { aura: t > tE - 0.1 && t < tE + 0.8 ? 0.95 : 0.45, light: 1.2 });
-      const tw = [wAt('fire', 36), wAt('water', 36), wAt('lightning', 36), wAt('wind', 36)];
-      DCARDS.forEach((m, i) => { const k = seg(t, tw[i] - 0.12, tw[i] + 0.35); m.visible = k > 0; if (!m.visible) return; const a = [-1.15, -0.55, 0.55, 1.15][i]; m.position.copy(N(0.28 + Math.sin(a) * 1.35, 1.75 + Math.cos(a * 1.4) * 0.35 + Math.sin(t * 1.8 + i) * 0.05, 2.1 + Math.cos(a) * 0.4)); m.lookAt(camera.position); m.scale.setScalar(popS(k)); });
+      rhinoAt(N(0.28, 1.15, 2.1), t, { aura: 0.2 });
+      break; }
+    case 'shrine': { // dedicated shot: 4 shadow deities + the REAL earth rhino, each lights up as it is named
+      const T = [wAt('fire', 37.5), wAt('water', 38.3), wAt('earth', 39), wAt('lightning', 39.6), wAt('wind', 40.2)]; const di = [0, 1, 3, 4];
+      shDei.forEach((d, j) => { const i = di[j], P = SHP[i], on = seg(t, T[i] - 0.15, T[i] + 0.35), lit = 0.28 + 0.72 * easeOut(on);
+        const bob = Math.sin(t * 1.6 + j) * 0.04; const sp = 1 + 0.12 * Math.sin(Math.min(1, on) * Math.PI);
+        d.sil.visible = true; d.sil.position.copy(P).add(V3(0, 1.25 + bob, 0)); d.sil.quaternion.copy(camera.quaternion); d.sil.scale.setScalar(sp);
+        d.disc.visible = true; d.disc.position.copy(P).add(V3(0, 1.25 + bob, -0.35)); d.disc.quaternion.copy(camera.quaternion); d.disc.scale.setScalar((0.85 + 0.25 * on) * (1 + 0.03 * Math.sin(t * 3 + j))); d.disc.material.opacity = 0.25 + 0.45 * lit;
+        d.parts.forEach((s, k) => { const ph = (t * (d.kind === 'wind' ? 0.9 : 0.55) + k / d.parts.length) % 1; s.visible = true; let x, y, z = -0.2;
+          if (d.kind === 'fire') { x = Math.sin(k * 2.3 + t * 2) * 0.5 * (1 - ph); y = 0.4 + ph * 1.9; }
+          else if (d.kind === 'water') { const a = k / 14 * 6.28 + t * 1.4; x = Math.cos(a) * 0.85; y = 1.25 + Math.sin(a) * 0.85; z = -0.25; }
+          else if (d.kind === 'lightning') { x = (hsh(Math.floor(t * 12), k) - 0.5) * 1.6; y = 0.5 + hsh(k, Math.floor(t * 12)) * 1.7; }
+          else { x = -0.9 + ph * 1.8; y = 0.6 + (k % 5) * 0.32 + Math.sin(ph * 6 + k) * 0.08; }
+          s.position.copy(P).add(V3(x, y + bob, z)); s.scale.setScalar((d.kind === 'lightning' ? 0.06 : 0.09) * (0.5 + 0.8 * lit) * (d.kind === 'fire' ? 1 - ph * 0.6 : 1)); }); });
+      const ek = seg(t, T[2] - 0.15, T[2] + 0.4); rhinoAt(SHP[2].clone().add(V3(0, 0.92, 0)), t, { scale: 2.3, aura: 0.25 + 0.5 * Math.sin(Math.min(1, ek) * Math.PI), eye: 1 + 0.15 * Math.sin(Math.min(1, ek) * Math.PI), yaw: 0 });
       break; }
     case 'attack2': { const tArr = 41.6, tP = wAt('pushed', 46), tGrow = tP + 0.6;
       const ep = (() => { const u = ease(seg(t, 41.3, 43.6)); return N(lerp(-3.5, -2.0, u), lerp(6.5, 0.9, u), lerp(-2, 3.1, u)).add(V3(0, Math.sin(t * 2) * 0.06, 0)); })(); esPose(t, seg(t, 44, 49.5), ease(seg(t, 47.5, 48.2))); ES.position.copy(ep); ES.rotation.y = yawFace(ep, N(0.4, 0, 2.0)) * 0.5 + camYaw(ep) * 0.5; esEyes(t > 43 && t < 43.8 ? 0.8 : 0.3 * seg(t, 44, 49.5));
@@ -54,9 +66,14 @@ function frame(t) {
       break; }
     case 'dawn': { rubble.visible = true; embersSmoke(t, 51.5);
       const sh = ease(seg(t, 55.5, 57.8)); const bp = N(0.45, 0, 0.6); stand(baby, bp.clone().add(V3(0, hillY(bp.x, bp.z) + 0.02, 0)), t, t < 53.5 ? 'scared' : t < 58.9 ? 'worried' : 'happy', 1, 0.5); baby.root.scale.setScalar(0.42);
-      const op = seg(t, 58.6, 59.1); shellG.visible = op < 1; shellG.position.copy(bp).add(V3(0, hillY(bp.x, bp.z) + 0.01, 0)); shellG.scale.set(popS(1 - op) * (1 + 0.04 * Math.sin(t * 2)), popS(1 - op), popS(1 - op)); shellG.rotation.y = camYaw(shellG.position);
-      swirlFX(bp.clone().add(V3(0, 0.45, 0)), 1 - seg(t, 58.5, 59.2), 0.5, 0.5); if (t < 58.6) { baby.root.visible = t > 55.4; } // the shell opens on "stone shell"
-      if (t > 58.75) rhinoAt(bp.clone().add(V3(0.28, 0.72 + 0.1 * popS(seg(t, 58.75, 59.3)), 0.15)), t, { scale: 1.3 * popS(seg(t, 58.75, 59.3)), aura: 0.08, light: 0.0 });
+      // ORDER: the closed stone fortress -> the rhino rises out of its top (58.0-58.9) -> the fortress crumbles into the ground and the boy is revealed (58.9-59.6)
+      const sp = bp.clone().add(V3(0, hillY(bp.x, bp.z) + 0.01, 0)), rp = bp.clone().add(V3(0.32, 0.78, 0.12)), top = sp.clone().add(V3(0, 0.8, 0));
+      const ra = easeIO(seg(t, 58.0, 58.9)), cr = easeIn(seg(t, 58.9, 59.6)); const breathe = 1 + 0.025 * Math.sin(t * 1.6) * (1 - ra);
+      shellG.visible = cr < 0.99; shellG.position.copy(sp).add(V3(0, -0.12 * cr, 0)); const ss = 1 - 0.1 * ra; shellG.scale.set(ss * breathe * (1 + 0.08 * cr), ss * 1.25 * (1 - cr), ss * breathe * (1 + 0.08 * cr)); shellG.rotation.y = camYaw(shellG.position);
+      swirlFX(top, seg(t, 57.9, 58.8), 0.5, 0.4);
+      if (ra > 0) rhinoAt(top.clone().lerp(rp, easeOut(ra)).add(V3(0, 0.04 * easeIO(seg(t, 59.3, 60)), 0)), t, { scale: 1.3 * lerp(0.25, 1, easeOut(ra)), aura: 0.15, eye: Math.max(0.08, seg(t, 58.7, 59.1)) });
+      if (cr > 0 && cr < 1) rocksFX.forEach((r, i) => { r.m.visible = i < 14; if (!r.m.visible) return; const a = (t - 58.9) / 0.7; r.m.position.copy(sp).add(V3(Math.cos(r.a) * 0.55 * (0.8 + a * 0.6), Math.max(0.03, 0.5 * (1 - a) + 0.25 * Math.sin(a * 3.1) * r.up / 5), Math.sin(r.a) * 0.45)); r.m.rotation.set(r.w.x * a, r.w.y * a, 0); });
+      baby.root.visible = cr > 0.05;
       const bond = seg(t, 59.0, 60.6); DEI[0].g.visible = false; if (bond > 0 && bond < 1) { orbs[2].s.visible = true; orbs[2].s.material.color.setRGB(0.4, 2.2, 0.8); const hp = baby.head.getWorldPosition(new THREE.Vector3()).add(V3(0, -0.1, 0)); orbs[2].s.position.copy(rhino.position.clone().lerp(hp, easeIO(bond))); orbs[2].s.scale.setScalar(0.3 * (1 - bond * 0.5)); }
       break; }
     case 'teen': { const tR = wAt('rhino', 65); walkTo(hero, V3(5.9, SW, 2.8), V3(5.9, SW, 0.4), 61.5, 64.1, t, t < 63.6 ? 'smug' : 'happy', { yawOff: -0.5 });
@@ -76,7 +93,7 @@ function frame(t) {
       const ti = hits.findIndex(x => t < x + 0.9); const tHit = hits[Math.max(0, ti)]; target.visible = true; target.position.copy(N(0.72, 0.25, 5.45)); target.scale.setScalar(t < tHit ? 1 : 0.001); tShards.forEach(s => { const a = t - tHit; s.m.visible = a > 0 && a < 0.9; if (!s.m.visible) return; s.m.position.copy(target.position).addScaledVector(s.d, s.v * a).add(V3(0, -4.9 * a * a, 0)); s.m.rotation.set(s.w.x * a, s.w.y * a, s.w.z * a); });
       break; }
     case 'five': { const k = seg(t, 77.4, 78.4); pillars.forEach((m, i) => { m.visible = true; const tw = 77.6 + i * 0.35 + (t > 79.62 ? 0 : 0); m.material.opacity = 0.35 * seg(t, tw, tw + 0.5) * (0.85 + 0.15 * Math.sin(t * 5 + i)); });
-      stand(hero, V3(0.0, 0, 4.9).lerp(V3(-0.6, 0, 6.4), ease(seg(t, 77.2, 81.2))), t, t < 79.6 ? 'determined' : 'smug', 1, Math.PI * 0.85, -0.5); break; }
+      stand(hero, V3(-0.55, 0, 6.2), t, t < 79.6 ? 'determined' : 'smug', 1, Math.PI * 0.9, -0.25); break; }
     case 'stage': { const sel = t < 83.84 ? -1 : t < 86.25 ? 0 : t < 88.6 ? 1 : t < 90.95 ? 2 : t < 93.6 ? 3 : 4; const W4 = [kryo, dune, mirra, hush];
       spot.intensity = 38; spotCone.visible = true; const C0 = STG(0, 0);
       if (sel === -1) { W4.forEach((c, i) => stand(c, WPOS[i], t, ['smug', 'smug', 'smug', 'neutral'][i], i < 2 ? 1 : -1, i < 2 ? 0.3 : -0.3, 0)); spot.position.copy(C0).add(V3(0, 6, 1.5)); spot.target.position.copy(C0); spot.angle = 0.75; spotCone.position.copy(C0).add(V3(0, 3, 0.6)); spotCone.scale.set(2.4, 1, 2.4); }
@@ -115,7 +132,7 @@ function frame(t) {
   if (city) { for (let i = 0; i < DUSTN; i++) { const ph = i * 1.7; dustPos[i * 3] = dustBase[i * 3] + Math.sin(t * 0.5 + ph) * 0.3; dustPos[i * 3 + 1] = dustBase[i * 3 + 1] + Math.sin(t * 0.3 + ph * 1.3) * 0.25; dustPos[i * 3 + 2] = dustBase[i * 3 + 2] + Math.cos(t * 0.4 + ph) * 0.3; } dustGeo.attributes.position.needsUpdate = true; for (const l of leafClumps) l.crown.rotation.set(0, 0, Math.sin(t * 1.2 + l.ph) * 0.03); }
   dust.visible = city && mode !== 'cityNight'; leaves.visible = city && mode === 'city'; birds.forEach(b => { b.g.visible = city && mode === 'city'; b.g.position.set(b.x0 + b.vx * t * 0.5, b.y0 + Math.sin(t * 2 + b.ph) * 0.3, 10 + b.z0 - ((b.vz * t * 0.4) % 60)); const f = Math.sin(t * b.f + b.ph); b.wings[0].rotation.z = f * 0.9; b.wings[1].rotation.z = -f * 0.9; });
   FX.uniforms.uFreeze.value = 0; FX.uniforms.uT.value = t; if (FX.uniforms.uRip.value < 0) FX.uniforms.uC.value.set(0.5, 0.55);
-  bloom.strength = mode === 'night' ? 0.55 : mode === 'stage' ? 0.2 : 0.4; bloom.threshold = mode === 'night' ? 0.8 : 0.95;
+  bloom.strength = mode === 'night' ? 0.25 : mode === 'stage' || mode === 'shrine' ? 0.2 : 0.4; bloom.threshold = mode === 'night' ? 0.93 : 0.95;
   bokeh.uniforms.focus.value = camera.position.distanceTo(cq); bokeh.uniforms.aperture.value = 0.0015; bokeh.uniforms.maxblur.value = 0.006;
   RC.on && (RCINK.uniforms.on.value = mode === 'stage' ? 0 : 1);
   chars.forEach(c => { if (c.rig && c.root.visible) updateLimbs(c); });
@@ -185,3 +202,4 @@ function kryoScene(t) { const L = n => LINES[n - 1][0];
 }
 window.renderFrame = (i) => { frame(i / 30); return renderer.domElement.toDataURL('image/jpeg', 0.93); };
 window.READY = true;
+window.EV = s => eval(s);
