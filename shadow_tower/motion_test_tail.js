@@ -84,7 +84,8 @@ function frame(t) {
   movers.forEach(m => { const z = m.z0 + m.v * t; m.o.position.set(m.x, 0, z); m.o.visible = Math.abs(z - camera.position.z) > 6 || m.x > 3; });
   birds.forEach(b => { b.g.position.set(b.x0 + b.vx * t * 0.5, b.y0 + Math.sin(t * 2 + b.ph) * 0.3, 10 + b.z0 - b.vz * t * 0.4); const f = Math.sin(t * b.f + b.ph); b.wings[0].rotation.z = f * 0.9; b.wings[1].rotation.z = -f * 0.9; });
   FX.uniforms.uFreeze.value = 0; FX.uniforms.uRip.value = -1; FX.uniforms.uT.value = t; bloom.strength = 0.45;
-  bokeh.uniforms.focus.value = camera.position.distanceTo(hero.head.getWorldPosition(new THREE.Vector3())); bokeh.uniforms.aperture.value = 0.004; bokeh.uniforms.maxblur.value = 0.006;
+  bokeh.uniforms.focus.value = camera.position.distanceTo(hero.head.getWorldPosition(new THREE.Vector3())); bokeh.uniforms.aperture.value = typeof RCDAY !== 'undefined' && RCDAY ? 0.0015 : 0.004; bokeh.uniforms.maxblur.value = 0.006;
+  if (typeof inkPrepass === 'function') inkPrepass();
   composer.render();
 }
 window.renderFrame = (i) => { frame(i / 30); return renderer.domElement.toDataURL('image/jpeg', 0.93); };

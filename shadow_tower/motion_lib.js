@@ -5,7 +5,7 @@ const easeIn = x => x * x * x, easeOut = x => 1 - Math.pow(1 - x, 3), easeIO = x
 const spring = x => x >= 1 ? 1 : 1 - Math.exp(-6 * x) * Math.cos(9 * x); // overshoot + settle
 function rig(c) {
   if (c.rig) return c.rig;
-  const o = c.o, legL = c.R0 * 2 * 0.8, half = legL / 2;
+  const o = c.o, legL = c.legL || c.R0 * 2 * 0.8, half = legL / 2;
   const thW = o.sig ? [0.04, 0.037] : o.minimal ? [0.026, 0.025] : [0.075, 0.066], shW = o.sig ? [0.037, 0.034] : o.minimal ? [0.025, 0.024] : [0.066, 0.058];
   const col = o.sig ? o.limbC : o.minimal ? 0x141018 : o.pants, lw = o.sig ? 0.006 : o.minimal ? 0.004 : 0.012;
   const legs = c.legs.map((L, i) => {
