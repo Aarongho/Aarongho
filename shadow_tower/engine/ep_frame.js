@@ -1,0 +1,132 @@
+// ================= EARTH GUARDIAN EP1: per-frame =================
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+function frame(t) {
+  const sc = sceneAt(t), n = sc[0];
+  const mode = { attack1: 'night', ruins1: 'night', city: 'city', drain: 'cityDusk', heroIntro: 'city', dayflash: 'dayHill', attack2: 'night', dawn: 'dawnHill', teen: 'city', merge: 'city', train: 'dayHill', five: 'cityDusk', stage: 'stage', nightwalk: 'cityNight', kryo: 'cityNight' }[n];
+  setLook(mode, t);
+  // camera
+  const [cp, cq, fov] = cam(t, sc); camera.position.copy(cp); camera.position.x += Math.sin(t * 1.3) * 0.015; camera.position.y += Math.sin(t * 1.9) * 0.01; camera.fov = fov; camera.lookAt(cq);
+  const shake = (n === 'attack1' && t > 4.45 ? Math.exp(-(t - 4.45) * 4) : 0) + (n === 'attack2' && t > 43.94 && t < 46.3 ? 0.35 : 0) + (n === 'kryo' && t > 122.0 && t < 123.2 ? Math.exp(-(t - 122.0) * 3) : 0) + (n === 'kryo' && t > 128.05 && t < 129.5 ? Math.exp(-(t - 128.05) * 3) * 1.2 : 0) + (n === 'train' ? [wAt('second', 70.7), wAt('minute', 72), wAt('ten', 74)].reduce((m, x) => m + (t > x && t < x + 0.6 ? Math.exp(-(t - x) * 6) : 0), 0) : 0);
+  camera.rotateZ(Math.sin(t * 0.7) * 0.01 + Math.sin(t * 47) * 0.012 * shake); camera.rotateX(Math.sin(t * 39) * 0.008 * shake); camera.updateProjectionMatrix();
+  const wp = whipAt(t); if (wp) { camera.rotateY(wp.yaw); MB.uniforms.uAmt.value = wp.blur * 0.16; MB.uniforms.uDir.value.set(1, 0); } else MB.uniforms.uAmt.value = 0;
+  camera.updateMatrixWorld();
+  const sd = mode === 'night' ? V3(0.5, 0.75, -0.45).normalize() : mode === 'stage' ? V3(0.3, 0.9, 0.3).normalize() : sunDir; sun.position.copy(cq).addScaledVector(sd, 80); sun.target.position.copy(cq);
+  skyDome.position.set(camera.position.x - NX, 0, camera.position.z - NZ); cityDome.position.copy(camera.position);
+  // hide everything, then each scene shows its cast
+  ALL().forEach(o => { if (o) o.visible = false; }); palm.hide(); setArmor(0); spot.intensity = 0;
+  const city = mode.startsWith('city');
+  walkers.forEach(w => { const c = w.c; if (!city || w.cross) { c.root.visible = false; return; } const z = ((w.z0 + w.v * t + 80) % 110 + 110) % 110 - 80; c.root.visible = true; c.root.position.set(w.x, SW, z); billboard(c);
+    const cower = n === 'drain' ? seg(t, 15, 16) : 0; const f = screenF(V3(0, 0, w.v), rig(c).f); let p = walkIK(c, w.ph * 0.1 + Math.abs(w.v) * (n === 'drain' ? Math.min(t, 15.2) : t), f, { stride: 0.6 }); if (cower > 0) { const q = idlePose(t, w.ph); q.sh = [-2.3, 2.3]; q.el = [-1.6, 1.6]; q.knee = [-0.3, 0.3]; q.dy = -0.03; p = lerpPose(p, q, cower); }
+    applyPose(c, p, f, camYaw(c.root.position) + (w.v > 0 ? 0.5 : -0.5), cower * -0.35); face(c, n === 'drain' && t > 15 ? 'scared' : n === 'kryo' || n === 'nightwalk' ? 'neutral' : 'happy', t);
+    if (Math.hypot(w.x - camera.position.x, z - camera.position.z) < 1.6 || (w.x > 0 && Math.abs(z - 1) < 3.5 && n !== 'city') || n === 'kryo' && w.x > 0) c.root.visible = false; });
+  movers.forEach(m => { const z = m.z0 + m.v * t; m.o.position.set(m.x, 0, z); m.o.visible = city && n !== 'kryo' && (Math.abs(z - camera.position.z) > 6 || m.x > 3); });
+
+  switch (n) {
+    case 'attack1': case 'ruins1': { const tB = 3.55, tX = 4.4; esPose(t, seg(t, 2.6, 3.55), ease(seg(t, 3.0, 3.5))); const ep = esPosA(t); ES.position.copy(ep); ES.rotation.y = n === 'attack1' ? (yawFace(ep, N(0.4, 0, 2.0)) * 0.5 + camYaw(ep) * 0.5) : camYaw(ep) + Math.PI * 0.85; esEyes(0.8 * Math.exp(-Math.pow((t - 2.45) / 0.15, 2)) + 0.3 * seg(t, 2.6, 3.55));
+      cottageState(t, tX); rubble.visible = t > tX; coverRocks.forEach(r => r.m.visible = t > tX); embersSmoke(t, 4.6);
+      if (n === 'attack1') { parentsAttack(t, 2.6, tB, tX, null); shield.visible = t > 3.0 && t < 4.65; shield.position.copy(N(0.28, -0.05, 2.0)); shield.scale.setScalar(1.35); shield.material.opacity = 0.05 + 0.08 * seg(t, 3.6, 4.4); beamBlast(t, tB, tX, N(0.2, 1.1, 2.1)); if (t < 4.6) rhinoAt(RH0, t, { aura: 0.55, eye: t > 3.6 ? 1.15 : 1 }); }
+      else { const up = ease(seg(t, 5.95, 6.5)); rhinoAt(RH.clone().add(V3(0, lerp(-0.12, 0.2, up), 0)), t, { aura: 0.12 + 0.18 * seg(t, 6.6, 7.2), light: 0.8 * seg(t, 6.4, 7), eye: Math.max(0.08, seg(t, 6.3, 6.6)) }); coverRocks.forEach(r => { const k = ease(seg(t, 5.95, 6.4)); r.m.position.copy(r.p0).addScaledVector(r.d, k * 0.5).add(V3(0, -k * 0.15, 0)); }); }
+      break; }
+    case 'city': case 'drain': {
+      cityPowers(t, n === 'drain');
+      if (n === 'city') { const T3 = wAt('bend', 9); FX.uniforms.uRip.value = t > T3 && t < T3 + 1.4 ? (t - T3) * 0.9 : -1; v3.copy(bender.head.getWorldPosition(new THREE.Vector3())).project(camera); FX.uniforms.uC.value.set(v3.x * 0.5 + 0.5, v3.y * 0.5 + 0.5 + 0.05); }
+      if (n === 'drain') { const ep = esCity(t); const charge = seg(t, 18.6, 24); esPose(t, charge, ease(seg(t, 18.4, 18.9))); ES.position.copy(ep); ES.rotation.y = camYaw(ep) + 0.3; esEyes(t > 16.6 && t < 17.4 ? 0.9 * Math.sin((t - 16.6) / 0.8 * Math.PI) : 0.3 * charge);
+        const hand = new THREE.Vector3(); esParts.orb.getWorldPosition(hand);
+        const srcs = [handPos(fireGuy, 0), flyer.root.position.clone().add(V3(0, 0.9, 0)), handPos(bender, 0)]; DRAIN_T().forEach((a, i) => { const u = seg(t, a, a + 1.3); const o = orbs[i]; o.s.visible = u > 0 && u < 1; if (!o.s.visible) { o.tr.forEach(q => q.visible = false); return; } const P = (uu) => { const e = easeIO(uu); const m = srcs[i].clone().lerp(hand, 0.5).add(V3(0, 0.8, 0)); return srcs[i].clone().multiplyScalar((1 - e) * (1 - e)).addScaledVector(m, 2 * e * (1 - e)).addScaledVector(hand, e * e); }; o.s.position.copy(P(u)); o.s.scale.setScalar(0.35 * (1 - u * 0.4)); o.tr.forEach((q, k) => { const uu = Math.max(0, u - (k + 1) * 0.03); q.visible = uu > 0; q.position.copy(P(uu)); q.scale.setScalar(0.25 * (1 - k / 10)); q.material.opacity = 0.8 * (1 - k / 10); }); });
+        FX.uniforms.uRip.value = -1; }
+      break; }
+    case 'heroIntro': { const tD = wAt("didn't", 30.5); const r = walkTo(hero, V3(5.9, SW, 3.2), V3(5.9, SW, 0.6), 25.45, 28.65, t, t < 28.3 ? 'happy' : t < tD ? 'determined' : 'smug', { yawOff: -0.5 });
+      const pk = new THREE.Vector3(); hero.root.updateMatrixWorld(true); hero.body.localToWorld(pk.set(0, hero.headY * 0.45, 0.06)); const up = ease(seg(t, tD - 0.25, tD + 0.35)); if (t > tD - 0.3) rhinoAt(pk.clone().lerp(hero.root.position.clone().add(V3(-0.15, 1.55, 0.35)), up), t, { scale: lerp(0.5, 1.0, up), aura: 0.35 * up, light: up, bob: up, eye: 1 });
+      break; }
+    case 'dayflash': { stand(mom, MOM0.clone().add(V3(0, hillY(MOM0.x, MOM0.z), 0)), t, 'happy', 1, 0.3); stand(dad, DAD0.clone().add(V3(0, hillY(DAD0.x, DAD0.z), 0)), t, 'happy', 1, 0.5); cottage.visible = true; cottageState(t, 999); winLight.intensity = 0;
+      const tE = wAt('earth', 37); rhinoAt(N(0.28, 1.15, 2.1), t, { aura: t > tE - 0.1 && t < tE + 0.8 ? 0.95 : 0.45, light: 1.2 });
+      const tw = [wAt('fire', 36), wAt('water', 36), wAt('lightning', 36), wAt('wind', 36)]; DEI.forEach((d, i) => { const k = ease(seg(t, tw[i] - 0.1, tw[i] + 0.25)); d.g.visible = k > 0; const a = (i < 2 ? -1 : 1) * (0.9 + (i % 2) * 0.55) + Math.sin(t * 0.8 + i) * 0.08; d.g.position.copy(N(0.28 + Math.sin(a) * 1.25, 1.3 + Math.sin(t * 2 + i) * 0.06 + (i % 2) * 0.25, 2.1 + Math.cos(a) * 0.6)); d.g.scale.setScalar(k * (1 + 0.3 * Math.exp(-Math.pow((t - tw[i] - 0.1) / 0.12, 2)))); d.sp.forEach((s, j) => { const b = j / 6 * 6.28 + t * 2; s.position.set(Math.cos(b) * 0.18, Math.sin(b * 1.3) * 0.12, Math.sin(b) * 0.18); }); });
+      break; }
+    case 'attack2': { const tArr = 41.6, tP = wAt('pushed', 46), tGrow = tP + 0.6;
+      const ep = (() => { const u = ease(seg(t, 41.3, 43.6)); return N(lerp(-3.5, -2.0, u), lerp(6.5, 0.9, u), lerp(-2, 3.1, u)).add(V3(0, Math.sin(t * 2) * 0.06, 0)); })(); esPose(t, seg(t, 44, 49.5), ease(seg(t, 47.5, 48.2))); ES.position.copy(ep); ES.rotation.y = yawFace(ep, N(0.4, 0, 2.0)) * 0.5 + camYaw(ep) * 0.5; esEyes(t > 43 && t < 43.8 ? 0.8 : 0.3 * seg(t, 44, 49.5));
+      cottageState(t, 999); winLight.intensity = 6; embersSmoke(t, 999);
+      parentsAttack(t, 43.0, 49.0, 49.9, tP);
+      // baby behind mom, pushed behind the rhino which grows into a giant shield
+      const bp = N(1.25, 0, 2.6).lerp(N(0.6, 0, 1.25), ease(seg(t, tP, tP + 0.5))); stand(baby, bp.add(V3(0, hillY(bp.x, bp.z), 0)), t, t < tP ? 'worried' : 'scared', 1, 0.4); baby.root.scale.setScalar(0.42);
+      const g = ease(seg(t, tGrow, tGrow + 0.9)); rhinoAt(N(lerp(0.28, 0.35, g), lerp(1.05, 0.65, g), lerp(2.1, 1.9, g)), t, { scale: lerp(1.3, 5.2, g), aura: 0.45 + 0.3 * g, light: 1.5 + 2 * g, yaw: -0.6 * g });
+      beamBlast(t, 49.0, 49.9, N(0.1, 1.2, 1.9)); shield.visible = t > 48.2 && t < 50.2; shield.position.copy(N(0.35, -0.05, 1.9)); shield.scale.setScalar(1.6); shield.material.opacity = 0.08;
+      break; }
+    case 'dawn': { rubble.visible = true; embersSmoke(t, 51.5);
+      const sh = ease(seg(t, 55.5, 57.8)); const bp = N(0.45, 0, 0.6); stand(baby, bp.clone().add(V3(0, hillY(bp.x, bp.z) + 0.02, 0)), t, t < 53.5 ? 'scared' : t < 58.9 ? 'worried' : 'happy', 1, 0.5); baby.root.scale.setScalar(0.42);
+      rhinoAt(N(0.4, lerp(0.55, 0.85, sh), 0.25), t, { scale: lerp(4.6, 1.3, ease(seg(t, 57.5, 59.0))), aura: 0.6, light: 2 });
+      const bond = seg(t, 59.0, 60.6); DEI[0].g.visible = false; if (bond > 0 && bond < 1) { orbs[2].s.visible = true; orbs[2].s.material.color.setRGB(0.4, 2.2, 0.8); const hp = baby.head.getWorldPosition(new THREE.Vector3()).add(V3(0, -0.1, 0)); orbs[2].s.position.copy(rhino.position.clone().lerp(hp, easeIO(bond))); orbs[2].s.scale.setScalar(0.3 * (1 - bond * 0.5)); }
+      break; }
+    case 'teen': { const tR = wAt('rhino', 65); walkTo(hero, V3(5.9, SW, 2.8), V3(5.9, SW, 0.4), 61.5, 64.1, t, t < 63.6 ? 'smug' : 'happy', { yawOff: -0.5 });
+      const pk = new THREE.Vector3(); hero.root.updateMatrixWorld(true); hero.body.localToWorld(pk.set(0, hero.headY * 0.45, 0.06)); const up = ease(seg(t, tR - 0.3, tR + 0.3)); rhinoAt(pk.clone().lerp(hero.root.position.clone().add(V3(-0.2, 1.6, 0.3)), up), t, { scale: lerp(0.55, 1.0, up), aura: 0.15 + 0.3 * up, light: up, bob: up, eye: t < tR - 0.3 ? (Math.sin(t * 3) > 0.7 ? 0.2 : 1) : 1 });
+      break; }
+    case 'merge': { const hp = V3(5.9, SW, -1.0); const tM = wAt('merge', 66.2), tA = wAt('armor', tM), tH = wAt('hammer', tA); const into = ease(seg(t, tM - 0.2, tM + 0.35));
+      const p = t < tA ? idlePose(t, 0) : lerpPose(idlePose(t, 0), crouchPose(1, 0.4), Math.exp(-Math.max(0, t - tA) * 3)); if (t > tH) { p.sh[0] = lerp(-0.12, -0.6, ease(seg(t, tH, tH + 0.3))); p.el[0] = -0.4; }
+      stand(hero, hp, t, t < tA ? 'determined' : 'grin', 1, 0.3, 0, p);
+      if (into < 1) rhinoAt(hp.clone().add(V3(0.3, 1.6, 0.2)).lerp(hp.clone().add(V3(0, 0.9, 0.05)), into), t, { scale: 1.0 * (1 - into * 0.7), aura: 0.6 });
+      const arm = t < tA ? 0 : seg(t, tA, tA + 0.5); setArmor(arm); armor.hammer.visible = t > tH; armor.hammer.scale.setScalar(easeOut(seg(t, tH, tH + 0.35)) || 0.001);
+      ringFX.visible = t > tM + 0.3 && t < tM + 1.3; ringFX.position.copy(hp).add(V3(0, 0.05, 0)); ringFX.scale.setScalar(0.3 + seg(t, tM + 0.3, tM + 1.3) * 3); ringFX.material.opacity = 1 - seg(t, tM + 0.3, tM + 1.3);
+      rocksFX.forEach((r, i) => { const a = (t - tA + 0.3) ; r.m.visible = a > 0 && a < 1.2; if (!r.m.visible) return; const k = 1 - easeIO(clamp(a / 0.9)); r.m.position.copy(hp).add(V3(Math.cos(r.a + a * 4) * (0.3 + k * 1.2), 0.3 + (i % 10) * 0.12 * k + 0.6 * (1 - k), Math.sin(r.a + a * 4) * (0.3 + k * 1.2) * 0.6)); r.m.rotation.set(r.w.x * a, r.w.y * a, 0); });
+      break; }
+    case 'train': { const hp = N(0.0, 0, 5.4); const hits = [wAt('second', 70.7), wAt('minute', 72), wAt('ten', 74)]; let p = idlePose(t, 0); let ex = 'determined';
+      hits.forEach((x, i) => { const tt = t - (x - 0.6); if (tt > 0 && tt < 1.5) { p = throwPose(tt, 1, idlePose(t, 0)); ex = tt < T_REL ? 'strain' : 'grin'; } });
+      stand(hero, hp.clone().add(V3(0, hillY(hp.x, hp.z), 0)), t, ex, 1, 0.4, 0, p); setArmor(1); armor.hammer.visible = true;
+      const ti = hits.findIndex(x => t < x + 0.9); const tHit = hits[Math.max(0, ti)]; target.visible = true; target.position.copy(N(0.85, 0.4, 5.3)); target.scale.setScalar(t < tHit ? 1 : 0.001); tShards.forEach(s => { const a = t - tHit; s.m.visible = a > 0 && a < 0.9; if (!s.m.visible) return; s.m.position.copy(target.position).addScaledVector(s.d, s.v * a).add(V3(0, -4.9 * a * a, 0)); s.m.rotation.set(s.w.x * a, s.w.y * a, s.w.z * a); });
+      break; }
+    case 'five': { const k = seg(t, 77.4, 78.4); pillars.forEach((m, i) => { m.visible = true; const tw = 77.6 + i * 0.35 + (t > 79.62 ? 0 : 0); m.material.opacity = 0.35 * seg(t, tw, tw + 0.5) * (0.85 + 0.15 * Math.sin(t * 5 + i)); });
+      stand(hero, V3(0.0, 0, 4.9).lerp(V3(-0.6, 0, 6.4), ease(seg(t, 77.2, 81.2))), t, t < 79.6 ? 'determined' : 'smug', 1, Math.PI * 0.85, -0.5); break; }
+    case 'stage': { const sel = t < 83.84 ? -1 : t < 86.25 ? 0 : t < 88.6 ? 1 : t < 90.95 ? 2 : t < 93.6 ? 3 : 4; const W4 = [kryo, dune, mirra, hush];
+      W4.forEach((c, i) => { const lit = sel === -1 || sel === i; stand(c, WPOS[i], t, ['smug', 'smug', 'smug', 'neutral'][i], i < 2 ? 1 : -1, i < 2 ? 0.3 : -0.3, 0); c.root.visible = sel < 4; c.body.traverse(m => { if (m.material && m.material.color && m.userData.c0 === undefined && m.isMesh) m.userData.c0 = m.material.color.clone(); }); });
+      spot.intensity = 60; const sp = sel < 0 ? STG(0, 0) : sel < 4 ? WPOS[sel] : STG(0, -1.5); spot.position.copy(sp).add(V3(0, 5.5, 1.2)); spot.target.position.copy(sp); spot.angle = sel < 0 ? 0.75 : 0.32; spotCone.visible = true; spotCone.position.copy(sp).add(V3(0, 3, 0.6)); spotCone.scale.set(sel < 0 ? 2.2 : 0.8, 1, sel < 0 ? 2.2 : 0.8);
+      if (sel === 0) { const tc = 84.6; clones.slice(0, 2).forEach((c, j) => { const pos = WPOS[0].clone().add(V3((j ? 0.75 : -0.75), 0, -0.4)); stand(c, pos, t, 'smug', 1, 0.3); c.root.visible = t > tc + j * 0.35; puff(j, pos.clone().add(V3(0, 0.7, 0)), t - tc - j * 0.35, 0.8); }); kryo.scarf.rotation.z = Math.sin(t * 6) * 0.12; }
+      if (sel === 1) { portals.forEach((g, i) => { g.visible = true; const k = easeOut(seg(t, 86.6 + i * 0.4, 87.0 + i * 0.4)); g.position.copy(WPOS[1]).add(V3(i ? 0.8 : -0.8, 1.0 + i * 0.3, 0.2)); g.scale.set(0.8 * k, 1.25 * k, 1); g.rotation.y = camYaw(g.position); g.children[0].rotation.z = t * 2; }); }
+      if (sel === 2) { const h = handPos(mirra, 1); ctrl.visible = true; ctrl.position.copy(h).add(V3(0, 0.1, 0)); ctrl.rotation.set(Math.sin(t * 3) * 0.2, 0, Math.sin(t * 2.4) * 0.25); const pp = WPOS[2].clone().add(V3(0.75, 0.25 + Math.sin(t * 3) * 0.06, 0.25)); const pz = idlePose(t, 5); pz.sh = [-0.8 + Math.sin(t * 5) * 0.5, 0.8 - Math.sin(t * 5 + 1) * 0.5]; pz.hip = [Math.sin(t * 5) * 0.4, -Math.sin(t * 5) * 0.4]; stand(puppet, pp, t, 'worried', 1, 0.3, 0, pz); puppet.root.scale.setScalar(0.55); strings.visible = true; const a = strings.geometry.attributes.position; const ends = [puppet.head.getWorldPosition(new THREE.Vector3()), handPos(puppet, 0), handPos(puppet, 1)]; const st = [V3(-0.15, 0, 0), V3(0.15, 0, 0), V3(0, 0, 0.12)]; for (let k = 0; k < 3; k++) { const s0 = ctrl.position.clone().add(st[k]); a.setXYZ(k * 2, s0.x, s0.y, s0.z); a.setXYZ(k * 2 + 1, ends[k].x, ends[k].y, ends[k].z); } a.needsUpdate = true; strings.geometry.setDrawRange(0, 6);
+        const mp = idlePose(t, 6); mp.sh[1] = 2.3; mp.el[1] = 0.4 + Math.sin(t * 4) * 0.2; applyPose(mirra, mp, -1, camYaw(mirra.root.position) - 0.3, 0); face(mirra, 'smug', t); }
+      if (sel === 3) { const tw = 91.6; const mpos = hush.head.getWorldPosition(new THREE.Vector3()); soundRings.forEach((r, i) => { const u = (t - tw - i * 0.18) / 1.0; r.visible = u > 0 && u < 1; if (!r.visible) return; r.position.copy(mpos).lerp(WPOS[3].clone().add(V3(-1.0, 0.7, 0.3)), u * 0.8); r.scale.setScalar(0.4 + u * 1.6); r.lookAt(camera.position); r.material.opacity = 1 - u; }); const rp = WPOS[3].clone().add(V3(-1.1, 0.35, 0.4)); const tb = tw + 0.75; rockBig.visible = t < tb; rockBig.position.copy(rp); rockBig.rotation.y = t; shards.forEach(s => { const a = t - tb; s.m.visible = a > 0 && a < 1.3; if (s.m.visible) { s.m.position.copy(rp).addScaledVector(s.d, s.v * a).add(V3(0, -4.9 * a * a, 0)); s.m.rotation.set(s.w.x * a, s.w.y * a, s.w.z * a); } });
+        const hp = idlePose(t, 7); hp.sh[1] = lerp(0.12, 1.5, seg(t, 91.0, 91.4)); hp.el[1] = 1.4; applyPose(hush, hp, -1, camYaw(hush.root.position) - 0.3, 0); face(hush, t > tw ? 'squint' : 'neutral', t); }
+      if (sel === 4) { stand(fifth, STG(0, -1.5), t, 'neutral', 1, 0.0); fifth.root.scale.setScalar(1.25); fifth.eyes.forEach(e => e.visible = false); fifth.root.updateMatrixWorld(true); const hc = fifth.head.getWorldPosition(new THREE.Vector3()); const cr = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0); fifthEyes.forEach((s, i) => { s.visible = t > 95; s.position.copy(hc).addScaledVector(cr, (i ? 1 : -1) * 0.1).add(V3(0, 0.02, 0.3)); s.scale.setScalar(0.09 * seg(t, 95, 95.4)); }); ES.visible = true; esPose(t, 0.3, 0); ES.position.copy(STG(0.1, -5.5)).add(V3(0, 0.6, 0)); ES.scale.setScalar(2.2); ES.rotation.y = camYaw(ES.position); esEyes(seg(t, 96.6, 97.2)); spot.intensity = 25; }
+      else ES.scale.setScalar(1);
+      break; }
+    case 'nightwalk': { walkTo(hero, V3(5.9, SW, 4.0), V3(5.9, SW, -0.6), 99.0, 103.6, t, t < 103.6 ? 'determined' : 'smug', { yawOff: -0.5, pitch: t > 103.6 ? -0.4 : 0 }); break; }
+    case 'kryo': kryoScene(t); break;
+  }
+  if (n !== 'stage') ES.scale.setScalar(1);
+  if (n !== 'city') { FX.uniforms.uRip.value = -1; }
+  // ambience
+  if (city) { for (let i = 0; i < DUSTN; i++) { const ph = i * 1.7; dustPos[i * 3] = dustBase[i * 3] + Math.sin(t * 0.5 + ph) * 0.3; dustPos[i * 3 + 1] = dustBase[i * 3 + 1] + Math.sin(t * 0.3 + ph * 1.3) * 0.25; dustPos[i * 3 + 2] = dustBase[i * 3 + 2] + Math.cos(t * 0.4 + ph) * 0.3; } dustGeo.attributes.position.needsUpdate = true; for (const l of leafClumps) l.crown.rotation.set(0, 0, Math.sin(t * 1.2 + l.ph) * 0.03); }
+  dust.visible = city && mode !== 'cityNight'; leaves.visible = city && mode === 'city'; birds.forEach(b => { b.g.visible = city && mode === 'city'; b.g.position.set(b.x0 + b.vx * t * 0.5, b.y0 + Math.sin(t * 2 + b.ph) * 0.3, 10 + b.z0 - ((b.vz * t * 0.4) % 60)); const f = Math.sin(t * b.f + b.ph); b.wings[0].rotation.z = f * 0.9; b.wings[1].rotation.z = -f * 0.9; });
+  FX.uniforms.uFreeze.value = 0; FX.uniforms.uT.value = t; if (FX.uniforms.uRip.value < 0) FX.uniforms.uC.value.set(0.5, 0.55);
+  bloom.strength = mode === 'night' ? 0.6 : mode === 'stage' || mode === 'cityNight' ? 0.4 : 0.4; bloom.threshold = mode === 'night' ? 0.8 : 0.95;
+  bokeh.uniforms.focus.value = camera.position.distanceTo(cq); bokeh.uniforms.aperture.value = 0.0015; bokeh.uniforms.maxblur.value = 0.006;
+  RC.on && (RCINK.uniforms.on.value = mode === 'stage' ? 0 : 1);
+  if (typeof inkPrepass === 'function' && mode !== 'stage') inkPrepass();
+  composer.render();
+  renderer.autoClear = false; drawOverlay(t); renderer.render(ovScene, ovCam); renderer.autoClear = true;
+}
+function yawFace(a, b) { return Math.atan2(b.x - a.x, b.z - a.z); }
+// ---------- Kryo fight ----------
+function kryoScene(t) { const L = n => LINES[n - 1][0];
+  const tStop = L(34) + 0.6; walkTo(hero, V3(5.9, SW, 2.6), HF, 105.2, tStop, t, 'determined', { yawOff: -0.5 });
+  const tM = L(42), tE = L(43), tSw = L(44), tBoom = L(45), tCl = L(47), tLaugh = L(48), tGrip = L(50), tReal = L(53);
+  const merged = t > tE + 0.2; const swingT = t - (tBoom - T_REL);
+  let hp = idlePose(t, 0), ex = 'determined';
+  if (t > L(35) && t < L(36)) ex = 'shock'; else if (t > L(36) && t < tM) ex = 'worried'; else if (t > tM && t < tE + 0.8) ex = 'angry'; else if (swingT > -0.2 && swingT < 1.5) ex = swingT < T_REL ? 'strain' : 'angry'; else if (t > tCl && t < tGrip) ex = 'worried'; else if (t > tGrip && t < tReal) ex = 'determined'; else if (t > tReal) ex = t > L(54) ? 'smug' : 'determined';
+  if (t > tStop) { if (t > tE - 0.1 && t < tE + 0.5) hp = lerpPose(hp, crouchPose(1, 0.6), Math.sin(seg(t, tE - 0.1, tE + 0.5) * Math.PI)); if (swingT > 0 && swingT < T_END) hp = throwPose(swingT, 1, idlePose(t, 0)); if (t > tGrip && t < tGrip + 0.9) { const g = Math.sin(seg(t, tGrip, tGrip + 0.9) * Math.PI); hp.sh[0] = -0.2 - 0.15 * g; hp.el[0] = -0.35 - 0.25 * g; hp.dy = -0.02 * g; } stand(hero, HF, t, ex, 1, t > L(36) && t < tM ? 0.9 : 0.35, t > L(36) && t < L(41) ? -0.45 : 0, hp); }
+  else face(hero, ex, t);
+  // rhino pops out and dives in on "Rhino! Merge!"
+  const pk = new THREE.Vector3(); hero.root.updateMatrixWorld(true); hero.body.localToWorld(pk.set(0, hero.headY * 0.45, 0.06)); const out = ease(seg(t, tM, tM + 0.5)), dive = ease(seg(t, tM + 0.9, tE + 0.15)); if (t > tM && dive < 1) rhinoAt(pk.clone().lerp(hero.root.position.clone().add(V3(0.2, 1.7, 0.3)), out).lerp(hero.root.position.clone().add(V3(0, 0.9, 0.05)), dive), t, { scale: 1.0 * (1 - dive * 0.7), aura: 0.6 });
+  setArmor(merged ? seg(t, tE + 0.2, tE + 0.8) : 0); armor.hammer.visible = t > L(43) + 2.5; armor.hammer.scale.setScalar(Math.max(0.001, easeOut(seg(t, L(43) + 2.5, L(43) + 2.9))));
+  // ground explodes on merge
+  ringFX.visible = t > tE && t < tE + 1.0 || t > tBoom && t < tBoom + 1.4; const rT = t > tBoom ? tBoom : tE, rD = t > tBoom ? 1.4 : 1.0; ringFX.position.copy(HF).add(V3(0, 0.05, 0)); ringFX.scale.setScalar(0.3 + seg(t, rT, rT + rD) * (t > tBoom ? 9 : 3)); ringFX.material.opacity = 1 - seg(t, rT, rT + rD);
+  rocksFX.forEach((r, i) => { const a = t - tE; r.m.visible = a > 0 && a < 1.6; if (!r.m.visible) return; r.m.position.copy(HF).add(V3(Math.cos(r.a) * r.v * a * 0.5, Math.max(0.05, r.up * a - 4.9 * a * a), Math.sin(r.a) * r.v * a * 0.5)); r.m.rotation.set(r.w.x * a, r.w.y * a, r.w.z * a); });
+  // Kryo on the awning + clones (pop in with smoke; pop out on the BOOM; double after)
+  { const k = kryo; k.root.visible = true; const kp = idlePose(t, 9); if (t > L(37) && t < L(38)) { kp.sh[1] = 0.9; kp.el[1] = 1.2; } k.root.position.copy(KR0); billboard(k); applyPose(k, kp, -1, camYaw(KR0) - 0.4, 0.35); face(k, t > tLaugh && t < tGrip ? 'grin' : 'smug', t); k.scarf.rotation.z = Math.sin(t * 6) * 0.15; }
+  const slots = clones.map((c, i) => { if (i === 0) return { p: KR0.clone().add(V3(0, 0, -0.85)), t0: L(38) + 0.2 }; if (i < 10) return { p: new THREE.Vector3(i % 2 ? 7.25 : -6.9, i % 2 ? 3.38 : 3.38, -4 + i * 0.9), t0: L(39) + 0.05 * i }; const j = i - 10; return { p: ringPos(j, 24, 2.2 + (j % 3) * 0.5), t0: L(40) + 0.03 * j }; });
+  clones.forEach((c, i) => { const s = slots[i]; let vis = t > s.t0; const popped = i >= 6 && t > tBoom + 0.05 + (i % 6) * 0.08 && t < tCl + (i % 5) * 0.15; if (popped) vis = false; if (vis && camera.position.distanceTo(s.p) < 1.3) vis = false; c.root.visible = vis; if (t > s.t0 && t < s.t0 + 0.8) puff(i, s.p.clone().add(V3(0, 0.7, 0)), t - s.t0, 0.7); if (i >= 6 && t > tBoom) puff(i + 7, s.p.clone().add(V3(0, 0.7, 0)), t - (tBoom + 0.05 + (i % 6) * 0.08), 0.9); if (i >= 6 && t > tCl) puff(i + 3, s.p.clone().add(V3(0, 0.7, 0)), t - (tCl + (i % 5) * 0.15), 0.7);
+    if (!vis) return; c.root.position.copy(s.p); billboard(c); const lp = idlePose(t, i); if (t > tLaugh && t < tGrip) { lp.dy = Math.abs(Math.sin(t * 14 + i)) * 0.03; lp.sh = [-0.5, 0.5]; lp.el = [-1.6, 1.6]; } const toHero = yawFace(s.p, HF); applyPose(c, lp, s.p.z > HF.z ? -1 : 1, toHero, s.p.y > 1 ? 0.35 : 0); face(c, t > tLaugh && t < tGrip ? 'grin' : t > tBoom && t < tBoom + 0.6 ? 'shock' : 'smug', t); if (c.scarf) c.scarf.rotation.z = Math.sin(t * 6 + i) * 0.15;
+    // the real Kryo: faint fire glow in the chest
+    if (i === 14 && t > tReal) { orbs[0].s.visible = true; orbs[0].s.material.color.setRGB(2.6, 1.0, 0.25); orbs[0].s.position.copy(c.root.position).add(V3(0, 0.75, 0.05)); orbs[0].s.scale.setScalar(0.25 + 0.05 * Math.sin(t * 9)); } });
+  // timeline swing: the BOOM shockwave flattens dust
+  if (t > tBoom && t < tBoom + 0.3) { bloom.strength = 1.2; }
+}
+window.renderFrame = (i) => { frame(i / 30); return renderer.domElement.toDataURL('image/jpeg', 0.93); };
+window.READY = true;
