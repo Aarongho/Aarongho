@@ -89,7 +89,7 @@ def clean(v):
         v = html.unescape(v)
     if isinstance(v, str):
         v = re.sub(r"[ \t]+", " ", v).strip()
-    return v
+    return str(v)   # semua teks: kode tidak berubah jadi 1382165.0 / notasi ilmiah
 
 
 def flatten(obj, section, out):
