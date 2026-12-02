@@ -171,6 +171,7 @@ function lightningArcs(center, t, k, R0 = 0.9) { arcs.visible = k > 0.02; if (!a
 // fade a character toward grey (their power is gone)
 function tintChar(c, k) { const shared = new Set([c.o.inkM, typeof INKW !== 'undefined' ? INKW : null, typeof PAPERW !== 'undefined' ? PAPERW : null, typeof PSHADOW !== 'undefined' ? PSHADOW : null]);
   c.root.traverse(m => { if (!m.isMesh || !m.material || !m.material.color || shared.has(m.material)) return; if (!m.userData.c0) { if (m.material.__tintOwn !== true) { m.material = m.material.clone(); m.material.__tintOwn = true; } m.userData.c0 = m.material.color.clone(); } const c0 = m.userData.c0; const l = c0.r * 0.3 + c0.g * 0.59 + c0.b * 0.11; if (l < 0.12) return; m.material.color.copy(c0).lerp(new THREE.Color(l * 0.85, l * 0.85, l * 0.9), k); }); }
+const _svShr = _s;
 // ---------- SHRINE of the five Nature Deities (dedicated shot: 4 shadow deities + the real rhino) ----------
 const SHR = new THREE.Vector3(330, 0, 0);
 const shrine = new THREE.Group(); shrine.position.copy(SHR); scene.add(shrine); shrine.visible = false;
@@ -208,3 +209,5 @@ const shDei = ['fire', 'water', 'lightning', 'wind'].map(kind => {
   const parts = Array.from({ length: 14 }, () => { const s = new THREE.Sprite(glowMat(new THREE.Color(...ELC[kind][2]).multiplyScalar(0.5))); scene.add(s); s.visible = false; return s; });
   return { kind, sil, disc, parts }; });
 const SHRINE_OBJS = () => [...shDei.flatMap(d => [d.sil, d.disc, ...d.parts])];
+
+_s = _svShr; // shrine must not shift the random sequence used by later sets
