@@ -3,3 +3,5 @@ __pycache__/
 output/scrape.log
 output/*.csv
 output/*.log
+output_alkes/
+alkes_run.log

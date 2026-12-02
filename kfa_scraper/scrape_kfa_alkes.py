@@ -30,7 +30,7 @@ BASE = "https://satusehat.kemkes.go.id/kfa-browser/alkes/api"
 HEADERS = {"Content-Type": "application/json", "Accept": "application/json",
            "User-Agent": "Mozilla/5.0 (KFA alkes scraper)"}
 OUT = Path("output_alkes")
-WORKERS = 6
+WORKERS = 8
 
 # ---- label sesuai website ----
 SECTION = {
@@ -126,10 +126,8 @@ def template_row(code, list_info=None):
     return row
 
 
-def variant_row(code):
-    d = post("/product-variant/detail-variant", {"kfa_variant_code": code})
-    if not d:
-        return None
+def flatten_variant(d):
+    """Satu varian (dari variant-list atau detail-variant) -> 1 baris kolom 'Section (Kolom)'."""
     row = {}
     pi = dict(d.get("productInfo") or {})
     nama_dagang = pi.pop("namaDagang", None)
@@ -140,6 +138,23 @@ def variant_row(code):
     rest = {k: v for k, v in d.items() if k not in ("productInfo", "registrationInfo")}
     flatten(rest, "Lainnya", row)
     return row
+
+
+def variant_row(code):
+    d = post("/product-variant/detail-variant", {"kfa_variant_code": code})
+    return flatten_variant(d) if d else None
+
+
+def variant_rows_of_template(template_code):
+    """Semua varian 1 template lewat variant-list (100 per request)."""
+    rows, page = [], 1
+    while True:
+        r = post("/product-template/variant-list",
+                 {"page": page, "size": 100, "kfa_template_code": template_code}) or {}
+        rows += [flatten_variant(x) for x in r.get("data", [])]
+        if page >= (r.get("meta") or {}).get("totalPage", 1):
+            return rows
+        page += 1
 
 
 def variant_codes(template_code):
@@ -210,26 +225,137 @@ def cached_map(fn, keys, cache_file, label):
     return done
 
 
+LEVELS = [("category_code", "Kategori"), ("sub_category_code", "Sub Kategori"),
+          ("type_code", "Jenis"), ("sub_type_code", "Sub Jenis"), (None, "Produk Cangkang")]
+
+
+def tree_children(option, codes):
+    body = {"search": "", "option": option, "category_code": "", "sub_category_code": "",
+            "type_code": "", "sub_type_code": ""}
+    for (field, _), c in zip(LEVELS, codes):
+        body[field] = c
+    return post("/filter/category-search", body) or []
+
+
+def category_paths(option):
+    """Semua jalur Kategori > Sub Kategori > Jenis > Sub Jenis > Template untuk option template/variant."""
+    paths, frontier = [], [[]]
+    with ThreadPoolExecutor(WORKERS) as ex:
+        for depth in range(5):
+            res = list(ex.map(lambda p: tree_children(option, [n["key"] for n in p]), frontier))
+            nxt = []
+            for p, kids in zip(frontier, res):
+                if not kids and p:
+                    paths.append(p)
+                for k in kids:
+                    nxt.append(p + [k])
+            print(f"  kategori ({option}) level {depth + 1}: {len(nxt)} node")
+            frontier = nxt
+    return paths + frontier
+
+
+def category_table():
+    """Tabel pohon kategori: 1 baris per template, dengan jumlah template & varian di tiap level."""
+    tpaths = category_paths("template")
+    vpaths = category_paths("variant")
+    vtotal = {}
+    for p in vpaths:
+        for i in range(len(p)):
+            vtotal[tuple(n["key"] for n in p[:i + 1])] = p[i]["total"]
+    rows = []
+    for p in tpaths:
+        r = {}
+        for i, n in enumerate(p):
+            sec = LEVELS[i][1]
+            key = tuple(x["key"] for x in p[:i + 1])
+            r[f"{sec} ({'Kode KFA (PV)' if i == 4 else 'Kode'})"] = n["key"]
+            r[f"{sec} (Nama)"] = n["label"]
+            if i < 4:
+                r[f"{sec} (Jumlah produk cangkang)"] = n["total"]
+            r[f"{sec} (Jumlah produk varian)"] = vtotal.get(key)
+        rows.append(r)
+    df = pd.DataFrame(rows)
+    df.to_csv(OUT / "kfa_alkes_kategori.csv", index=False, encoding="utf-8-sig")
+    print(f"🌳 Kategori: {len(df)} jalur -> {OUT / 'kfa_alkes_kategori.csv'}")
+
+
+def read_jsonl(path):
+    if path.exists():
+        with path.open(encoding="utf-8") as f:
+            for line in f:
+                yield json.loads(line)
+
+
+def write_csv(rows_iter, columns, path):
+    """Tulis CSV bertahap (hemat memori) dengan urutan kolom tetap."""
+    first = True
+    buf = []
+    for r in rows_iter:
+        buf.append(r)
+        if len(buf) >= 20000:
+            pd.DataFrame(buf, columns=columns).to_csv(path, mode="w" if first else "a", header=first,
+                                                     index=False, encoding="utf-8-sig" if first else "utf-8")
+            first, buf = False, []
+    if buf or first:
+        pd.DataFrame(buf, columns=columns).to_csv(path, mode="w" if first else "a", header=first,
+                                                 index=False, encoding="utf-8-sig" if first else "utf-8")
+
+
+def variant_rows_all(detail):
+    """Baris varian dari variant-list, ditimpa data detail-variant kalau sudah diambil."""
+    for j in read_jsonl(OUT / "cache_variant_list.jsonl"):
+        for r in j["v"] or []:
+            code = r.get("Info Produk (Kode KFA (PA))")
+            if code in detail and detail[code]:
+                r = {**r, **detail[code]}
+            yield r
+
+
+def export(with_detail=False):
+    tdf = pd.DataFrame([j["v"] for j in read_jsonl(OUT / "cache_template.jsonl") if j["v"]])
+    tdf.to_csv(OUT / "kfa_alkes_template.csv", index=False, encoding="utf-8-sig")
+    detail = {j["k"]: j["v"] for j in read_jsonl(OUT / "cache_variant_detail.jsonl")} if with_detail else {}
+    cols = {}
+    for r in variant_rows_all(detail):
+        for c in r:
+            cols.setdefault(c, None)
+    write_csv(variant_rows_all(detail), list(cols), OUT / "kfa_alkes_varian.csv")
+    n = sum(len(j["v"] or []) for j in read_jsonl(OUT / "cache_variant_list.jsonl"))
+    print(f"🏁 Template: {len(tdf)} baris x {tdf.shape[1]} kolom | Varian: {n} baris x {len(cols)} kolom"
+          f" | detail ditimpa: {len(detail)}")
+
+
 def full():
     OUT.mkdir(exist_ok=True)
     tmpl = all_templates()
     info = {t["kfaCode"]: t for t in tmpl}
-    trows = cached_map(lambda c: template_row(c, info[c]), list(info), OUT / "cache_template.jsonl", "Template")
-    vmap = cached_map(variant_codes, list(info), OUT / "cache_variant_list.jsonl", "Daftar varian")
-    vcodes = list(dict.fromkeys(c for cs in vmap.values() for c in (cs or [])))
-    vrows = cached_map(variant_row, vcodes, OUT / "cache_variant.jsonl", "Varian")
-    tdf = pd.DataFrame([r for r in trows.values() if r])
-    vdf = pd.DataFrame([r for r in vrows.values() if r])
-    tdf.to_csv(OUT / "kfa_alkes_template.csv", index=False, encoding="utf-8-sig")
-    vdf.to_csv(OUT / "kfa_alkes_varian.csv", index=False, encoding="utf-8-sig")
-    print(f"🏁 Template: {len(tdf)} baris x {tdf.shape[1]} kolom | Varian: {len(vdf)} baris x {vdf.shape[1]} kolom")
+    print(f"Template: {len(info)} | total varian menurut website: {sum(t.get('productVariantCount') or 0 for t in tmpl)}")
+    category_table()
+    cached_map(lambda c: template_row(c, info[c]), list(info), OUT / "cache_template.jsonl", "Template")
+    cached_map(variant_rows_of_template, list(info), OUT / "cache_variant_list.jsonl", "Varian per template")
+    export()
+
+
+def detail_pass():
+    """Tahap 2: ambil detail-variant tiap varian (data persis halaman detail), lalu ekspor ulang."""
+    codes = [r.get("Info Produk (Kode KFA (PA))") for j in read_jsonl(OUT / "cache_variant_list.jsonl")
+             for r in (j["v"] or [])]
+    codes = list(dict.fromkeys(c for c in codes if c))
+    cached_map(variant_row, codes, OUT / "cache_variant_detail.jsonl", "Detail varian")
+    export(with_detail=True)
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--sample", nargs="?", const="", default=None, help="contoh 1 template (opsional kode)")
+    ap.add_argument("--detail", action="store_true", help="tahap 2: timpa dengan detail-variant per varian")
+    ap.add_argument("--export", action="store_true", help="tulis ulang CSV dari cache saja")
     a = ap.parse_args()
     if a.sample is not None:
         sample(a.sample)
+    elif a.export:
+        export(with_detail=(OUT / "cache_variant_detail.jsonl").exists())
+    elif a.detail:
+        detail_pass()
     else:
         full()
