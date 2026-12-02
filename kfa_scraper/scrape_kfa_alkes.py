@@ -330,7 +330,8 @@ def full():
     tmpl = all_templates()
     info = {t["kfaCode"]: t for t in tmpl}
     print(f"Template: {len(info)} | total varian menurut website: {sum(t.get('productVariantCount') or 0 for t in tmpl)}")
-    category_table()
+    # pohon kategori tidak diambil: kategori sudah ada di kolom tiap template & varian
+    # (jalankan category_table() manual kalau rangkumannya dibutuhkan)
     cached_map(lambda c: template_row(c, info[c]), list(info), OUT / "cache_template.jsonl", "Template")
     cached_map(variant_rows_of_template, list(info), OUT / "cache_variant_list.jsonl", "Varian per template")
     export()
