@@ -312,15 +312,15 @@ def variant_rows_all(detail):
 
 
 def add_variant_names(tdf, variant_rows):
-    """Template: daftar nama & kode semua variannya, dipisah koma (urutan sama)."""
+    """Template: daftar nama & kode semua variannya, dipisah " | " (urutan sama)."""
     names, codes = {}, {}
     for r in variant_rows:
         t = r.get("Produk Cangkang (Kode KFA)")
         names.setdefault(t, []).append(r.get("Info Produk (Nama produk varian)") or "")
         codes.setdefault(t, []).append(r.get("Info Produk (Kode KFA (PA))") or "")
     key = tdf["Info Produk (Kode KFA (PV))"]
-    tdf["Produk Varian (Nama produk varian)"] = key.map(lambda k: ", ".join(names.get(k, [])))
-    tdf["Produk Varian (Kode KFA (PA))"] = key.map(lambda k: ", ".join(codes.get(k, [])))
+    tdf["Produk Varian (Nama produk varian)"] = key.map(lambda k: " | ".join(names.get(k, [])))
+    tdf["Produk Varian (Kode KFA (PA))"] = key.map(lambda k: " | ".join(codes.get(k, [])))
     return tdf
 
 
