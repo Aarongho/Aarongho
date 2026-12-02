@@ -98,6 +98,7 @@ function frame(t) {
   bloom.strength = mode === 'night' ? 0.6 : mode === 'stage' || mode === 'cityNight' ? 0.4 : 0.4; bloom.threshold = mode === 'night' ? 0.8 : 0.95;
   bokeh.uniforms.focus.value = camera.position.distanceTo(cq); bokeh.uniforms.aperture.value = 0.0015; bokeh.uniforms.maxblur.value = 0.006;
   RC.on && (RCINK.uniforms.on.value = mode === 'stage' ? 0 : 1);
+  chars.forEach(c => { if (c.rig && c.root.visible) updateLimbs(c); });
   if (typeof inkPrepass === 'function' && mode !== 'stage') inkPrepass();
   composer.render();
   renderer.autoClear = false; drawOverlay(t); renderer.render(ovScene, ovCam); renderer.autoClear = true;

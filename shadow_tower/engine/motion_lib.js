@@ -211,3 +211,36 @@ function hammerKeys(c, f) { const hy = rig(c).hipY; const m = (x, y, th) => ({ x
 function hammerSwing(c, tt, f) { const K = hammerKeys(c, f); if (tt <= 0) return K.REST;
   if (tt < 0.45) return lerpWP(K.REST, K.WIND, easeIO(tt / 0.45)); if (tt < 0.6) return lerpWP(K.WIND, K.HIT, easeIn((tt - 0.45) / 0.15));
   if (tt < 0.82) return lerpWP(K.HIT, K.FOL, easeOut((tt - 0.6) / 0.22)); if (tt < 1.6) return lerpWP(K.FOL, K.REST, spring((tt - 0.82) / 0.78)); return K.REST; }
+
+// ================= ONE-PIECE FLEXIBLE LIMBS (rubber hose) =================
+// Arms and legs are drawn as ONE continuous ribbon from shoulder/hip through the elbow/knee to the wrist/ankle,
+// following a smooth curve, with a single ink outline + white sticker border (no two stacked segments).
+const LIMBN = 14;
+function ribbonGeo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((LIMBN + 1) * 2 * 3), 3)); const idx = []; for (let i = 0; i < LIMBN; i++) { const a = i * 2, b = a + 1, c = a + 2, d = a + 3; idx.push(a, b, c, b, d, c); } g.setIndex(idx); return g; }
+function makeLimb(c, color, z, wA, wB, lw) { const o = c.o; const grp = new THREE.Group(); c.body.add(grp);
+  const fillM = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(0.88), side: THREE.DoubleSide });
+  const inkM = new THREE.MeshBasicMaterial({ color: (o.inkM || INKW).color, side: THREE.DoubleSide }), papM = new THREE.MeshBasicMaterial({ color: 0xf7f3ea, side: THREE.DoubleSide });
+  const layers = [[papM, lw * 2.6 + lw * 0.6, -0.003], [inkM, lw * 0.65, -0.0012], [fillM, 0, 0]].map(([m, add, dz]) => { const mesh = new THREE.Mesh(ribbonGeo(), m); mesh.frustumCulled = false; grp.add(mesh); const cap = new THREE.Mesh(new THREE.CircleGeometry(1, 16), m); grp.add(cap); return { mesh, cap, add, dz }; });
+  if (!o.sticker) layers[0].mesh.visible = layers[0].cap.visible = false;
+  return { grp, layers, z, wA, wB, fillM, base: fillM.color.clone() }; }
+function setLimb(L, P0, E, P2, zOff, capStart = true) {
+  // quadratic Bezier that passes through the joint at t = 0.5
+  const C = { x: 2 * E.x - (P0.x + P2.x) / 2, y: 2 * E.y - (P0.y + P2.y) / 2 }; const pts = [];
+  for (let i = 0; i <= LIMBN; i++) { const t = i / LIMBN, u = 1 - t; pts.push({ x: u * u * P0.x + 2 * u * t * C.x + t * t * P2.x, y: u * u * P0.y + 2 * u * t * C.y + t * t * P2.y }); }
+  for (const ly of L.layers) { const a = ly.mesh.geometry.attributes.position; for (let i = 0; i <= LIMBN; i++) { const p = pts[i], q = pts[Math.min(LIMBN, i + 1)], r = pts[Math.max(0, i - 1)]; let tx = q.x - r.x, ty = q.y - r.y; const l = Math.hypot(tx, ty) || 1; const nx = -ty / l, ny = tx / l; const w = lerp(L.wA, L.wB, i / LIMBN) / 2 + ly.add; a.setXYZ(i * 2, p.x + nx * w, p.y + ny * w, L.z + zOff + ly.dz); a.setXYZ(i * 2 + 1, p.x - nx * w, p.y - ny * w, L.z + zOff + ly.dz); } a.needsUpdate = true; ly.mesh.geometry.computeBoundingSphere();
+    ly.cap.visible = capStart && (ly.add > 0 ? ly.mesh.visible : true); ly.cap.position.set(P0.x, P0.y, L.z + zOff + ly.dz - 0.0001); ly.cap.scale.setScalar(L.wA / 2 + ly.add); }
+}
+const rot2 = (x, y, a) => ({ x: x * Math.cos(a) - y * Math.sin(a), y: x * Math.sin(a) + y * Math.cos(a) });
+function initLimbs(c) { if (c.limbs) return c.limbs; const r = rig(c), o = c.o; const sig = o.sig, mini = o.minimal;
+  const aw = sig ? [0.036, 0.03] : mini ? [0.024, 0.022] : [0.07, 0.062], lgw = sig ? [0.04, 0.034] : mini ? [0.026, 0.024] : [0.075, 0.058];
+  const acol = sig ? o.limbC : mini ? 0x141018 : o.top, lcol = sig ? o.limbC : mini ? 0x141018 : o.pants, lw = sig ? 0.006 : mini ? 0.004 : 0.011;
+  // hide the old two-piece parts
+  c.arms.forEach(a => { a.A.children[0].visible = false; a.F.children[0].visible = false; });
+  r.legs.forEach(g => { g.L.children[0].visible = false; g.K.children[0].visible = false; });
+  c.limbs = { arms: c.arms.map(() => makeLimb(c, acol, 0.04, aw[0], aw[1], lw)), legs: r.legs.map(() => makeLimb(c, lcol, 0.01, lgw[0], lgw[1], lw)) };
+  c.arms.forEach((a, i) => a.fills.push({ m: c.limbs.arms[i].fillM, c: c.limbs.arms[i].base })); r.legs.forEach((g, i) => g.fills.push({ m: c.limbs.legs[i].fillM, c: c.limbs.legs[i].base }));
+  return c.limbs; }
+function updateLimbs(c) { if (!c.rig) return; const Lm = initLimbs(c), r = c.rig;
+  c.arms.forEach((a, i) => { const S = { x: a.A.position.x, y: a.A.position.y }; const e = rot2(0, -0.24, a.A.rotation.z); const E = { x: S.x + e.x, y: S.y + e.y }; const w = rot2(0, -0.232, a.A.rotation.z + a.F.rotation.z); const Wr = { x: E.x + w.x, y: E.y + w.y }; setLimb(Lm.arms[i], S, E, Wr, a.A.position.z, true); });
+  r.legs.forEach((g, i) => { const H = { x: g.L.position.x, y: g.L.position.y }; const k = rot2(0, -(r.half + 0.0), g.L.rotation.z); const K = { x: H.x + k.x, y: H.y + k.y }; const s = rot2(0, -(r.half - 0.04), g.L.rotation.z + g.K.rotation.z); const A = { x: K.x + s.x, y: K.y + s.y }; setLimb(Lm.legs[i], H, K, A, g.L.position.z, false); });
+}
