@@ -32,7 +32,7 @@ function face(c, ex, t = 0, amt = 1) { const fx = faceFX(c);
     case 'smug': ms = [1.35, 0.85]; brow = 0.28; eyeS = [1, 0.55]; break;
     case 'determined': ms = [0.9, 0.45]; brow = 0.35; eyeS = [1, 0.8]; break;
     case 'angry': ms = [1.1, -0.7]; brow = 0.5; eyeS = [1, 0.75]; break;
-    case 'shock': mouth = 'o'; mo = [0.95, 1.6]; eyeS = [1.35, 1.4]; brow = -0.25; browUp = 0.035; break;
+    case 'shock': mouth = 'o'; mo = [1.1, 2.3]; eyeS = [1.5, 1.55]; brow = -0.3; browUp = 0.045; break; // jaw-drop exaggeration
     case 'scared': mouth = 'o'; mo = [1.1, 1.25 + Math.sin(t * 20) * 0.1]; eyeS = [1.3, 1.35]; brow = -0.45; browUp = 0.03; sweat = true; break;
     case 'worried': ms = [1.0, -0.6]; eyeS = [1.1, 1.1]; brow = -0.45; browUp = 0.02; sweat = true; break;
     case 'strain': ms = [1.45, -0.5]; eyeS = [1.1, 0.22]; brow = 0.6; blush = 0.55; sweat = true; break;

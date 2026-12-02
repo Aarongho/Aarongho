@@ -1,9 +1,12 @@
 // ================= EARTH GUARDIAN EP1: timeline =================
 const SC = [['attack1', 0, 5.6], ['ruins1', 5.6, 7.45], ['city', 7.45, 14.45], ['drain', 14.45, 25.45], ['heroIntro', 25.45, 31.7], ['dayflash', 31.7, 41.25], ['attack2', 41.25, 51.55], ['dawn', 51.55, 61.5], ['teen', 61.5, 66.1], ['merge', 66.1, 70.62], ['train', 70.62, 77.2], ['five', 77.2, 81.2], ['stage', 81.2, 99.0], ['nightwalk', 99.0, 105.2], ['kryo', 105.2, EPDUR]];
 const sceneAt = t => SC.find(s => t >= s[1] && t < s[2]) || SC[SC.length - 1];
-const WHIPS = [7.45, 14.45, 25.45, 31.7, 41.25, 61.5, 66.1, 70.62, 77.2, 81.2, 99.0, 105.2, 84.0, 86.3, 88.6, 90.95, 93.6, 110.09, 112.27, 116.35, 117.18, 118.22, 132.36, 133.2, 134.1, 135.01, 139.18];
+const WHIPS = [7.45, 14.45, 25.45, 31.7, 61.5, 66.1, 70.62, 77.2, 81.2, 99.0, 105.2, 84.0, 86.3, 88.6, 90.95, 93.6, 110.09, 112.27, 116.35, 117.18, 118.22, 132.36, 133.2, 134.1, 135.01, 139.18];
 const FLASHES = [[4.6, 5.1, 5.6, 6.0], [49.95, 50.5, 51.55, 52.0]];
-function whipAt(t) { for (const c of WHIPS) { const d = t - c; if (Math.abs(d) < 0.24) { const u = d / 0.24; const a = d < 0 ? Math.pow(1 + u, 3) : -Math.pow(1 - u, 3); return { yaw: a * 0.6, blur: Math.pow(1 - Math.abs(u), 2) }; } } return null; }
+const WDIR = {}; function whipDir(c) { if (WDIR[c] !== undefined) return WDIR[c]; const yaw = tt => { const [p, q] = cam(tt, sceneAt(tt)); return Math.atan2(q.x - p.x, q.z - p.z); }; let d = 1; try { const y0 = yaw(c - 0.26), y1 = yaw(c + 0.26); const dd = Math.atan2(Math.sin(y1 - y0), Math.cos(y1 - y0)); d = Math.abs(dd) < 0.05 ? 1 : -Math.sign(dd); } catch (e) { d = 1; } WDIR[c] = d; return d; }
+const WIPES = [7.45, 14.45, 25.45, 31.7, 61.5, 66.1, 70.62, 77.2, 81.2, 99.0, 105.2];
+function wipeBand(t) { for (const c of WIPES) { const d = t - c; if (Math.abs(d) < 0.22) { const u = (d + 0.22) / 0.44; const dir = whipDir(c); const x = (dir > 0 ? u : 1 - u) * 1.8 - 0.4; const g = capG.createLinearGradient((x - 0.35) * W, 0, (x + 0.35) * W, 0); g.addColorStop(0, 'rgba(26,12,34,0)'); g.addColorStop(0.35, 'rgba(26,12,34,0.92)'); g.addColorStop(0.65, 'rgba(26,12,34,0.92)'); g.addColorStop(1, 'rgba(26,12,34,0)'); capG.fillStyle = g; capG.fillRect(0, 0, W, H); } } }
+function whipAt(t) { for (const c of WHIPS) { const d = t - c; if (Math.abs(d) < 0.24) { const u = d / 0.24; const a = d < 0 ? Math.pow(1 + u, 3) : -Math.pow(1 - u, 3); return { yaw: a * 0.6 * whipDir(c), blur: Math.pow(1 - Math.abs(u), 2) }; } } return null; }
 const MB = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uDir: { value: new THREE.Vector2(1, 0) }, uAmt: { value: 0 } }, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
   fragmentShader: 'uniform sampler2D tDiffuse; uniform vec2 uDir; uniform float uAmt; varying vec2 vUv; void main(){ if(uAmt<0.001){ gl_FragColor=texture2D(tDiffuse,vUv); return; } vec4 a=vec4(0.); for(int i=0;i<24;i++){ float k=float(i)/23.-0.5; a+=texture2D(tDiffuse, clamp(vUv+uDir*uAmt*k, 0.001, 0.999)); } gl_FragColor=a/24.; }' });
 composer.insertPass(MB, composer.passes.length - 1);
@@ -23,7 +26,7 @@ function setLook(mode, t) {
 const gradTex = (stops, stars = false) => { const [c, g] = cvs(256, 512); const gr = g.createLinearGradient(0, 0, 0, 512); stops.forEach(([o, col]) => gr.addColorStop(o, col)); g.fillStyle = gr; g.fillRect(0, 0, 256, 512); for (let i = 0; i < 12; i++) { const x = rnd() * 256, y = R(80, 220), r = R(20, 50); const cg = g.createRadialGradient(x, y, 0, x, y, r); cg.addColorStop(0, 'rgba(255,255,255,.35)'); cg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = cg; g.fillRect(0, 0, 256, 512); } return tex(c); };
 const dayTex = gradTex([[0, '#5f9fe0'], [0.5, '#a9d2f2'], [0.7, '#e8f0f2'], [1, '#c9d9b8']]), duskTex = gradTex([[0, '#2a2a6a'], [0.45, '#7a4a9a'], [0.62, '#e8906a'], [1, '#4a3048']]), dawnTex = gradTex([[0, '#6a6aa8'], [0.45, '#e89a9a'], [0.62, '#ffc890'], [1, '#c09070']]);
 // ---------- generic helpers ----------
-const ALL = () => [ES, mom.root, dad.root, baby.root, rhino, flyer.root, fireGuy.root, bender.root, kryo.root, ...clones.map(c => c.root), dune.root, mirra.root, hush.root, fifth.root, puppet.root, ...portals, ctrl, strings, ...soundRings, rockBig, ...shards.map(s => s.m), target, ...tShards.map(s => s.m), ...orbs.flatMap(o => [o.s, ...o.tr]), ringFX, ...rocksFX.map(r => r.m), ...smokePuffs, ...DEI.map(d => d.g), beam, beamOuter, blast, shield, hero.root, ...fifthEyes, spotCone, cottage, rubble, ...coverRocks.map(r => r.m), embers, ...smokes.map(s => s.s), ...handGlows.map(h => h.s), ...pillars, ham2, ham2.userData.smear, impactStar, shieldG, shellG, heroGlow, ...swirl, ...DCARDS];
+const ALL = () => [ES, mom.root, dad.root, baby.root, rhino, flyer.root, fireGuy.root, bender.root, kryo.root, ...clones.map(c => c.root), dune.root, mirra.root, hush.root, fifth.root, puppet.root, ...portals, ctrl, strings, ...soundRings, rockBig, ...shards.map(s => s.m), target, ...tShards.map(s => s.m), ...orbs.flatMap(o => [o.s, ...o.tr]), ringFX, ...rocksFX.map(r => r.m), ...smokePuffs, ...DEI.map(d => d.g), beam, beamOuter, blast, shield, hero.root, ...fifthEyes, spotCone, cottage, rubble, ...coverRocks.map(r => r.m), embers, ...smokes.map(s => s.s), ...handGlows.map(h => h.s), ...pillars, ham2, ham2.userData.smear, impactStar, shieldG, shellG, heroGlow, ...swirl, ...DCARDS, ...streams.flat(), ...vortex, gulpRing, esAura, arcs];
 function stand(c, pos, t, ex, f = 1, yawOff = 0.4, pitch = 0, pose = null) { c.root.visible = true; c.root.position.copy(pos); billboard(c); applyPose(c, pose || idlePose(t, pos.x + pos.z), f, camYaw(c.root.position) + yawOff, pitch); face(c, ex, t); }
 const hillY = (x, z) => -((x - NX) ** 2 + (z - NZ) ** 2) * 0.0028;
 function walkTo(c, a, b, t0, t1, t, ex, o = {}) { const u = clamp((t - t0) / (t1 - t0)); const dist = a.distanceTo(b); const d = dist * (o.ease === false ? u : (u < 0.85 ? u / 0.85 * 0.92 : 0.92 + 0.08 * easeOut((u - 0.85) / 0.15))); const p = a.clone().lerp(b, d / dist); c.root.visible = true; c.root.position.copy(p); billboard(c); const dir = b.clone().sub(a); const f = screenF(dir, rig(c).f); const wk = 1 - seg(t, t1 - 0.05, t1 + 0.35); const pose = lerpPose(idlePose(t, 0.3), walkIK(c, d, f, { stride: 0.62, turn: 1 }), wk); pose.turn = wk; applyPose(c, pose, f, Math.atan2(dir.x, dir.z) * wk + (camYaw(p) + (o.yawOff ?? 0.4)) * (1 - wk), o.pitch || 0); face(c, ex, t); return { p, f, wk }; }
@@ -32,7 +35,7 @@ function puff(i, p, age, size = 0.6) { const s = smokePuffs[i % smokePuffs.lengt
 // ---------- overlay ----------
 { const ff = new FontFace('Fredoka', 'url(./fonts/fredoka-latin-700-normal.woff)', { weight: '700' }); ff.load().then(f => document.fonts.add(f)); }
 function stamp(txt, y, a, size = 0.07, col = '#f2e6ff') { if (a <= 0) return; capG.save(); capG.globalAlpha = Math.min(1, a); capG.font = `700 ${Math.round(W * size)}px Fredoka, sans-serif`; capG.textAlign = 'center'; capG.lineJoin = 'round'; capG.lineWidth = W * size * 0.22; capG.strokeStyle = '#2e1630'; capG.strokeText(txt, W / 2, H * y); capG.fillStyle = col; capG.fillText(txt, W / 2, H * y); capG.restore(); }
-function drawOverlay(t) { capG.clearRect(0, 0, W, H);
+function drawOverlay(t) { capG.clearRect(0, 0, W, H); wipeBand(t);
   for (const [a, b, c, d] of FLASHES) { const fl = t < c ? seg(t, a, b) : 1 - seg(t, c, d); if (t > a && t < d && fl > 0) { capG.fillStyle = `rgba(255,248,240,${Math.min(0.88, fl * 0.95)})`; capG.fillRect(0, 0, W, H); } }
   stamp('12 YEARS AGO', 0.12, seg(t, 0.3, 0.7) * (1 - seg(t, 2.2, 2.6)), 0.06);
   stamp('12 YEARS AGO', 0.12, seg(t, 41.4, 41.8) * (1 - seg(t, 43.4, 43.8)), 0.06);
@@ -69,11 +72,15 @@ function cam(t, sc) { // returns [pos, target, fov]
       return [V(NX - 1.0, 1.55, 9.8).lerp(V(NX - 0.85, 1.5, 8.5), ease(seg(t, 2.4, 5.6))), V(NX - 0.75, 1.3, 2.6), 56]; }
     case 'ruins1': return [V(NX + 2.0, 1.6, 4.4).lerp(V(NX + 1.0, 0.72, 2.0), ease(u)), V(NX - 0.6, 1.9, -5).lerp(V(NX + 0.55, 0.36, 0.55), ease(seg(t, 5.8, 6.6))), 50];
     case 'city': { const q = V(5.9, 1.15, 1.0); const p = V(2.0, 1.5, 6.0).lerp(V(2.6, 1.35, 3.0), ease(u)); const T1 = wAt('fire', 7.5), T2 = wAt('fly', T1), T3 = wAt('bend', T2); if (t > T1 - 0.4) q.lerp(fireGuy.root.position.clone().add(V(0, 1.1, 0)), seg(t, T1 - 0.4, T1) * (1 - seg(t, T2 - 0.4, T2))); if (t > T2 - 0.4) q.lerp(flyerP(t).add(V(0, 0.6, 0)), seg(t, T2 - 0.4, T2) * (1 - seg(t, T3 - 0.4, T3))); if (t > T3 - 0.4) q.lerp(bender.root.position.clone().add(V(0, 1.0, 0)), seg(t, T3 - 0.4, T3)); return [p, q, 50]; }
-    case 'drain': { const esP = esCity(t); if (t < 16.5) return [V(2.4, 1.0, 5.5), V(5.5, 1.4, 1.2).lerp(esP.clone().add(V(0, 1.2, 0)), ease(seg(t, 14.6, 16.0))), 52];
-      if (t < 18.5) return [esP.clone().add(V(-2.6 + u * 0.3, 0.6, 1.6)), esP.clone().add(V(0, 1.6, 0)), 44];
-      return [V(1.6, 1.6, 6.0).lerp(V(2.0, 2.2, 5.2), ease(seg(t, 18.5, 25.4))), V(5.6, 1.9, 1.2).lerp(esP.clone().add(V(0, 0.8, 0)), 0.45), 56]; }
+    case 'drain': { const esP = esCity(t); const T = [18.7, 19.95, 21.25]; const EH = esP.clone().add(V(0, 1.3, 0));
+      if (t < 16.5) return [V(1.6, 1.2, 6.2), V(5.5, 1.4, 1.2).lerp(EH, ease(seg(t, 14.6, 16.0))), 54];
+      if (t < 18.5) return [EH.clone().add(V(-2.2 + u * 0.3, -0.3, 2.4)), EH.clone().add(V(0, 0.2, 0)), 44];
+      if (t < 23.6) { const i = t < T[1] - 0.1 ? 0 : t < T[2] - 0.1 ? 1 : 2; const vic = [FG, FLY0, BENDP][i].clone().add(V(0, 1.1, 0)); const k = easeIO(seg(t, T[i] - 0.1, T[i] + 1.6));
+        const M = vic.clone().lerp(EH, 0.5); const d = EH.clone().sub(vic); let pp = new THREE.Vector3(d.z, 0, -d.x).normalize(); if (pp.x > 0) pp.negate(); const L = d.length();
+        return [M.clone().addScaledVector(pp, L * 1.25 + 1.2).add(V(0, 0.3, 0)), M.clone().lerp(vic, 0.25 * (1 - k)).lerp(EH, 0.25 * k), 54]; }
+      return [EH.clone().add(V(-2.6, -1.0, 3.2)).lerp(EH.clone().add(V(-2.1, -1.1, 2.6)), ease(seg(t, 23.6, 25.45))), EH.clone().add(V(0, 0.1, 0)), 54]; }
     case 'heroIntro': { const hp = heroIntroP(t); return [V(2.9, 1.15, hp.z + 0.6), hp.clone().add(V(0, 0.95, 0)), lerp(52, 40, seg(t, 28.3, 31.6))]; }
-    case 'dayflash': { const a = 0.6 + u * 0.9; return [V(NX + 0.3 + Math.sin(a) * 5.2, 1.7, NZ + 1.9 + Math.cos(a) * 5.2), V(NX + 0.25, 1.0, NZ + 1.9), 52]; }
+    case 'dayflash': { const a = 0.6 + u * 0.9; const k = easeIO(seg(t, 40.0, 41.25)); return [V(NX + 0.3 + Math.sin(a) * 5.2, 1.7, NZ + 1.9 + Math.cos(a) * 5.2).lerp(V(NX - 1.0, 1.6, 10), k), V(NX + 0.25, 1.0, NZ + 1.9).lerp(V(NX - 0.7, 1.4, 2.6), k), lerp(52, 56, k)]; } // ends on the attack's first framing = match cut
     case 'attack2': { const tP = wAt('pushed', 46); if (t < 44) return [V(NX - 1.0, 1.6, 10).lerp(V(NX - 0.9, 1.5, 9.0), ease(seg(t, 41.25, 44))), V(NX - 0.7, 1.4, 2.6), 56];
       if (t < tP - 0.3) return [V(NX - 0.9, 1.4, 8.6), V(NX - 0.7, 1.3, 2.4), 56];
       if (t < 48.6) return [V(NX + 2.4, 1.1, 5.2).lerp(V(NX + 2.0, 1.0, 4.6), ease(seg(t, tP - 0.3, 48.6))), V(NX + 0.4, 0.9, 1.9), 50];
@@ -89,7 +96,7 @@ function cam(t, sc) { // returns [pos, target, fov]
   } return [V(0, 2, 5), V(0, 1, 0), 50]; }
 
 // ---------- city: power users ----------
-const FG = new THREE.Vector3(6.25, SW, 1.6), FLY0 = new THREE.Vector3(6.7, SW, -0.2), BENDP = new THREE.Vector3(6.4, SW, -1.6);
+const FG = new THREE.Vector3(6.25, SW, 1.6), FLY0 = new THREE.Vector3(6.7, SW, -0.2), BENDP = new THREE.Vector3(6.4, SW, 3.1);
 function flyerP(t) { const T = wAt('fly', 9) - 0.15; if (t < T) return FLY0.clone(); const x = clamp((t - T) / 4), A = 0.35, d = x < A ? x * x / (2 * A) / (1 - A / 2) : (x - A / 2) / (1 - A / 2); return FLY0.clone().add(new THREE.Vector3(-0.3 * d, 2.6 * Math.sin(Math.min(1, d * 1.6) * Math.PI / 2) + Math.sin(t * 2.3) * 0.05 * d, -1.4 * d)); }
 function cityPowers(t, drain) {
   const T1 = wAt('fire', 7.5), T2 = wAt('fly', T1), T3 = wAt('bend', T2);
@@ -108,9 +115,9 @@ function cityPowers(t, drain) {
   { const c = bender; const bd = drain ? drainK(t, 2) : 0; let p = idlePose(t, 3); const k = ease(seg(t, T3 - 0.4, T3 + 0.2)) * (1 - bd); p.sh = [lerp(-0.12, -2.2, k), lerp(0.12, 2.2, k)]; p.el = [lerp(-0.15, -0.9 + Math.sin(t * 6) * 0.3, k), lerp(0.15, 0.9 - Math.sin(t * 6) * 0.3, k)]; if (bd > 0) p = lerpPose(p, crouchPose(-1, 0.7), bd); stand(c, BENDP, t, bd > 0.3 ? 'scared' : k > 0.5 ? 'determined' : 'happy', -1, -0.4, 0, p); }
 }
 // ---------- Evil Shadow drains the city ----------
-const ESC0 = new THREE.Vector3(4.2, 1.6, -0.2);
+const ESC0 = new THREE.Vector3(3.0, 2.1, -1.4);
 function esCity(t) { const u = ease(seg(t, 14.5, 16.2)); return new THREE.Vector3(lerp(3.6, ESC0.x, u), lerp(7, ESC0.y, u) + Math.sin(t * 1.8) * 0.06, lerp(-3, ESC0.z, u)); }
-const DRAIN_T = () => [wAt('defeats', 18.5), wAt('absorbs', 18.5), wAt('power', 20)];
+const DRAIN_T = () => [18.7, 19.95, 21.25];
 function drainK(t, i) { const a = DRAIN_T()[i]; return ease(seg(t, a + 0.2, a + 1.2)); }
 
 // ---------- hero paths ----------
@@ -151,5 +158,5 @@ function kryoCam(t) { const V = (x, y, z) => new THREE.Vector3(x, y, z); const L
   if (t < L(54)) { const real = clones[14].root.position.clone().add(V(0, 0.95, 0)); const k = easeIO(seg(t, L(53) + 0.2, L(53) + 0.7)); return [HF.clone().add(V(-1.25, 1.12, 0.85)).lerp(HF.clone().add(V(-3.0, 1.5, 2.6)), k), HF.clone().add(V(0, 1.18, 0)).lerp(real, k), lerp(34, 30, k)]; }
   return [HF.clone().add(V(-1.6, 0.4, 1.4)).lerp(HF.clone().add(V(-1.2, 0.45, 1.0)), E(L(54), 150.5)), H.clone().add(V(0, 0.3, 0)), 44]; }
 // zoom-out / push-in layer on top of every scene's camera
-const ZK = { city: [[7.45, 2.0], [9.6, 1.25], [10.8, 1.6], [12.4, 1.15], [14.45, 1.0]], drain: [[14.45, 1.8], [16.3, 1.05], [17.2, 0.9], [18.5, 1.8], [25.45, 1.45]], heroIntro: [[25.45, 2.2], [27.6, 1.35], [29.6, 1.0], [31.7, 0.85]], dayflash: [[31.7, 1.9], [34.0, 1.3], [36.0, 1.15], [41.25, 1.0]], attack2: [[41.25, 1.8], [43.9, 1.15], [46.3, 1.0], [48.6, 1.0], [51.55, 0.9]], dawn: [[51.55, 1.9], [55.4, 1.3], [58.5, 1.05], [61.5, 1.0]], teen: [[61.5, 1.9], [63.6, 1.2], [66.1, 1.0]], merge: [[66.1, 1.25], [67.6, 1.0], [68.4, 1.75], [70.62, 1.55]], train: [[70.62, 2.1], [72.6, 1.4], [77.2, 1.2]], five: [[77.2, 1.0], [81.2, 1.6]], nightwalk: [[99, 2.3], [101.5, 1.5], [105.2, 1.1]] };
+const ZK = { city: [[7.45, 2.0], [9.6, 1.25], [10.8, 1.6], [12.4, 1.15], [14.45, 1.0]], drain: [[14.45, 1.8], [16.3, 1.05], [18.5, 1.0], [25.45, 1.0]], heroIntro: [[25.45, 2.2], [27.6, 1.35], [29.6, 1.0], [31.7, 0.85]], dayflash: [[31.7, 1.9], [34.0, 1.3], [36.0, 1.15], [40.0, 1.15], [41.25, 1.0]], attack2: [[41.25, 1.0], [42.8, 1.35], [44.0, 1.15], [46.3, 1.0], [48.6, 1.0], [51.55, 0.9]], dawn: [[51.55, 1.9], [55.4, 1.3], [58.5, 1.05], [61.5, 1.0]], teen: [[61.5, 1.9], [63.6, 1.2], [66.1, 1.0]], merge: [[66.1, 1.25], [67.6, 1.0], [68.4, 1.75], [70.62, 1.55]], train: [[70.62, 2.1], [72.6, 1.4], [77.2, 1.2]], five: [[77.2, 1.0], [81.2, 1.6]], nightwalk: [[99, 2.3], [101.5, 1.5], [105.2, 1.1]] };
 function zoomF(t, n) { const K = ZK[n]; if (!K) return 1; if (t <= K[0][0]) return K[0][1]; for (let i = 0; i < K.length - 1; i++) if (t <= K[i + 1][0]) return lerp(K[i][1], K[i + 1][1], easeIO(seg(t, K[i][0], K[i + 1][0]))); return K[K.length - 1][1]; }

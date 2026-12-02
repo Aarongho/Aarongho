@@ -53,7 +53,7 @@ function applyPose(c, p, f, headYaw = null, headPitch = 0) {
   c.arms.forEach((a, i) => { a.A.rotation.z = p.sh[i]; a.F.rotation.z = p.el[i]; a.F.scale.x = tn > 0.3 ? -f * (i ? 1 : -1) : 1; const far = (i ? 1 : -1) === -f; a.A.position.x = lerp(r.armX[i], (far ? -f : f) * 0.02, tn); a.A.position.z = far ? -0.05 * tn : 0.012 * tn; a.fills.forEach(q => q.m.color.copy(q.c).multiplyScalar(far ? 1 - 0.3 * tn : 1)); });
   r.legs.forEach((g, i) => { const far = g.sd === -f; g.L.position.x = lerp(r.legX[i], (far ? -f : f) * 0.018, tn); g.L.position.z = far ? -0.04 * tn : 0; g.fills.forEach(q => q.m.color.copy(q.c).multiplyScalar(far ? 1 - 0.38 * tn : 1)); });
   const yaw = c.body.rotation.y, cr = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
-  c.body.rotation.z = p.lean; c.body.scale.set(p.sx * (1 - 0.14 * tn), p.sy, 1);
+  c.body.rotation.z = p.lean; c.body.scale.set(p.sx * (1 - 0.14 * tn) / Math.sqrt(Math.max(0.5, p.sy)), p.sy, 1); // keep volume: taller -> thinner
   const hy = r.hipY;
   c.body.position.set(0, p.dy, 0).addScaledVector(cr, hy * Math.sin(p.lean)); c.body.position.y += hy * (1 - Math.cos(p.lean));
   const nk = (c.headY - hy) * p.sy;
@@ -92,7 +92,7 @@ function jumpPose(u, f) { // u: 0..1 over the jump (crouch .25, air .5, land .25
   return lerpPose(L, POSE0(), spring((u - 0.8) / 0.2));
 }
 const jumpY = u => u < 0.3 || u > 0.78 ? 0 : 0.55 * Math.sin(Math.PI * (u - 0.3) / 0.48);
-function idlePose(t, ph = 0) { const p = POSE0(); p.dy = Math.sin(t * 2.1 + ph) * 0.005; p.sh = [-0.38 - Math.sin(t * 1.3 + ph) * 0.03, 0.38 + Math.sin(t * 1.1 + ph) * 0.03]; p.el = [0.3, -0.3]; p.roll = Math.sin(t * 0.9 + ph) * 0.03; p.knee = [-0.04, 0.04]; return p; }
+function idlePose(t, ph = 0) { const p = POSE0(); const s = Math.sin(ph * 2.7) ; p.dy = Math.sin(t * 2.1 + ph) * 0.005; p.sh = [-0.38 - 0.08 * s - Math.sin(t * 1.3 + ph) * 0.03, 0.32 + 0.08 * s + Math.sin(t * 1.1 + ph) * 0.03]; p.el = [0.3 + 0.1 * s, -0.22 - 0.1 * s]; p.hip = [0.05 * s, -0.03 * s]; p.knee = [-0.04 - 0.06 * Math.max(0, s), 0.04 + 0.06 * Math.max(0, -s)]; p.lean = 0.025 * s; p.roll = Math.sin(t * 0.9 + ph) * 0.03; return p; } // no 'twins': weight on one leg, asymmetric arms
 function crouchPose(f, k = 1) { const p = POSE0(); p.hip = [f * 0.55 * k, f * 0.35 * k]; p.knee = [-f * 1.1 * k, -f * 0.9 * k]; p.dy = -0.1 * k; p.lean = -f * 0.25 * k; p.sh = [-f * 0.8 * k - 0.1, -f * 0.8 * k + 0.1]; p.el = [f * 0.5, f * 0.5]; p.sy = 1 - 0.06 * k; p.sx = 1 + 0.04 * k; return p; }
 function flyPose(vel, t, f, ph = 0) {
   const p = POSE0(); const hs = Math.hypot(vel.x, vel.z), vs = vel.y, k = clamp(hs / 5), up = clamp(vs / 4, -1, 1);

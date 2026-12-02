@@ -28,12 +28,9 @@ function frame(t) {
       else { const up = ease(seg(t, 5.95, 6.5)); rhinoAt(RH.clone().add(V3(0, lerp(-0.12, 0.2, up), 0)), t, { aura: 0.12 + 0.18 * seg(t, 6.6, 7.2), light: 0.8 * seg(t, 6.4, 7), eye: Math.max(0.08, seg(t, 6.3, 6.6)) }); coverRocks.forEach(r => { const k = ease(seg(t, 5.95, 6.4)); r.m.position.copy(r.p0).addScaledVector(r.d, k * 0.5).add(V3(0, -k * 0.15, 0)); }); }
       break; }
     case 'city': case 'drain': {
-      cityPowers(t, n === 'drain');
+      if (n === 'city') cityPowers(t, false); else drainScene(t);
       if (n === 'city') { const T3 = wAt('bend', 9); FX.uniforms.uRip.value = t > T3 && t < T3 + 1.4 ? (t - T3) * 0.9 : -1; v3.copy(bender.head.getWorldPosition(new THREE.Vector3())).project(camera); FX.uniforms.uC.value.set(v3.x * 0.5 + 0.5, v3.y * 0.5 + 0.5 + 0.05); }
-      if (n === 'drain') { const ep = esCity(t); const charge = seg(t, 18.6, 24); esPose(t, charge, ease(seg(t, 18.4, 18.9))); ES.position.copy(ep); ES.rotation.y = camYaw(ep) + 0.3; esEyes(t > 16.6 && t < 17.4 ? 0.9 * Math.sin((t - 16.6) / 0.8 * Math.PI) : 0.3 * charge);
-        const hand = new THREE.Vector3(); esParts.orb.getWorldPosition(hand);
-        const srcs = [handPos(fireGuy, 0), flyer.root.position.clone().add(V3(0, 0.9, 0)), handPos(bender, 0)]; DRAIN_T().forEach((a, i) => { const u = seg(t, a, a + 1.3); const o = orbs[i]; o.s.visible = u > 0 && u < 1; if (!o.s.visible) { o.tr.forEach(q => q.visible = false); return; } const P = (uu) => { const e = easeIO(uu); const m = srcs[i].clone().lerp(hand, 0.5).add(V3(0, 0.8, 0)); return srcs[i].clone().multiplyScalar((1 - e) * (1 - e)).addScaledVector(m, 2 * e * (1 - e)).addScaledVector(hand, e * e); }; o.s.position.copy(P(u)); o.s.scale.setScalar(0.35 * (1 - u * 0.4)); o.tr.forEach((q, k) => { const uu = Math.max(0, u - (k + 1) * 0.03); q.visible = uu > 0; q.position.copy(P(uu)); q.scale.setScalar(0.25 * (1 - k / 10)); q.material.opacity = 0.8 * (1 - k / 10); }); });
-        FX.uniforms.uRip.value = -1; }
+      if (n === 'drain') FX.uniforms.uRip.value = -1;
       break; }
     case 'heroIntro': { const tD = wAt("didn't", 30.5); const r = walkTo(hero, V3(5.9, SW, 3.2), V3(5.9, SW, 0.6), 25.45, 28.65, t, t < 28.3 ? 'happy' : t < tD ? 'determined' : 'smug', { yawOff: -0.5 });
       const pk = new THREE.Vector3(); hero.root.updateMatrixWorld(true); hero.body.localToWorld(pk.set(0, hero.headY * 0.45, 0.06)); const up = ease(seg(t, tD - 0.25, tD + 0.35)); if (t > tD - 0.3) rhinoAt(pk.clone().lerp(hero.root.position.clone().add(V3(-0.15, 1.55, 0.35)), up), t, { scale: lerp(0.5, 1.0, up), aura: 0.35 * up, light: up, bob: up, eye: 1 });
@@ -125,6 +122,40 @@ function frame(t) {
   if (typeof inkPrepass === 'function' && mode !== 'stage') inkPrepass();
   composer.render();
   renderer.autoClear = false; drawOverlay(t); renderer.render(ovScene, ovCam); renderer.autoClear = true;
+}
+// ---------- Evil Shadow drains three people (anticipation -> lift -> stream -> gulp -> collapse -> power-up laugh) ----------
+function drainScene(t) {
+  const T = DRAIN_T(), ep = esCity(t), tPeak = 23.8, laugh = seg(t, tPeak - 0.2, tPeak + 0.5);
+  const charge = seg(t, 18.4, 23.6); esPose(t, charge, ease(seg(t, 18.2, 18.6)) * (1 - laugh)); ES.position.copy(ep).add(V3(0, laugh * 0.25 + Math.sin(t * 20) * 0.01 * charge, 0)); ES.rotation.y = camYaw(ep) + 0.3;
+  ES.scale.setScalar(1 + 0.18 * laugh + T.reduce((m, a) => m + 0.06 * Math.exp(-Math.pow((t - a - 1.65) / 0.12, 2)), 0));
+  if (laugh > 0) { esParts.arm.rotation.z = lerp(esParts.arm.rotation.z, -2.4, laugh); esParts.hood.rotation.x = -0.25 * laugh + Math.sin(t * 14) * 0.05 * laugh; }
+  esEyes(t > 16.6 && t < 17.4 ? 0.9 * Math.sin((t - 16.6) / 0.8 * Math.PI) : 0.25 * charge + T.reduce((m, a) => m + 0.8 * Math.exp(-Math.pow((t - a - 1.65) / 0.15, 2)), 0) + 0.8 * laugh);
+  const hand = new THREE.Vector3(); ES.updateMatrixWorld(true); esParts.orb.getWorldPosition(hand);
+  // anticipation: a purple vortex spins up around the hand
+  const vk = seg(t, 18.2, 18.8) * (1 - seg(t, 23.4, 24.0)); vortex.forEach((s, i) => { s.visible = vk > 0.01; if (!s.visible) return; const a = i / vortex.length * 6.28 + t * 5; const r = 0.25 + 0.35 * ((i * 0.37 + t * 0.6) % 1); s.position.copy(hand).add(V3(Math.cos(a) * r, Math.sin(a * 0.5) * 0.12, Math.sin(a) * r)); s.scale.setScalar(0.12 * vk); s.material.opacity = 0.8 * vk; });
+  esAura.visible = charge > 0.05; esAura.position.copy(ep).add(V3(0, 1.2, -0.2)); esAura.scale.setScalar(1.5 + 2.2 * charge + 1.5 * laugh); esAura.material.opacity = 0.35 * charge + 0.3 * laugh;
+  lightningArcs(ep.clone().add(V3(0, 1.2, 0)), t, Math.max(T.reduce((m, a) => m + Math.exp(-Math.pow((t - a - 1.65) / 0.25, 2)), 0), laugh * (0.6 + 0.4 * Math.sin(t * 30))), 1.1 + 0.6 * laugh);
+  // gulp ring each time a power is swallowed
+  const gi = T.findIndex(a => t > a + 1.55 && t < a + 2.1); gulpRing.visible = gi >= 0 || (laugh > 0 && laugh < 1); if (gulpRing.visible) { const u = gi >= 0 ? seg(t, T[gi] + 1.55, T[gi] + 2.1) : laugh; gulpRing.position.copy(gi >= 0 ? hand : ep.clone().add(V3(0, 1.2, 0))); gulpRing.lookAt(camera.position); gulpRing.scale.setScalar(0.4 + u * (gi >= 0 ? 2.2 : 5)); gulpRing.material.opacity = 1 - u; }
+  esParts.orb.scale.multiplyScalar(1 + T.reduce((m, a) => m + 0.5 * Math.exp(-Math.pow((t - a - 1.6) / 0.1, 2)) - 0.2 * Math.exp(-Math.pow((t - a - 1.8) / 0.1, 2)), 0));
+  // victims
+  const V = [[fireGuy, FG, 1], [flyer, null, 1], [bender, BENDP, -1]];
+  V.forEach(([c, base, f], i) => { const a = T[i], lift = ease(seg(t, a - 0.15, a + 0.4)) * (1 - ease(seg(t, a + 1.6, a + 1.95))), done = seg(t, a + 1.6, a + 2.2);
+    let pos = base ? base.clone() : FLY0.clone().add(V3(0, 0, -0.3)); if (!base && t < a) pos = flyerP(t).lerp(pos, ease(seg(t, 14.6, 16.5)));
+    pos.y += 0.32 * lift + Math.sin(t * 9 + i) * 0.015 * lift;
+    let p = idlePose(t, i + 1);
+    if (t < a - 0.15) { p.sh = [-0.9, 0.9]; p.el = [-1.2, 1.2]; p.knee = [-0.2, 0.2]; } // cowering before it starts
+    const arch = POSE0(); arch.lean = f * 0.32; arch.sh = [-2.1 + Math.sin(t * 13) * 0.1, 2.1 - Math.sin(t * 13) * 0.1]; arch.el = [-0.3, 0.3]; arch.hip = [-f * 0.2, -f * 0.1]; arch.knee = [-f * 0.4, -f * 0.6]; arch.roll = f * 0.25; arch.sy = 1.05;
+    if (lift > 0) p = lerpPose(p, arch, lift);
+    if (done > 0) p = lerpPose(p, crouchPose(f, 0.9), easeOut(done));
+    stand(c, pos, t, t < a - 0.15 ? 'scared' : done > 0 ? 'worried' : 'scared', f, f * 0.5, lift * -0.4, p); tintChar(c, easeIO(seg(t, a + 1.3, a + 2.2)));
+    // energy stream: a spiralling river of the victim's colour, turning purple as it reaches the hand
+    c.root.updateMatrixWorld(true); const src = c.head.getWorldPosition(new THREE.Vector3()).add(V3(0, -0.35, 0)); const on = seg(t, a, a + 0.25) * (1 - seg(t, a + 1.45, a + 1.7));
+    const mid = src.clone().lerp(hand, 0.5).add(V3(0, 0.6, 0)); const P = u => src.clone().multiplyScalar((1 - u) * (1 - u)).addScaledVector(mid, 2 * u * (1 - u)).addScaledVector(hand, u * u);
+    streams[i].forEach((s, k) => { s.visible = on > 0.01; if (!s.visible) return; const u = ((t * 1.4 + k / streams[i].length) % 1); const q = P(u); const tg = P(Math.min(1, u + 0.02)).sub(q).normalize(); const nrm = new THREE.Vector3(0, 1, 0).cross(tg).normalize(); const bn = tg.clone().cross(nrm); const sp = 0.09 * Math.sin(u * Math.PI) ; const ang = u * 14 + t * 9 + k;
+      s.position.copy(q).addScaledVector(nrm, Math.cos(ang) * sp).addScaledVector(bn, Math.sin(ang) * sp); s.material.color.setRGB(...DR.cols[i]).lerp(DR.purple, easeIn(u)); s.scale.setScalar((0.05 + 0.09 * Math.sin(u * Math.PI)) * on); s.material.opacity = on; });
+    if (i === 0) { const hp = handPos(c, 0); if (t < a + 0.3) palm.update(t, tb => tb < a + 0.3 ? { p: hp.clone(), v: new THREE.Vector3() } : null, { size: 0.12, rise: 0.8, spread: 0.03, gain: 1 - seg(t, a, a + 0.3) }); else palm.hide(); }
+  });
 }
 function yawFace(a, b) { return Math.atan2(b.x - a.x, b.z - a.z); }
 // ---------- Kryo fight ----------
