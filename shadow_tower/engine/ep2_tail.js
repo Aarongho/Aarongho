@@ -40,7 +40,7 @@ const esEyes = (k) => esParts.eyes.forEach(e => e.scale.setScalar(0.18 * (1 + k)
 // ================= WORLD STATE (a function of t; every shot reads the same world) =================
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const GOLEM_T0 = 46.3, GOLEM_T1 = 118.7, GF = G0.clone().add(V3(2.6, 0, 0.6)), HG = GF.clone().add(V3(-1.6, 0, 1.6));
-const golemPos = t => G0.clone().add(V3(0, -4.6 * (1 - spring(seg(t, GOLEM_T0, GOLEM_T0 + 1.2))), 0).add(V3(2.6, 0, 0.6).multiplyScalar(easeIO(seg(t, 110.9, 111.9)))));
+const golemPos = t => G0.clone().add(V3(0, -4.6 * (1 - easeOut(seg(t, GOLEM_T0, GOLEM_T0 + 1.5))), 0).add(V3(2.6, 0, 0.6).multiplyScalar(easeIO(seg(t, 110.9, 111.9)))));
 const T_FIRE = () => wAt('fired', 98.5);
 // drill path: fired straight up (decelerating), turns around high above the clouds, comes back down FAST onto Kryo
 function drillState(t) { const tf = T_FIRE(); const top = V3(KB.x + 1.4, 200, KB.z - 1.6);
@@ -50,13 +50,15 @@ function drillState(t) { const tf = T_FIRE(); const top = V3(KB.x + 1.4, 200, KB
   return { p: KB.clone().add(V3(1.4, 2.3, -1.6)), up: -1, stuck: true, spin: 0 }; }
 let fistLaunch = null;
 // Kryo
-function kryoPos(t) { if (t < 82.9) return KP.clone(); const M = KP.clone().lerp(G0, 0.3).add(V3(0, 2.4, 0));
-  if (t < 84.6) return KP.clone().lerp(M, easeOut(seg(t, 82.9, 84.6))).add(V3(0, Math.sin(seg(t, 82.9, 84.6) * Math.PI) * 0.6, 0));
+const kScale = t => 1 + 1.1 * easeOut(seg(t, 79.6, 81.7)) * (1 - easeIO(seg(t, 110.5, 111.9)));
+const KM = () => KP.clone().add(KP.clone().sub(G0).setY(0).normalize().multiplyScalar(1.8)).add(V3(0, 3.0, 0));
+function kryoPos(t) { if (t < 82.9) return KP.clone(); const M = KM();
+  if (t < 84.6) { const u = seg(t, 82.9, 84.6); const fwd = G0.clone().sub(KP).setY(0).normalize(); return KP.clone().lerp(M, easeIO(u)).addScaledVector(fwd, Math.sin(u * Math.PI) * 1.6).add(V3(0, Math.sin(u * Math.PI) * 0.8, 0)); }
   if (t < 95.0) return M.clone().add(V3(0, Math.sin(t * 3) * 0.08, 0));
   const S = SHIELD_FRONT(); if (t < 110.4) return M.clone().lerp(S, easeIn(seg(t, 95.0, 95.5))).add(V3(Math.sin(t * 40) * 0.02 * seg(t, 95.5, 96), 0, 0));
   if (t < 112.2) { const u = seg(t, 110.4, 111.6); return S.clone().lerp(KB.clone().add(V3(0, 0.0, 0)), easeIO(u)).add(V3(0, Math.sin(u * Math.PI) * 0.4, 0)); }
   return KB.clone(); }
-let SHF = null; const SHIELD_FRONT = () => { if (!SHF) { setGolem(96); SHF = fistW(0).addScaledVector(golemFront(), 2.4).add(V3(0, -1.0, 0)); } return SHF.clone(); };
+let SHF = null; const SHIELD_FRONT = () => { if (!SHF) { setGolem(96); SHF = fistW(0).addScaledVector(golemFront(), 3.0).add(V3(0, -2.2, 0)); } return SHF.clone(); };
 const novaK = t => seg(t, 79.4, 81.6) * (1 - seg(t, 111.8, 112.6));
 // the shield's world placement (overhead for the meteor, in front for Kryo)
 function shieldState(t) { if (t > 48.9 && t < 54.2) return { on: popS(seg(t, 48.9, 49.6)) * (1 - easeIn(seg(t, 53.4, 54.2))), arm: 'up' };
@@ -100,8 +102,8 @@ function cam(t, sc) { const n = sc[0], u = seg(t, sc[1], sc[2]), e = easeIO(u);
     case 'thrower': return A(G0.clone().add(V3(-6.0, 6.2, 9.0)), G0.clone().add(V3(-5.0, 5.2, 8.0)), GH, GH, 52);
     case 'inside': case 'golemCall': { const c = n === 'golemCall'; return A(G0.clone().add(V3(1.05, c ? 1.2 : 1.1, 1.15)), G0.clone().add(V3(0.85, c ? 1.25 : 1.15, 0.95)), G0.clone().add(V3(0, 1.15, 0)), G0.clone().add(V3(0, 1.2, 0)), c ? 50 : 58); }
     case 'laugh': return close(KP, e, 2.6, 2.2);
-    case 'meteorForm': return A(G0.clone().add(V3(3.0, 1.0, 22)), G0.clone().add(V3(2.6, 0.9, 20.5)), G0.clone().add(V3(-1, 11.5, -1)), G0.clone().add(V3(-1, 12.5, -1)), 64);
-    case 'meteorFall': { const mp = meteorPos(t); return [G0.clone().add(V3(4.8, 0.6, 7.5)), G0.clone().add(V3(0, 2.0, 0)).lerp(mp, 0.6), 64]; }
+    case 'meteorForm': return A(G0.clone().add(V3(3.0, 1.0, 22)), G0.clone().add(V3(2.6, 0.9, 20.5)), G0.clone().add(V3(-1, 15.0, -1)), G0.clone().add(V3(-1, 16.5, -1)), 64);
+    case 'meteorFall': { const mp = meteorPos(t); return [G0.clone().add(V3(5.6, 0.6 + 0.8 * e, 9.5)), G0.clone().add(V3(-0.6, 15.5 - 2.0 * e, -0.5)), 66]; }
     case 'golemBurst': return A(G0.clone().add(V3(-5.0, 1.5, 15.0)), G0.clone().add(V3(-6.0, 2.6, 18.0)), G0.clone().add(V3(0, 2.8, 0)), G0.clone().add(V3(0, 5.6, 0)), 56);
     case 'meteorHit': return A(G0.clone().add(V3(-10.5, 4.5, 18.0)), G0.clone().add(V3(-9.6, 4.0, 16.5)), G0.clone().add(V3(0, 8.0, 0)), G0.clone().add(V3(0, 6.5, 0)), 60);
     case 'toughKid': if (t < 55.5) return close(KP, easeIO(seg(t, 53.92, 55.5)));
@@ -113,14 +115,14 @@ function cam(t, sc) { const n = sc[0], u = seg(t, sc[1], sc[2]), e = easeIO(u);
     case 'smoke': return close(KP, e, 3.0, 2.5);
     case 'kryoLast': { const ts = wAt('supernova', 77.9); if (t < ts - 0.1) return close(KP, easeIO(seg(t, 75.72, ts)), 2.5, 2.2);
       return A(KP.clone().add(V3(0.9, 1.3, 2.2)), KP.clone().add(V3(1.6, 0.6, 3.2)), KP.clone().add(V3(0, 1.25, 0)), KP.clone().add(V3(0, 1.4, 0)), 50, easeOut(seg(t, ts - 0.1, ts + 0.5))); }
-    case 'supernova': return A(KP.clone().add(V3(2.8, 1.6, 7.0)), KP.clone().add(V3(3.4, 2.6, 9.6)), KP.clone().add(V3(0, 1.4, 0)), KP.clone().add(V3(0.5, 2.0, 0)), 56);
-    case 'charge': { const m = K.clone().lerp(G0.clone().add(V3(0, 3.6, 0)), 0.45); return [m.clone().add(V3(0.2, 1.8, 12 - 0.8 * e)), m, 58]; }
+    case 'supernova': return A(KP.clone().add(V3(-3.0, 1.6, 8.0)), KP.clone().add(V3(-3.6, 3.0, 11.5)), KP.clone().add(V3(0, 1.4, 0)), KP.clone().add(V3(0.6, 2.4, 0)), 56);
+    case 'charge': { const m = K.clone().add(V3(0, 1.4, 0)).lerp(G0.clone().add(V3(0, 4.0, 0)), 0.5); return [m.clone().add(V3(-4.5 + 0.8 * e, 1.6, 14.5 - 1.0 * e)), m, 58]; }
     case 'thirty': { const s = hs(); return A(s.clone().add(V3(1.2, 1.55, 2.5)), s.clone().add(V3(1.0, 1.5, 2.1)), s.clone().add(V3(0, 1.22, 0)), s.clone().add(V3(0, 1.25, 0)), 44); }
     case 'split': return A(G0.clone().add(V3(-6.0, 3.8, 13.5)), G0.clone().add(V3(-5.0, 4.4, 12.0)), G0.clone().add(V3(0, 5.6, 0)), G0.clone().add(V3(0, 6.2, 0)), 58);
     case 'block': { const m = K.clone().lerp(G0, 0.5); return A(m.clone().add(V3(0.6, 3.0, 11.0)), m.clone().add(V3(0.3, 2.8, 10.0)), m.clone().add(V3(0, 3.0, 0)), m.clone().add(V3(0, 2.8, 0)), 56); }
     case 'fireD': { const d = drillState(t); const q0 = G0.clone().add(V3(0, 7.0, 0)); const k = d ? easeOut(seg(t, T_FIRE(), T_FIRE() + 1.2)) : 0; return [G0.clone().add(V3(-4.0, 0.8, 11.0)), q0.lerp(d ? d.p : q0, k * 0.85), lerp(60, 66, k)]; }
     case 'clouds': { const d = drillState(t); return [V3(KB.x + 6, CLOUDY - 14, KB.z + 10), d.p.clone().lerp(V3(KB.x + 1.4, CLOUDY, KB.z - 1.6), 0.35), 62]; }
-    case 'missed': return close(K.clone().add(V3(0, -0.3, 0)), e, 3.0, 2.6);
+    case 'missed': { const ks = kScale(t); const P = K.clone().add(V3(0, 1.25 * ks, 0)); return A(P.clone().add(V3(1.2 * ks, 0.2, 3.0 * ks)), P.clone().add(V3(1.0 * ks, 0.15, 2.6 * ks)), P, P.clone().add(V3(0, 0.03, 0)), 44); }
     case 'turn': { const d = drillState(t); const a = 0.3 + 0.8 * e; return [d.p.clone().add(V3(Math.sin(a) * 11, -2.5 + 1.0 * e, Math.cos(a) * 11)), d.p.clone().add(V3(0, -1.5, 0)), 52]; }
     case 'fall': { const d = drillState(t); return [d.p.clone().add(V3(6.5 - 1.5 * e, -5.0 - 3 * e, 8.0)), d.p.clone().add(V3(0, -2.5, 0)), 58]; }
     case 'seeya': { const s = hs(); return A(s.clone().add(V3(1.1, 1.5, 2.3)), s.clone().add(V3(1.0, 1.48, 2.0)), s.clone().add(V3(0, 1.22, 0)), s.clone().add(V3(0, 1.25, 0)), 42); }
@@ -136,17 +138,24 @@ function cam(t, sc) { const n = sc[0], u = seg(t, sc[1], sc[2]), e = easeIO(u);
     case 'scarf': { const sp = scarfP(); return A(sp.clone().add(V3(0.5, 0.9, 1.4)), sp.clone().add(V3(0.4, 0.75, 1.1)), sp, sp, 46); }
     case 'bird': { const bp = birdPos(t); return A(KB.clone().add(V3(1.2, 1.1, 2.6)), KB.clone().add(V3(1.0, 1.2, 2.2)), bp.clone().lerp(KB, 0.3), bp.clone().lerp(KB, 0.25), 48); }
     case 'looks': { const bp = birdPos(t); const tr = wAt('then', 138.3); if (t < tr) return A(bp.clone().add(V3(1.1, 0.35, 1.7)), bp.clone().add(V3(0.95, 0.3, 1.45)), bp.clone().lerp(KB, 0.45), bp.clone().lerp(KB, 0.45), 46, easeIO(seg(t, 137.3, tr)));
-      const hh = HG.clone().add(V3(0, 1.25, 0)); const dir = bp.clone().sub(hh).setY(0).normalize(); return [bp.clone().addScaledVector(dir, 1.1).add(V3(0.3, 0.2, 0.3)), hh, 44]; }
+      const hh = HG.clone().add(V3(0, 1.25, 0)); const dir = bp.clone().sub(hh).setY(0).normalize(); return [bp.clone().addScaledVector(dir, 1.9).add(V3(0.45, 0.35, 0.5)), hh, 44]; }
     case 'land': return A(HG.clone().add(V3(1.0, 1.25, 2.1)), HG.clone().add(V3(0.85, 1.2, 1.75)), HG.clone().add(V3(0.2, 1.0, 0)), HG.clone().add(V3(0.2, 1.05, 0)), 44);
     case 'cough': { const hp = KB.clone().add(V3(-0.7, 0.38, 0.56)); return A(hp.clone().add(V3(0.6, 0.9, 1.6)), hp.clone().add(V3(0.5, 0.75, 1.35)), hp, hp, 46); }
-    case 'tower': { const tw = seg(t, 147.6, 150.9), tz = easeIO(seg(t, 150.6, 152.6)); return [TW(0.5, 6 + 8.6 * easeIO(tw), 34 - 21 * easeIO(tw)).lerp(TW(0.1, 15.3, 5.0), tz), TW(0, 12 + 3.2 * easeIO(tw), 0).lerp(TW(0, 15.25, 1.6), tz), 50]; }
-    case 'es': return A(TW(0.5, 16.5, 6.6), TW(0.35, 16.45, 5.9), TW(0, 16.05, 2.6), TW(0, 16.1, 2.6), 46);
+    case 'tower': case 'es': return towerCam(t);
+    case 'tower_old': { const tw = seg(t, 147.6, 150.9), tz = easeIO(seg(t, 150.6, 152.6)); return [TW(0.5, 6 + 8.6 * easeIO(tw), 34 - 21 * easeIO(tw)).lerp(TW(0.1, 15.3, 5.0), tz), TW(0, 12 + 3.2 * easeIO(tw), 0).lerp(TW(0, 15.25, 1.6), tz), 50]; }
+    case 'es_old': return A(TW(0.5, 16.5, 6.6), TW(0.35, 16.45, 5.9), TW(0, 16.05, 2.6), TW(0, 16.1, 2.6), 46);
     case 'end': { const k = easeIO(seg(t, 157.4, EPDUR - 1.2)); return [HG.clone().add(V3(1.3 + 1.2 * k, 1.3 + 2.0 * k, 2.8 + 2.6 * k)), HG.clone().add(V3(0, 1.2 + 1.6 * k, -2.0 * k)), 46 + 6 * k]; }
   } return [V3(0, 2, 5), V3(0, 1, 0), 50]; }
 // meteor: formed high above, fed by every clone, then falls (slow at first, then fast) onto the raised shield
-const MP0 = G0.clone().add(V3(-1.5, 24, -1.0));
-function meteorPos(t) { if (t < 41.9) return MP0.clone(); const hitP = G0.clone().add(V3(0.2, 13.2, 0.2)); return MP0.clone().lerp(hitP, easeIn(seg(t, 41.9, 50.85))); }
+const MP0 = G0.clone().add(V3(-1.5, 34, -1.0));
+function meteorPos(t) { if (t < 41.9) return MP0.clone(); const hitP = G0.clone().add(V3(0.2, 13.2, 0.2)); return MP0.clone().lerp(hitP, Math.pow(seg(t, 41.9, 50.85), 1.1)); }
 const meteorR = t => 0.8 + 2.4 * easeOut(seg(t, 36.8, 41.6));
 const scarfP = () => KB.clone().add(V3(-0.55, 0.25, 0.56));
 function birdPos(t) { const s = scarfP(); const tb = wAt('bird', 134.3); if (t < 139.61) return s.clone().add(V3(0, 0.15 + 0.55 * easeOut(seg(t, tb - 0.6, tb + 0.8)) + Math.sin(t * 3) * 0.04, 0.1));
   const hand = handPos(hero, 1).add(V3(0, 0.12, 0)); const u = easeIO(seg(t, 139.7, wAt('landed', 140) + 0.25)); const a = s.clone().add(V3(0, 0.7, 0.1)); const mid = a.clone().lerp(hand, 0.5).add(V3(0, 0.5, 0)); return a.clone().multiplyScalar((1 - u) ** 2).addScaledVector(mid, 2 * u * (1 - u)).addScaledVector(hand, u * u); }
+function towerCam(t) { const tw = seg(t, 147.6, 150.9), tz = easeIO(seg(t, 150.6, 152.6));
+  let p = TW(0.5, 6 + 8.6 * easeIO(tw), 34 - 21 * easeIO(tw)).lerp(TW(0.1, 15.3, 5.0), tz), q = TW(0, 12 + 3.2 * easeIO(tw), 0).lerp(TW(0, 15.25, 1.6), tz);
+  // Evil Shadow steps out of the window: the camera keeps moving, easing back and up to frame him on the balcony
+  const b = easeIO(seg(t, 152.3, 154.4)), d = easeIO(seg(t, 154.4, 157.18));
+  p = p.lerp(TW(0.5, 16.5, 6.6), b).lerp(TW(0.35, 16.45, 5.9), d); q = q.lerp(TW(0, 16.05, 2.6), b).lerp(TW(0, 16.1, 2.6), d);
+  return [p, q, lerp(50, 46, b)]; }

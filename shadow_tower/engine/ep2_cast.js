@@ -123,9 +123,10 @@ const bird = new THREE.Group(); scene.add(bird); bird.visible = false;
   const wingT = mk(g => { const wg = g.createLinearGradient(0, 0, 230, 0); wg.addColorStop(0, '#ffcf4a'); wg.addColorStop(1, '#ff4a1a'); outline(g, () => { g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(70, -120, 170, -150, 235, -130); g.lineTo(200, -95); g.lineTo(232, -70); g.lineTo(190, -45); g.lineTo(215, -15); g.bezierCurveTo(140, 10, 70, 30, 0, 30); g.closePath(); }, wg, 14); });
   const mat = t => new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, color: new THREE.Color(1.25, 1.2, 1.15), side: THREE.DoubleSide });
   const body = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), mat(bodyT)); body.renderOrder = 6; bird.add(body);
-  bird.userData.wings = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s * 0.06, 0.02, -0.002); bird.add(pv); const w = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), mat(wingT)); w.position.set(s * 0.25, -0.02, 0); w.scale.x = s; w.renderOrder = 5; pv.add(w); return pv; });
+  bird.userData.wings = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s * 0.055, 0.015, -0.002); bird.add(pv); const w = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), mat(wingT)); w.position.set(0, 0.035, 0); w.scale.set(s * 0.95, 0.95, 1); w.renderOrder = 5; pv.add(w); return pv; });
   const gl = new THREE.Sprite(glowMat(new THREE.Color(1.6, 0.7, 0.15))); gl.scale.setScalar(1.3); bird.add(gl); bird.userData.glow = gl; }
 const birdFire = fireSystem(30, 0.45, 0.09);
+const cloneFire = Array.from({ length: NCL }, () => fireSystem(9, 0.42, 0.26)); // every clone flames on with Kryo
 const scarfLight = new THREE.Sprite(glowMat(new THREE.Color(2.6, 1.3, 0.35))); scene.add(scarfLight); scarfLight.visible = false;
 // ---------- Evil Shadow's TOWER (far away) ----------
 const TWR = new THREE.Vector3(-330, 0, 0);

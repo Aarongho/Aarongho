@@ -10,17 +10,25 @@ function hideNear(c, subj) { // keep clones out of the camera and out of the lin
   const A = camera.position, p = c.root.position.clone().add(V3(0, 0.7, 0)); if (A.distanceTo(p) < 2.6) return true; if (!subj) return false; const AB = subj.clone().sub(A); const k = p.clone().sub(A).dot(AB) / AB.lengthSq(); return k > 0 && k < 0.92 && p.distanceTo(A.clone().addScaledVector(AB, k)) < 0.95; }
 const domePt = (from, el = 0.55) => { const d = from.clone().sub(G0).setY(0).normalize(); return G0.clone().add(V3(d.x * 2.3 * Math.cos(el), 2.3 * Math.sin(el), d.z * 2.3 * Math.cos(el))); };
 const cpos = i => { const a = i / NCL * Math.PI * 2 + 0.25, r = 2.7 + (i % 3) * 0.45; return V3(G0.x + Math.cos(a) * r * 0.88, 0, G0.z + Math.sin(a) * r * 0.95); };
+// a clone's feet position at any time (pure, so fire trails can sample the past)
+function clonePosAt(i, t) { const P0 = cpos(i), dir = P0.clone().sub(G0).setY(0).normalize(); let pos = P0.clone();
+  const pu = seg(t, 46.35 + (i % 5) * 0.03, 46.35 + 0.75 + (i % 5) * 0.03); pos.addScaledVector(dir, 3.4 * easeOut(pu)); pos.y += Math.sin(pu * Math.PI) * 0.7;
+  const tg = G0.clone().addScaledVector(dir, 2.3 + (i % 2) * 0.4), rs = wAt('sent', 55.4) + (i % 7) * 0.05, run = seg(t, rs, rs + 1.0);
+  if (run > 0) pos = pos.clone().lerp(tg, easeIn(Math.min(1, run * 1.15)) * 0.25 + run * 0.75);
+  const ts = 68.5 + (i % 10) * 0.24 + Math.floor(i / 10) * 0.07; if (t > ts) { const a = t - ts; pos = tg.clone().addScaledVector(dir, 9 * a).add(V3(0, 5.5 * a - 4.9 * a * a + 0.2, 0)); }
+  return pos; }
+const cloneFireOn = (i, t) => t > 54.85 + (i % 10) * 0.025 && t < 68.5 + (i % 10) * 0.24 + Math.floor(i / 10) * 0.07 + 0.65;
 function frame(t) {
   const sc = sceneAt(t), n = sc[0], twr = n === 'tower' || n === 'es';
   GOLEM_CATCH(); SHIELD_FRONT(); if (!fistLaunch) { setGolem(T_FIRE() + 0.01); fistLaunch = fistW(1).add(V3(0, 1.4, 0)); }
   setLook(twr ? 'tower' : 'cityNight', t);
-  ALL().forEach(o => { if (o) o.visible = false; }); palm.hide(); kAura.hide(); mFire.hide(); bigFire.hide(); birdFire.hide(); setArmor(0); spot.intensity = 0; inLight.intensity = 0; fireL.intensity = 0; towerLight.intensity = 0;
+  ALL().forEach(o => { if (o) o.visible = false; }); palm.hide(); kAura.hide(); mFire.hide(); bigFire.hide(); birdFire.hide(); cloneFire.forEach(f => f.hide()); setArmor(0); spot.intensity = 0; inLight.intensity = 0; fireL.intensity = 0; towerLight.intensity = 0;
   walkers.forEach(w => w.c.root.visible = false); movers.forEach(m => m.o.visible = false);
   setGolem(t);
   // ---------- camera ----------
   const [cp, cq, fov] = cam(t, sc); camera.position.copy(cp); camera.position.x += Math.sin(t * 1.3) * 0.015; camera.position.y += Math.sin(t * 1.9) * 0.01; camera.fov = fov; camera.lookAt(cq);
   const imp = (a, k = 3, m = 1) => t > a && t < a + 2 ? Math.exp(-(t - a) * k) * m : 0;
-  let shake = imp(12.95, 4) + imp(50.85, 2.2, 1.4) + imp(46.35, 2.5, 0.8) + imp(95.5, 3) + imp(115.92, 1.8, 1.6) + (n === 'inside' ? 0.12 + 0.12 * seg(t, 24.75, 27) : 0) + (n === 'cyclone' ? 0.3 : 0) + (n === 'charge' ? 0.25 : 0) + (n === 'block' ? 0.35 : 0) + (n === 'fall' ? 0.4 : 0);
+  let shake = imp(12.95, 4) + imp(50.85, 2.2, 1.4) + imp(46.35, 3.5, 0.12) + imp(95.5, 3) + imp(115.92, 1.8, 1.6) + (n === 'inside' ? 0.12 + 0.12 * seg(t, 24.75, 27) : 0) + (n === 'cyclone' ? 0.3 : 0) + (n === 'charge' ? 0.12 : 0) + (n === 'block' ? 0.35 : 0) + (n === 'fall' ? 0.4 : 0);
   for (let i = 0; i < NCL; i++) { const hA = 13.25 + 0.045 * i, hB = 15.8 + 0.06 * i + 0.9; shake += 0.15 * (imp(hA, 8) + imp(hB, 8)); }
   camera.rotateZ(Math.sin(t * 0.7) * 0.01 + Math.sin(t * 47) * 0.012 * shake); camera.rotateX(Math.sin(t * 39) * 0.008 * shake); camera.updateProjectionMatrix();
   const wp = whipAt(t); if (wp) { camera.rotateY(wp.yaw); MB.uniforms.uAmt.value = wp.blur * 0.16; MB.uniforms.uDir.value.set(1, 0); } else MB.uniforms.uAmt.value = 0;
@@ -30,6 +38,7 @@ function frame(t) {
   if (!twr) bloomS = street(t, n, cq, sc); else towerScene(t, n);
   FX.uniforms.uRip.value = -1; FX.uniforms.uFreeze.value = 0; FX.uniforms.uT.value = t; FX.uniforms.uC.value.set(0.5, 0.55);
   dust.visible = false; leaves.visible = false; birds.forEach(b => b.g.visible = false);
+  [inLight, fireL, towerLight].forEach(l => l.visible = l.intensity > 0.01);
   bloom.strength = bloomS * 0.7; bloom.threshold = 0.95;
   bokeh.uniforms.focus.value = camera.position.distanceTo(cq); bokeh.uniforms.aperture.value = 0.0015; bokeh.uniforms.maxblur.value = 0.006;
   RC.on && (RCINK.uniforms.on.value = 1);
@@ -111,20 +120,20 @@ function street(t, n, cq, sc) { let bloomS = 0.4;
     else if (t < 115.95) { ex = t < 113.1 ? 'shock' : 'scared'; pitch = t > wAt('looked', 115.1) ? -0.55 : 0; p.sh = [-0.9, 0.9]; p.el = [-1.4, 1.4]; }
     let roll = 0, pos = K.clone();
     if (t > 127.0) { p = POSE0(); p.sh = [-1.6, 2.6]; p.el = [0.3, -0.5]; p.hip = [0.25, -0.35]; p.knee = [0.3, -0.5]; p.lean = Math.PI / 2 * 0.96; roll = -p.lean * 0.55 + 0.12; pos = KB.clone().add(V3(0, LIEY, 0.3)); const cough = t > 142.56 ? [143.6, 144.4].reduce((m, a) => m + (t > a ? Math.exp(-(t - a) * 7) * Math.abs(Math.sin((t - a) * 20)) : 0), 0) : 0; p.dy = 0.02 * cough; ex = t < 142.56 ? 'strain' : t < wAt('beating', 144.8) ? 'worried' : 'smug'; }
-    if (show) { k.root.visible = true; k.root.position.copy(pos); billboard(k); p.roll = roll; applyPose(k, p, t > 127 ? 1 : fk, camYaw(pos) + (fk > 0 ? -0.35 : 0.35), pitch); face(k, ex, t); k.scarf.rotation.z = Math.sin(t * 6) * 0.15 + (nk > 0 ? 0.3 : 0); }
+    const ks = kScale(t); if (show) { k.root.visible = true; k.root.scale.setScalar(ks); k.root.position.copy(pos); billboard(k); p.roll = roll; applyPose(k, p, t > 127 ? 1 : fk, camYaw(pos) + (fk > 0 ? -0.35 : 0.35), pitch); face(k, ex, t); k.scarf.rotation.z = Math.sin(t * 6) * 0.15 + (nk > 0 ? 0.3 : 0); }
     // Kryo's own flames
-    const ag = Math.max(t > 6.15 && t < 8.6 ? easeOut(seg(t, 6.15, 6.6)) * (1 - seg(t, 8.0, 8.6) * 0.6) : 0, t > 8.6 && t < 31.0 ? 0.18 : 0, t > 54.7 && t < 58.0 ? easeOut(seg(t, 54.7, 55.1)) * (1 - seg(t, 57.4, 58.0) * 0.7) : 0, t > 79.3 && t < 112.3 ? 0.8 : 0);
-    if (ag > 0.02 && show) { const cr = camRight(); kAura.update(t, tb => ({ p: (t > 79.3 ? kryoPos(tb) : K).clone().add(V3(0, 0.1 + hsh(Math.floor(tb * 140), 1) * 0.95, 0)).addScaledVector(cr, (hsh(Math.floor(tb * 140), 2) - 0.5) * 0.5), v: new THREE.Vector3() }), { size: 0.2 * (0.6 + 0.6 * ag), rise: 1.1, spread: 0.06, gain: 0.25 + 0.35 * ag }); fireL.position.copy(K).add(V3(0.5, 1.2, 0.8)); fireL.intensity = 12 * ag; }
+    const ag = Math.max(t > 6.15 && t < 8.6 ? easeOut(seg(t, 6.15, 6.6)) * (1 - seg(t, 8.0, 8.6) * 0.6) : 0, t > 8.6 && t < 31.0 ? 0.18 : 0, t > 54.7 && t < 72.6 ? easeOut(seg(t, 54.7, 55.1)) * (1 - seg(t, 71.9, 72.6) * 0.7) * 0.85 : 0, t > 79.3 && t < 112.3 ? 0.8 : 0);
+    if (ag > 0.02 && show) { const cr = camRight(); kAura.update(t, tb => ({ p: (t > 79.3 ? kryoPos(tb) : K).clone().add(V3(0, (0.1 + hsh(Math.floor(tb * 140), 1) * 0.95) * kScale(tb), 0)).addScaledVector(cr, (hsh(Math.floor(tb * 140), 2) - 0.5) * 0.5 * kScale(tb)), v: new THREE.Vector3() }), { size: 0.2 * (0.6 + 0.6 * ag) * ks, rise: 1.1, spread: 0.06, gain: 0.25 + 0.35 * ag }); fireL.position.copy(K).add(V3(0.5, 1.2, 0.8)); fireL.intensity = 12 * ag; }
     // SUPERNOVA star
-    if (nk > 0) { nova.visible = true; nova.position.copy(K).add(V3(0, 0.7, 0.05)); const cd = camera.position.distanceTo(nova.position); const close = clamp((cd - 1.5) / 4); const close2 = n === 'missed' ? 0.0 : close; const s = (0.35 + 0.65 * close2) * (0.6 + 0.6 * nk) * (1 + 0.08 * Math.sin(t * 11)); nova.userData.rays.scale.setScalar(4.2 * s); nova.userData.rays.material.rotation = t * 0.6; nova.userData.core.scale.setScalar(1.6 * s); nova.userData.core.material.opacity = 0.12 + 0.88 * close; nova.userData.rays.material.opacity = 0.2 + 0.8 * close; nova.userData.halo.material.opacity = 0.25 + 0.75 * close; nova.userData.halo.scale.setScalar(5.5 * s); nova.renderOrder = 4; if (n === 'missed') { nova.userData.core.material.opacity = 0.05; nova.userData.halo.material.opacity = 0.12; nova.userData.rays.material.opacity = 0.15; }
-      bigFire.update(t, tb => ({ p: kryoPos(tb).add(V3(Math.sin(tb * 91) * 0.6, 0.3 + (Math.sin(tb * 57) * 0.5 + 0.5) * 0.9, Math.cos(tb * 73) * 0.4)), v: kryoPos(tb + 0.05).sub(kryoPos(tb)).multiplyScalar(-8) }), { size: 0.55, rise: 0.9, spread: 0.12, gain: (n === 'missed' ? 0.15 : 0.5) * nk * (0.3 + 0.7 * clamp((camera.position.distanceTo(K) - 1.5) / 4)) }); fireL.position.copy(K).add(V3(0, 1.2, 1)); fireL.intensity = (n === 'missed' ? 6 : 30) * nk; bloomS = 0.7; }
+    if (nk > 0) { nova.visible = true; nova.position.copy(K).add(V3(0, 0.7 * ks, 0.05)); const cd = camera.position.distanceTo(nova.position); const close = clamp((cd - 1.5) / 4); const close2 = n === 'missed' ? 0.0 : close; const s = (0.35 + 0.65 * close2) * (0.6 + 0.6 * nk) * (1 + 0.08 * Math.sin(t * 11)); nova.userData.rays.scale.setScalar(4.2 * s); nova.userData.rays.material.rotation = t * 0.6; nova.userData.core.scale.setScalar(1.6 * s); nova.userData.core.material.opacity = 0.12 + 0.88 * close; nova.userData.rays.material.opacity = 0.2 + 0.8 * close; nova.userData.halo.material.opacity = 0.25 + 0.75 * close; nova.userData.halo.scale.setScalar(5.5 * s); nova.renderOrder = 4; nova.userData.core.material.opacity *= 0.6; nova.userData.halo.material.opacity *= 0.6; if (n === 'missed') { nova.userData.core.material.opacity = 0.05; nova.userData.halo.material.opacity = 0.12; nova.userData.rays.material.opacity = 0.15; }
+      bigFire.update(t, tb => ({ p: kryoPos(tb).add(V3(Math.sin(tb * 91) * 0.6, 0.3 + (Math.sin(tb * 57) * 0.5 + 0.5) * 0.9, Math.cos(tb * 73) * 0.4).multiplyScalar(kScale(tb))), v: kryoPos(tb + 0.05).sub(kryoPos(tb)).multiplyScalar(-8) }), { size: 0.55 * ks, rise: 0.9, spread: 0.12, gain: (n === 'missed' ? 0.15 : 0.32) * nk * (0.3 + 0.7 * clamp((camera.position.distanceTo(K) - 1.5) / 4)) }); fireL.position.copy(K).add(V3(0, 1.2, 1)); fireL.intensity = (n === 'missed' ? 6 : 30) * nk; bloomS = 0.7; }
     if (t > 81.0 && t < 112) { const tr = t > 82.9 && t < 95.6; } }
   // ---------------- clones ----------------
   { const tBurst = 46.35, tChg = wAt('sent', 55.4);
     for (let i = 0; i < NCL; i++) { const c = clones[i]; const P0 = cpos(i); const dir = P0.clone().sub(G0).setY(0).normalize(); let pos = P0.clone(), p = idlePose(t, i), ex = 'smug', f = faceToward(P0, G0, 1), vis = t < 79.3, roll = 0;
-      const push = easeOut(seg(t, tBurst, tBurst + 0.6)); pos.addScaledVector(dir, 0.9 * push); pos.y += Math.sin(seg(t, tBurst, tBurst + 0.6) * Math.PI) * 0.3;
-      const tg = G0.clone().addScaledVector(dir, 2.3 + (i % 2) * 0.4); const rs = tChg + (i % 7) * 0.05; const run = seg(t, rs, rs + 1.5);
-      if (run > 0) { pos = pos.clone().lerp(tg, easeIO(run)); const dd = pos.distanceTo(P0); if (run < 1) { p = walkIK(c, (t - rs) * 3.2, f, { stride: 0.75, turn: 1 }); p.lean = 0.15 * f; } else { p = throwPose(((t * 1.3 + i * 0.37) % 1) * 1.2, f, idlePose(t, i)); } ex = 'angry'; }
+      const push = easeOut(seg(t, tBurst, tBurst + 0.6)); const pu = seg(t, tBurst + (i % 5) * 0.03, tBurst + 0.75 + (i % 5) * 0.03); pos.addScaledVector(dir, 3.4 * easeOut(pu)); pos.y += Math.sin(pu * Math.PI) * 0.7; if (pu > 0 && pu < 1) { p = POSE0(); p.sh = [-2.0, 2.0]; p.el = [0.5, -0.5]; p.knee = [0.6, -0.6]; roll = -0.5 * Math.sin(pu * Math.PI) * f; ex = 'shock'; }
+      const tg = G0.clone().addScaledVector(dir, 2.3 + (i % 2) * 0.4); const rs = tChg + (i % 7) * 0.05; const run = seg(t, rs, rs + 1.0);
+      if (run > 0) { pos = pos.clone().lerp(tg, easeIn(Math.min(1, run * 1.15)) * 0.25 + run * 0.75); if (run < 1) { p = walkIK(c, (t - rs) * 5.2, f, { stride: 1.05, turn: 1 }); p.lean = 0.32 * f; p.sh = [-1.2 * f, -1.2 * f]; p.el = [0.3, 0.3]; } else { p = throwPose(((t * 1.3 + i * 0.37) % 1) * 1.2, f, idlePose(t, i)); } ex = 'angry'; }
       // cyclone: swept up and away, poof
       const ts = 68.5 + (i % 10) * 0.24 + Math.floor(i / 10) * 0.07; if (t > ts) { const a = t - ts; pos = tg.clone().addScaledVector(dir, 9 * a).add(V3(0, 5.5 * a - 4.9 * a * a + 0.2, 0)); roll = a * 14 * f; p = POSE0(); p.sh = [-2.4, 2.4]; p.el = [0.4, -0.4]; p.knee = [0.5, -0.5]; ex = 'shock'; puff(i % 40, pos.clone().add(V3(0, 0.6, 0)), a - 0.55, 1.1); if (a > 0.7) vis = false; }
       if (t > 8.22 && t < 18.7 && run <= 0) { const k = seg(t, 8.22 + i * 0.05, 8.6 + i * 0.05); p.sh[f > 0 ? 0 : 1] = lerp(p.sh[f > 0 ? 0 : 1], f > 0 ? -1.3 : 1.3, k * 0.6); ex = 'grin'; }
@@ -135,11 +144,12 @@ function street(t, n, cq, sc) { let bloomS = 0.4;
       if (t > 31.74 && t < 34.9) { p.dy = Math.abs(Math.sin(t * 13 + i)) * 0.03; p.sh = [-0.5, 0.5]; p.el = [-1.6, 1.6]; ex = 'grin'; }
       if (t > 46.3 && t < 53.9) ex = t < 52 ? 'shock' : 'angry';
       if (vis) { c.root.position.copy(pos); billboard(c); p.roll = roll; applyPose(c, p, f, camYaw(pos) + (f > 0 ? -0.3 : 0.3), 0); face(c, ex, t); if (c.scarf) c.scarf.rotation.z = Math.sin(t * 6 + i) * 0.15; c.root.visible = !hideNear(c, cq);
+        if (c.root.visible && cloneFireOn(i, t)) { const cr = camRight(), gain = 0.95 * seg(t, 54.85 + (i % 10) * 0.025, 55.3 + (i % 10) * 0.025); cloneFire[i].update(t, tb => cloneFireOn(i, tb) ? { p: clonePosAt(i, tb).add(V3(0, 0.15 + hsh(Math.floor(tb * 90) + i * 7, 1) * 1.35, 0)).addScaledVector(cr, (hsh(Math.floor(tb * 90) + i * 7, 2) - 0.5) * 0.55), v: V3(0, 0, 0) } : null, { size: 0.34, rise: 1.0, spread: 0.07, drag: 0, gain }); }
         // hand flames
         const hk = (t > 8.22 + i * 0.05 && t < 31.0 ? seg(t, 8.22 + i * 0.05, 8.5 + i * 0.05) : 0) + (feed > 0 ? feed : 0) + (run > 0 && t < ts ? 0.8 : 0); if (hk > 0 && c.root.visible) { handFlame(i * 2, handPos(c, 0), t, Math.min(1, hk)); handFlame(i * 2 + 1, handPos(c, 1), t, Math.min(1, hk) * 0.8); } }
       // fireballs: hand -> dome (arc), burst on impact
-      for (const [vi, ti, th] of [[0, 10.45 + 0.075 * i, 13.25 + 0.045 * i], [1, 15.8 + 0.06 * i, 15.8 + 0.06 * i + 0.9]]) { const hp0 = P0.clone().add(V3(0, 1.0, 0)), hit = domePt(P0, 0.35 + (i % 4) * 0.2); const path = tb => { if (tb < ti || tb > th) return null; const u = (tb - ti) / (th - ti); return hp0.clone().lerp(hit, u).add(V3(0, Math.sin(u * Math.PI) * (0.6 + (i % 3) * 0.3), 0)); };
-        if (t > ti && t < th) fireball(i + vi * 20, path, t, 0.22); boomFX(i, hit, t - th, 0.8); }
+      for (const [vi, ti, th] of [[0, 10.45 + 0.075 * i, 13.25 + 0.045 * i], [1, 15.8 + 0.06 * i, 15.8 + 0.06 * i + 0.9]]) { const hp0 = P0.clone().add(V3(0, 1.0, 0)), hit = domePt(P0, 0.35 + (i % 4) * 0.2); const cHid = !c.root.visible; const path = tb => { if (cHid || tb < ti || tb > th) return null; const u = (tb - ti) / (th - ti); return hp0.clone().lerp(hit, u).add(V3(0, Math.sin(u * Math.PI) * (0.6 + (i % 3) * 0.3), 0)); };
+        if (t > ti && t < th && !cHid && path(t) && path(t).distanceTo(camera.position) > 3.0) fireball(i + vi * 20, path, t, 0.22); if (!cHid) boomFX(i, hit, t - th, 0.8); }
       // flamethrower streams onto the dome
       if (thw > 0) flameStream(i, handPos(c, f > 0 ? 0 : 1).clone().lerp(handPos(c, f > 0 ? 1 : 0), 0.5), domePt(P0, 0.4 + (i % 3) * 0.15), t, Math.min(1, thw), 1.2);
       // feeding the meteor
@@ -181,15 +191,19 @@ function street(t, n, cq, sc) { let bloomS = 0.4;
   // ---------------- burnt scarf light -> the Fire Deity bird ----------------
   { const tb = wAt('bird', 134.3); if (t > 130.9 && t < tb + 0.2) { scarfLight.visible = true; scarfLight.position.copy(scarfP()).add(V3(0, 0.05, 0.12)); const fl = 0.5 + 0.5 * Math.sin(t * 23) * Math.sin(t * 7.3); scarfLight.scale.setScalar((0.15 + 0.25 * seg(t, 131.0, 133.4)) * (0.6 + 0.6 * fl) + 0.6 * seg(t, tb - 0.6, tb)); }
     if (t > tb - 0.6) { bird.visible = true; const bp = birdPos(t); bird.position.copy(bp); bird.quaternion.copy(camera.quaternion); const tl = wAt('landed', 140) + 0.25; const sc = 0.62 * popS(seg(t, tb - 0.6, tb + 0.2)) * (t > tl ? 0.85 : 1); bird.scale.setScalar(sc);
-      const look = t < wAt('then', 138.3) ? KB : HG; const sx = faceToward(bp, look, 1); bird.scale.x = sc * sx; const fr = t > tl ? 4 : 13; bird.userData.wings.forEach((w, i) => { w.rotation.z = (i ? 1 : -1) * (0.25 + (t > tl ? 0.15 : 0.55) * Math.sin(t * fr)); }); bird.position.y += t > tl ? 0 : Math.sin(t * 13) * 0.02;
+      const look = t < wAt('then', 138.3) ? KB : HG; const sx = faceToward(bp, look, 1); bird.scale.x = sc * sx; const ph = t * 10.5, st = 0.5 + 0.5 * Math.sin(ph + 0.45 * Math.sin(ph)); const fold = easeIO(seg(t, tl - 0.15, tl + 0.25)); bird.userData.wings.forEach((w, i) => { w.rotation.z = (i ? 1 : -1) * lerp(-0.35 + 0.95 * st, -0.7 + 0.05 * Math.sin(t * 2.2), fold); }); bird.position.y += (1 - fold) * 0.035 * Math.cos(ph);
       bird.userData.glow.material.opacity = 0.7 + 0.3 * Math.sin(t * 5); birdFire.update(t, tb2 => ({ p: birdPos(tb2).add(V3(0, -0.12, -0.05)), v: V3(0, 0, 0) }), { size: 0.08, rise: 0.4, spread: 0.04, gain: 0.5 }); fireL.position.copy(bp).add(V3(0, 0.2, 0.4)); fireL.intensity = 4; fireL.distance = 5; } }
   if (fireL.distance !== 22 && !(t > 36.6 && t < 51.3) && !(t > 133)) fireL.distance = 22;
   return bloomS; }
 // =========================================================== THE TOWER ===========================================================
 function towerScene(t, n) { tower.visible = true; towerClouds.forEach(s => { const u = s.userData; const a = u.a + t * u.sp; s.position.copy(TW(Math.cos(a) * u.r, u.y + Math.sin(t * 0.3 + u.a) * 0.4, Math.sin(a) * u.r)); s.visible = s.position.distanceTo(camera.position) > 11; });
-  towerLight.position.copy(TW(0, 16.5, n === 'es' ? 4.2 : 4)); towerLight.intensity = n === 'es' ? 14 : 12;
-  const tr = wAt('red', 151.0); if (n === 'tower') towerEyes.forEach((e, i) => { const k = seg(t, tr + 0.2, tr + 0.6); const blink = t > tr + 1.4 && t < tr + 1.5 ? 0.15 : 1; e.visible = k > 0; e.scale.set(0.3 * k, 0.17 * k * blink, 1); });
-  if (n === 'es') { ES.position.copy(TW(0, 13.85, 2.6)); ES.scale.setScalar(1.15); esPose(t, 0.15, 0); ES.rotation.y = camYaw(ES.position) + Math.sin(t * 0.8) * 0.06; esParts.hood.rotation.z = Math.sin(seg(t, 153.0, 154.2) * Math.PI) * 0.12; esEyes(0.5 + 0.4 * seg(t, 155.1, 155.6) + 0.1 * Math.sin(t * 2)); } }
+  const tr = wAt('red', 151.0), em = easeIO(seg(t, 152.3, 153.7));
+  towerLight.position.copy(TW(0, 16.5, lerp(4, 4.2, em))); towerLight.intensity = lerp(12 * (1 - 0.55 * seg(t, 151.0, 151.8)), 14, em);
+  // the red eyes in the dark window...
+  const ek = seg(t, tr + 0.2, tr + 0.6) * (1 - seg(t, 152.45, 152.85)); towerEyes.forEach(e => { const blink = t > tr + 1.4 && t < tr + 1.5 ? 0.15 : 1; e.visible = ek > 0; e.scale.set(0.3 * ek, 0.17 * ek * blink, 1); });
+  // ...belong to Evil Shadow: he glides out of the window onto the balcony (same shot, no cut)
+  if (t > 152.2) { ES.position.copy(TW(0, 12.93, 1.75).lerp(TW(0, 13.85, 2.6), em)); ES.scale.setScalar(1.15); esPose(t, 0.15 * em, 0); esParts.orbLight.intensity *= em; esParts.orb.scale.multiplyScalar(Math.max(0.02, em)); ES.rotation.y = camYaw(ES.position) + Math.sin(t * 0.8) * 0.06; esParts.hood.rotation.z = Math.sin(seg(t, 153.0, 154.2) * Math.PI) * 0.12;
+    esEyes(0.5 + 0.4 * seg(t, 155.1, 155.6) + 0.1 * Math.sin(t * 2)); const eg = seg(t, 152.4, 152.8); esParts.eyes.forEach(e => e.scale.multiplyScalar(Math.max(0.001, eg))); } }
 window.renderFrame = (i) => { frame(i / 30); return renderer.domElement.toDataURL('image/jpeg', 0.93); };
 window.READY = true;
 window.EV = s => eval(s);
