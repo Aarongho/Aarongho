@@ -43,7 +43,7 @@ function inkPrepass() {
   if (!inkRT) { inkRT = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); inkRT.depthTexture = new THREE.DepthTexture(W, H); inkRT.depthTexture.type = THREE.UnsignedIntType; maskRT = new THREE.WebGLRenderTarget(W, H); }
   const hidden = []; const charRoots = new Set(chars.map(c => c.root));
   // world-only normals + depth (characters, sprites, particles, sky removed)
-  scene.traverse(o => { if (!o.visible) return; if (charRoots.has(o) || o.isSprite || o.isPoints || o.isLine || o === sky || (typeof skyDome !== 'undefined' && o === skyDome) || (o.material && o.material.blending === THREE.AdditiveBlending) || (o.material && o.material.transparent && o.material.opacity < 0.9 && !o.material.map)) { o.visible = false; hidden.push(o); } });
+  scene.traverse(o => { if (!o.visible) return; if (charRoots.has(o) || o.isSprite || o.isPoints || o.isLine || o.userData.noInk || o === sky || (typeof skyDome !== 'undefined' && o === skyDome) || (o.material && o.material.blending === THREE.AdditiveBlending) || (o.material && o.material.transparent && o.material.opacity < 0.9 && !o.material.map)) { o.visible = false; hidden.push(o); } });
   const bg = scene.background, fog = scene.fog; scene.background = null; scene.fog = null; scene.overrideMaterial = nrmMat;
   renderer.setRenderTarget(inkRT); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera);
   // character mask (white where a visible character covers the frame)

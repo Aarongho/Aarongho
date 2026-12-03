@@ -61,13 +61,13 @@ const GOL = {};
     const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.16, 0), moss); m.position.set(s * 0.1, 0.45, 0.1); sh.add(m); return { sh, el, fist }; });
   golem.traverse(m => { if (m.isMesh && m.material === sm) m.material = sm; }); }
 // golem pose: o.r / o.l = {x (forward raise), z (out), el (elbow bend)}, o.lean, o.twist
-function golemPose(o) { const A = GOL.arms; for (const [i, k] of [[1, 'r'], [0, 'l']]) { const a = o[k] || { x: 0, z: 0, el: 0 }; A[i].sh.rotation.set(a.x, 0, (i ? 1 : -1) * (a.z || 0) + (i ? 0.12 : -0.12)); A[i].el.rotation.set(-(a.el || 0), 0, 0); }
+function golemPose(o) { const A = GOL.arms; for (const [i, k] of [[1, 'r'], [0, 'l']]) { const a = o[k] || { x: 0, z: 0, el: 0 }; A[i].sh.rotation.set(a.x, (i ? 1 : -1) * (a.y || 0), (i ? 1 : -1) * (a.z || 0) + (i ? 0.12 : -0.12)); A[i].el.rotation.set(-(a.el || 0), 0, 0); }
   GOL.torso.rotation.set(o.lean || 0, o.twist || 0, 0); GOL.legs.forEach((g, i) => g.rotation.set((o.step || 0) * (i ? 1 : -1), 0, 0)); }
 golem.scale.setScalar(1.6);
 const golemFront = () => new THREE.Vector3(0, 0, 1).applyQuaternion(golem.quaternion);
 const fistW = i => { golem.updateMatrixWorld(true); return GOL.arms[i].fist.getWorldPosition(new THREE.Vector3()); };
 // hero spot on the golem's near (+x local) shoulder
-const shoulderTop = () => { golem.updateMatrixWorld(true); return GOL.arms[1].sh.localToWorld(new THREE.Vector3(-0.05, 0.42, 0)); };
+const shoulderTop = () => { golem.updateMatrixWorld(true); return GOL.torso.localToWorld(new THREE.Vector3(1.27, 2.14, 0)); }; // torso-based: raising the arm does not move the hero
 // ---------- giant stone hammer (thrown small, EXPANDS) ----------
 const gHam = new THREE.Group(); scene.add(gHam); gHam.visible = false;
 { const sm = new THREE.MeshToonMaterial({ color: 0xd6be96, map: STONE, emissive: 0x4a3c2a }); const P = (geo, mat, x, y, z, s = 1.05) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; gHam.add(m); const h = inkHull(geo, s); h.position.copy(m.position); h.rotation.copy(m.rotation); gHam.add(h); return m; };
@@ -126,6 +126,8 @@ const bird = new THREE.Group(); scene.add(bird); bird.visible = false;
   bird.userData.wings = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s * 0.055, 0.015, -0.002); bird.add(pv); const w = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), mat(wingT)); w.position.set(0, 0.035, 0); w.scale.set(s * 0.95, 0.95, 1); w.renderOrder = 5; pv.add(w); return pv; });
   const gl = new THREE.Sprite(glowMat(new THREE.Color(1.6, 0.7, 0.15))); gl.scale.setScalar(1.3); bird.add(gl); bird.userData.glow = gl; }
 const birdFire = fireSystem(30, 0.45, 0.09);
+bird.userData.noInk = true; // flat billboard art: keep it out of the outline pass (it drew black quad edges)
+const shieldFire = fireSystem(70, 0.55, 0.55); // Kryo's flames rolling over the shield (continuous, no restarts)
 const cloneFire = Array.from({ length: NCL }, () => fireSystem(9, 0.42, 0.26)); // every clone flames on with Kryo
 const scarfLight = new THREE.Sprite(glowMat(new THREE.Color(2.6, 1.3, 0.35))); scene.add(scarfLight); scarfLight.visible = false;
 // ---------- Evil Shadow's TOWER (far away) ----------

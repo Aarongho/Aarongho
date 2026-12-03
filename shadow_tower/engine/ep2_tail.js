@@ -69,18 +69,23 @@ function hamFly(t) { // the thrown hammer: up from the hero's hand, hangs, falls
   if (t < tr + 2.2) { const u = seg(t, tr, tr + 2.2); return { p: hs.clone().lerp(apex, Math.sin(u * Math.PI / 2)), s: 0.2, rot: t * 9 }; }
   const fist = GOLEM_CATCH(); const u = seg(t, tr + 2.2, wAt('caught', 66) + 0.02); return { p: apex.clone().lerp(fist, easeIn(u) * 0.9 + u * 0.1), s: hamExp(t), rot: (tr + 2.2) * 9 + (t - tr - 2.2) * lerp(9, 1, u) }; }
 let handStart = null; const HS0 = () => shoulderTop().add(V3(0.3, 1.0, 0)); let GOLEM_CATCH = () => G0.clone().add(V3(0, 6.6, 0.6));
+const lerpA = (a, b, k) => ({ x: lerp(a.x, b.x, k), y: lerp(a.y || 0, b.y || 0, k), z: lerp(a.z || 0, b.z || 0, k), el: lerp(a.el || 0, b.el || 0, k) });
+const GRIP_UP = { x: -2.85, z: -0.55, el: 0.3 }, GRIP_FWD = { x: -1.35, z: -0.6, el: 0.25 };
+const gripK = t => easeIO(seg(t, 67.25, 68.1)) * (1 - easeIO(seg(t, 71.45, 72.3)));
 // golem pose over time
 function golemPoseAt(t) { const o = { r: { x: -0.15, z: 0.05, el: 0.25 }, l: { x: -0.1, z: 0.05, el: 0.2 }, lean: 0, twist: 0, step: 0 };
   const br = Math.sin(t * 1.6) * 0.03; o.r.x += br; o.l.x -= br;
   const em = seg(t, GOLEM_T0, GOLEM_T0 + 1.2); if (em < 1) { o.r = { x: -2.8 * (1 - em) - 0.15, z: 0.4, el: 0.1 }; o.l = { x: -2.8 * (1 - em) - 0.1, z: 0.4, el: 0.1 }; }
-  const up = easeIO(seg(t, 48.6, 49.5)) * (1 - easeIO(seg(t, 52.9, 53.9))); if (up > 0) { o.l = { x: lerp(o.l.x, -2.95, up), z: lerp(o.l.z, 0.15, up), el: lerp(o.l.el, 0.35, up) }; const hit = t > 50.85 ? Math.exp(-(t - 50.85) * 3) : 0; o.lean = -0.08 * up + 0.18 * hit; o.l.el += 0.5 * hit; o.r = { x: -0.6 * up, z: 0.6 * up, el: 0.6 }; }
+  // BOTH hands up: the shield is formed between the two fists overhead (anticipation dip, then a strong push up)
+  const up = easeIO(seg(t, 48.55, 49.35)) * (1 - easeIO(seg(t, 52.9, 53.9))); if (up > 0) { const ant = Math.sin(seg(t, 48.4, 48.75) * Math.PI) * (1 - up); const U = { x: GRIP_UP.x, z: GRIP_UP.z, el: GRIP_UP.el }; o.l = lerpA(o.l, U, up); o.r = lerpA(o.r, U, up); o.l.x += 0.5 * ant; o.r.x += 0.5 * ant; const hit = t > 50.85 ? Math.exp(-(t - 50.85) * 3) : 0; o.lean = -0.08 * up + 0.18 * hit + 0.1 * ant; o.l.el += 0.5 * hit; o.r.el += 0.5 * hit; o.step = 0.12 * hit; }
   const tc = wAt('caught', 66); const cr = easeIO(seg(t, 64.3, 65.6)) * (1 - easeIO(seg(t, 67.8, 68.4))); if (cr > 0) { o.r = { x: lerp(o.r.x, -2.9, cr) + (t > tc ? 0.35 * Math.exp(-(t - tc) * 4) * Math.sin((t - tc) * 14) : 0), z: 0.1, el: 0.15 }; }
-  const cy = seg(t, 68.1, 71.6); if (cy > 0 && cy < 1) { const k = Math.sin(Math.min(1, cy * 1.25) * Math.PI / 2) * (1 - easeIO(seg(t, 71.2, 71.6))); o.r = { x: lerp(o.r.x, -0.2, k), z: lerp(0.1, 1.45, k), el: 0.05 }; o.l = { x: -0.2, z: lerp(0.05, 0.9, k), el: 0.3 }; o.lean = 0.06 * k; }
   if (t > 71.6 && t < 89.6) { const k = easeIO(seg(t, 71.6, 72.4)); o.r = { x: lerp(-0.2, -0.22, k), z: lerp(1.45, 0.4, k), el: 0.15 }; }
   const ra = easeIO(seg(t, 89.7, 90.6)) * (1 - easeIO(seg(t, 91.1, 91.6))); if (ra > 0) { o.r = { x: lerp(-0.5, -2.95, ra), z: 0.2, el: 0.15 }; o.l = { x: lerp(-0.1, -2.95, ra), z: 0.2, el: 0.15 }; }
   if (t > 91.1 && t < 110.4) { const fr = easeIO(seg(t, 91.1, 92.0)); o.l = { x: lerp(-0.2, -1.45, fr), z: 0.25, el: lerp(0.2, 0.55, fr) }; o.r = { x: lerp(-0.5, -1.2, easeIO(seg(t, 93.4, 94.3))), z: 0.35, el: 0.5 }; const hit = t > 95.5 ? 1 : 0; o.lean = 0.12 * hit + 0.05 * Math.sin(t * 30) * Math.exp(-(t - 95.5) * 2) * hit; o.step = 0.25 * hit; o.l.el += 0.2 * hit;
     const ru = easeIO(seg(t, 97.7, 98.7)); if (ru > 0) o.r = { x: lerp(o.r.x, -3.0, ru) + (t > T_FIRE() ? 0.5 * Math.exp(-(t - T_FIRE()) * 3) : 0), z: 0.15, el: 0.1 }; if (t > T_FIRE() + 1.2) o.r = { x: lerp(-2.9, -0.4, easeIO(seg(t, T_FIRE() + 1.2, T_FIRE() + 2.2))), z: 0.3, el: 0.4 }; }
   if (t >= 110.4) { o.l = { x: lerp(-1.45, -0.2, easeIO(seg(t, 110.4, 110.9))), z: 0.15, el: 0.3 }; o.lean = -0.15 * Math.sin(seg(t, 110.9, 111.9) * Math.PI); o.step = 0.35 * Math.sin(seg(t, 110.9, 111.9) * Math.PI * 2); }
+  // CYCLONE: both hands on the hammer, swung out in front while the whole golem whirls (weight back, knees working)
+  const gk = gripK(t); if (gk > 0) { o.r = lerpA(o.r, GRIP_FWD, gk); o.l = lerpA(o.l, GRIP_FWD, gk); const sp = seg(t, 68.1, 71.4); const w = Math.sin(sp * Math.PI); o.lean = lerp(o.lean, -0.1 - 0.08 * w, gk); o.twist = 0.25 * w * gk; o.step = 0.22 * Math.sin(t * 16) * w * gk; }
   return o; }
 const golemYaw = t => -Math.PI / 2 + (t > 68.1 ? easeIO(seg(t, 68.1, 71.4)) * Math.PI * 2 * 3 : 0) + 0.35;
 

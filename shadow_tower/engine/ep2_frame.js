@@ -2,6 +2,9 @@
 let LIEY = +(new URLSearchParams(location.search).get('liey') || -0.3);
 const inLight = new THREE.PointLight(0xff6a2a, 0, 6, 1.4); scene.add(inLight);
 const fireL = new THREE.PointLight(0xff8a3a, 0, 22, 1.6); scene.add(fireL);
+// the eyes in the window are an exact copy of Evil Shadow's own eyes (slits + glow), riding on his hood
+const winSrc = esParts.hood.children.filter(c => (c.isMesh && c.geometry.type === 'ShapeGeometry') || esParts.eyes.includes(c));
+const winEyes = new THREE.Group(); scene.add(winEyes); winSrc.forEach(c => winEyes.add(c.clone())); winEyes.visible = false; winEyes.userData.noInk = true;
 function setGolem(t) { golem.position.copy(golemPos(t)); golem.rotation.y = golemYaw(t); golemPose(golemPoseAt(t)); golem.updateMatrixWorld(true); }
 let CATCH_P = null; GOLEM_CATCH = () => { if (!CATCH_P) { setGolem(wAt('caught', 66)); CATCH_P = fistW(1); } return CATCH_P; };
 const camRight = () => new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
@@ -22,7 +25,7 @@ function frame(t) {
   const sc = sceneAt(t), n = sc[0], twr = n === 'tower' || n === 'es';
   GOLEM_CATCH(); SHIELD_FRONT(); if (!fistLaunch) { setGolem(T_FIRE() + 0.01); fistLaunch = fistW(1).add(V3(0, 1.4, 0)); }
   setLook(twr ? 'tower' : 'cityNight', t);
-  ALL().forEach(o => { if (o) o.visible = false; }); palm.hide(); kAura.hide(); mFire.hide(); bigFire.hide(); birdFire.hide(); cloneFire.forEach(f => f.hide()); setArmor(0); spot.intensity = 0; inLight.intensity = 0; fireL.intensity = 0; towerLight.intensity = 0;
+  ALL().forEach(o => { if (o) o.visible = false; }); palm.hide(); kAura.hide(); mFire.hide(); bigFire.hide(); birdFire.hide(); shieldFire.hide(); cloneFire.forEach(f => f.hide()); setArmor(0); winEyes.visible = false; spot.intensity = 0; inLight.intensity = 0; fireL.intensity = 0; towerLight.intensity = 0;
   walkers.forEach(w => w.c.root.visible = false); movers.forEach(m => m.o.visible = false);
   setGolem(t);
   // ---------- camera ----------
@@ -47,6 +50,9 @@ function frame(t) {
   composer.render();
   renderer.autoClear = false; drawOverlay(t); renderer.render(ovScene, ovCam); renderer.autoClear = true;
 }
+// two-hand grip: midpoint of the fists, hammer swung out in front and down, trailing the spin
+function hamGrip(t) { setGolem(t); const grip = fistW(0).lerp(fistW(1), 0.5); const sp = seg(t, 68.1, 71.4), w = Math.sin(sp * Math.PI); const fw = golemFront(); const D = fw.clone().multiplyScalar(Math.cos(0.75)).add(V3(0, -Math.sin(0.75), 0)).applyAxisAngle(V3(0, 1, 0), -0.45 * w).normalize();
+  const q = new THREE.Quaternion().setFromUnitVectors(V3(0, -1, 0), D); return { grip, q, head: grip.clone().addScaledVector(D, 2.25 * 2.2) }; }
 // =========================================================== THE STREET ===========================================================
 function street(t, n, cq, sc) { let bloomS = 0.4;
   const K = kryoPos(t), nk = novaK(t), onG = t >= GOLEM_T0 && t < 117.4, after = t >= 117.4;
@@ -167,17 +173,24 @@ function street(t, n, cq, sc) { let bloomS = 0.4;
   // ---------------- the giant hammer ----------------
   { const tr = wAt('threw', 57.7), tc = wAt('caught', 66), tsp = wAt('split', 90.9);
     if (t > tr && t < tc) { const hf = hamFly(t); gHam.visible = true; gHam.position.copy(hf.p); gHam.scale.setScalar(hf.s); gHam.rotation.set(0, 0.4, hf.rot); gHam.userData.glow.material.opacity = 0.5 + 0.5 * Math.sin(t * 6); gHam.userData.glow.scale.setScalar(1.8 * Math.max(1, 0.8 / hf.s)); }
-    else if (t >= tc && t < tsp + 0.25) { const fq = new THREE.Quaternion(); golem.updateMatrixWorld(true); GOL.arms[1].fist.getWorldQuaternion(fq); gHam.visible = true; gHam.position.copy(fistW(1)); gHam.quaternion.copy(fq); gHam.scale.setScalar(2.2 * (1 - easeIn(seg(t, tsp, tsp + 0.25)))); }
+    else if (t >= tc && t < tsp + 0.25) { const fq = new THREE.Quaternion(); golem.updateMatrixWorld(true); GOL.arms[1].fist.getWorldQuaternion(fq); gHam.visible = true; const gk = gripK(t); const g = hamGrip(t);
+      gHam.position.copy(fistW(1)).lerp(g.grip, gk); gHam.quaternion.copy(fq).slerp(g.q, gk); gHam.scale.setScalar(2.2 * (1 - easeIn(seg(t, tsp, tsp + 0.25))));
+      if (t > 68.15 && t < 71.5) { const w = Math.sin(seg(t, 68.15, 71.5) * Math.PI); drillTrail.forEach((s2, j) => { const q = hamGrip(t - 0.022 * (j + 1)).head; s2.visible = true; s2.position.copy(q); s2.scale.setScalar((1.6 - j * 0.07) * w); s2.material.opacity = (0.55 - j * 0.03) * w; }); setGolem(t); } }
     if (t > tsp - 0.1 && t < tsp + 0.9) { const hc = fistW(1).add(V3(0, 6.5, 0)); swirlFX(hc, seg(t, tsp - 0.1, tsp + 0.8), 3.4, 2.8); swirl.forEach(s => s.scale.multiplyScalar(4)); ringFX.visible = true; ringFX.position.copy(hc); ringFX.rotation.set(-Math.PI / 2, 0, 0); ringFX.scale.setScalar(1 + 6 * seg(t, tsp, tsp + 0.6)); ringFX.material.opacity = 1 - seg(t, tsp, tsp + 0.6); bloomS = 0.8; } }
   // ---------------- shield ----------------
   { const s = shieldState(t); if (s && s.on > 0.01) { shieldG.visible = true; const fw = golemFront(); let pos, look;
-      if (s.arm === 'up') { pos = fistW(0).add(V3(0, 0.45, 0)); look = pos.clone().add(V3(0, 10, 0)); }
+      const qUp = new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), golem.rotation.y).multiply(new THREE.Quaternion().setFromAxisAngle(V3(1, 0, 0), -Math.PI / 2));
+      if (s.arm === 'up') { pos = fistW(0).lerp(fistW(1), 0.5).add(V3(0, 0.75, 0)); const spin = (1 - easeOut(seg(t, 48.9, 49.55))) * 5; shieldG.position.copy(pos); shieldG.quaternion.copy(qUp).multiply(new THREE.Quaternion().setFromAxisAngle(V3(0, 0, 1), spin)); const lock = t > 49.55 ? 0.08 * Math.exp(-(t - 49.55) * 8) * Math.sin((t - 49.55) * 40) : 0; shieldG.scale.setScalar(4.5 * s.on * (1 + lock)); }
       else if (s.arm === 'front') { pos = fistW(0).addScaledVector(fw, 0.5); look = pos.clone().addScaledVector(fw, 10); if (t > 95.5) pos.add(V3(Math.sin(t * 50) * 0.03, 0, 0)); }
-      else { setGolem(110.39); const p0 = fistW(0).addScaledVector(golemFront(), 0.5); setGolem(t); const u = Math.min(s.u, 0.6); pos = p0.clone().add(V3(0, 0, 0)); pos.y = Math.max(0.12, p0.y - 4.9 * u * u * 2.2); look = pos.clone().add(V3(lerp(-1, 0, easeIn(Math.min(1, s.u / 0.6))), lerp(0, 1, easeIn(Math.min(1, s.u / 0.6))), 0.0001)); }
-      shieldG.position.copy(pos); shieldG.lookAt(look); shieldG.scale.setScalar(4.5 * s.on); } }
+      else { setGolem(110.39); const fw0 = golemFront(), p0 = fistW(0).addScaledVector(fw0, 0.5); setGolem(t); const u = Math.min(s.u, 0.6); pos = p0.clone(); pos.y = Math.max(0.12, p0.y - 4.9 * u * u * 2.2); const qF = new THREE.Quaternion().setFromUnitVectors(V3(0, 0, 1), fw0.clone().setY(0).normalize()); const qFlat = new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), Math.atan2(fw0.x, fw0.z)).multiply(new THREE.Quaternion().setFromAxisAngle(V3(1, 0, 0), -Math.PI / 2)); shieldG.quaternion.copy(qF).slerp(qFlat, easeIn(Math.min(1, s.u / 0.6))); }
+      if (s.arm !== 'up') { shieldG.position.copy(pos); if (s.arm === 'front') shieldG.lookAt(look); shieldG.scale.setScalar(4.5 * s.on); } } }
+    // the shield FORMING: stones fly up from the street and lock together between the two fists
+    if (t > 48.6 && t < 49.6) { const sp = fistW(0).lerp(fistW(1), 0.5).add(V3(0, 0.75, 0)); rocksFX.forEach((r, i) => { if (i > 23) return; const t0 = 48.6 + (i % 6) * 0.05, u = seg(t, t0, t0 + 0.75); if (u <= 0 || u >= 1) return; const a = r.a + i, st = G0.clone().add(V3(Math.cos(a) * (3 + (i % 4)), 0.2, Math.sin(a) * (3 + (i % 4)))); const k = easeIn(u); r.m.visible = true; r.m.scale.setScalar(3.4 * (1 - 0.5 * k)); r.m.position.copy(st.lerp(sp, k)).add(V3(0, Math.sin(u * Math.PI) * 2.5, 0)); r.m.rotation.set(r.w.x * u * 3, r.w.y * u * 3, 0); }); }
+    if (t > 49.5 && t < 50.1) { const sp = fistW(0).lerp(fistW(1), 0.5).add(V3(0, 0.75, 0)); ringFX.visible = true; ringFX.position.copy(sp); ringFX.rotation.set(-Math.PI / 2, 0, 0); ringFX.scale.setScalar(2 + 9 * easeOut(seg(t, 49.5, 50.1))); ringFX.material.opacity = 0.7 * (1 - seg(t, 49.5, 50.1)); }
   // Kryo's fire pressing on the shield
-  if (t > 95.5 && t < 110.4 && n !== 'missed') { const sp = fistW(0).addScaledVector(golemFront(), 0.6); for (let j = 0; j < 6; j++) boomFX(10 + j, sp.clone().add(V3(Math.sin(j * 2.1) * 1.4, Math.cos(j * 1.7) * 1.2, 0)), ((t - 95.5) * 1.5 + j / 6) % 1 * 0.7, 1.0); }
-  if (t > 95.45 && t < 96.3) { const sp = fistW(0).addScaledVector(golemFront(), 0.6); boomFX(20, sp, t - 95.5, 3.0); bloomS = 0.9; }
+  if (t > 95.5 && t < 110.4 && n !== 'missed') { const fw = golemFront(), sp = fistW(0).addScaledVector(fw, 0.9), cr = camRight(); const on = seg(t, 95.5, 95.9) * (1 - seg(t, 109.9, 110.4));
+    shieldFire.update(t, tb => { if (tb < 95.5 || tb > 110.4) return null; const h1 = hsh(Math.floor(tb * 150), 5) * 6.283, h2 = Math.sqrt(hsh(Math.floor(tb * 150), 6)); const off = cr.clone().multiplyScalar(Math.cos(h1) * 2.4 * h2).add(V3(0, Math.sin(h1) * 2.4 * h2, 0)); return { p: sp.clone().add(off), v: off.clone().normalize().multiplyScalar(2.2).addScaledVector(fw, 0.6) }; }, { size: 0.6, rise: 0.8, spread: 0.12, drag: 1.0, gain: 0.28 * on }); }
+  if (t > 95.45 && t < 96.3) { const sp = fistW(0).addScaledVector(golemFront(), 0.6); boomFX(20, sp, t - 95.5, 2.2); bloomS = 0.6; }
   // ---------------- drill ----------------
   { const tf = T_FIRE(); if (t > 93.8 && t < tf) { const fq = new THREE.Quaternion(); golem.updateMatrixWorld(true); GOL.arms[1].fist.getWorldQuaternion(fq); drill.visible = true; drill.position.copy(fistW(1)); drill.quaternion.copy(fq); drill.rotateX(Math.PI); drill.translateY(-0.3); drill.scale.setScalar(1.6 * popS(seg(t, 93.8, 94.4))); drill.userData.spin.rotation.y = t * 4; }
     const d = drillState(t); if (d) { drill.visible = true; drill.position.copy(d.p); drill.scale.setScalar(1.6); drill.quaternion.identity(); if (d.stuck) drill.rotation.set(0.25, 0, -0.15); else if (d.tilt !== undefined) drill.rotation.set(Math.PI * (1 - d.tilt), 0, 0); else drill.rotation.set(d.up > 0 ? Math.PI : 0, 0, 0); drill.userData.spin.rotation.y = d.spin; drill.userData.glow.material.opacity = d.stuck ? 0.2 * (1 - seg(t, 117, 120)) : 1;
@@ -197,13 +210,19 @@ function street(t, n, cq, sc) { let bloomS = 0.4;
   return bloomS; }
 // =========================================================== THE TOWER ===========================================================
 function towerScene(t, n) { tower.visible = true; towerClouds.forEach(s => { const u = s.userData; const a = u.a + t * u.sp; s.position.copy(TW(Math.cos(a) * u.r, u.y + Math.sin(t * 0.3 + u.a) * 0.4, Math.sin(a) * u.r)); s.visible = s.position.distanceTo(camera.position) > 11; });
-  const tr = wAt('red', 151.0), em = easeIO(seg(t, 152.3, 153.7));
+  const tr = wAt('red', 151.0), em = easeIO(seg(t, 152.2, 154.3));
   towerLight.position.copy(TW(0, 16.5, lerp(4, 4.2, em))); towerLight.intensity = lerp(12 * (1 - 0.55 * seg(t, 151.0, 151.8)), 14, em);
   // the red eyes in the dark window...
-  const ek = seg(t, tr + 0.2, tr + 0.6) * (1 - seg(t, 152.45, 152.85)); towerEyes.forEach(e => { const blink = t > tr + 1.4 && t < tr + 1.5 ? 0.15 : 1; e.visible = ek > 0; e.scale.set(0.3 * ek, 0.17 * ek * blink, 1); });
-  // ...belong to Evil Shadow: he glides out of the window onto the balcony (same shot, no cut)
-  if (t > 152.2) { ES.position.copy(TW(0, 12.93, 1.75).lerp(TW(0, 13.85, 2.6), em)); ES.scale.setScalar(1.15); esPose(t, 0.15 * em, 0); esParts.orbLight.intensity *= em; esParts.orb.scale.multiplyScalar(Math.max(0.02, em)); ES.rotation.y = camYaw(ES.position) + Math.sin(t * 0.8) * 0.06; esParts.hood.rotation.z = Math.sin(seg(t, 153.0, 154.2) * Math.PI) * 0.12;
-    esEyes(0.5 + 0.4 * seg(t, 155.1, 155.6) + 0.1 * Math.sin(t * 2)); const eg = seg(t, 152.4, 152.8); esParts.eyes.forEach(e => e.scale.multiplyScalar(Math.max(0.001, eg))); } }
+  const ek = seg(t, tr + 0.2, tr + 0.6);
+  // Evil Shadow is already standing in the dark room behind the window (hidden by the wall); he glides out THROUGH the window
+  if (t > tr + 0.15) { ES.position.copy(TW(0, 12.93, 0.3).lerp(TW(0, 13.85, 2.6), em)); ES.scale.setScalar(1.15); esPose(t, 0.15 * em, 0); esParts.orbLight.intensity *= em; esParts.orb.scale.multiplyScalar(Math.max(0.02, em)); ES.rotation.y = camYaw(ES.position) + Math.sin(t * 0.8) * 0.06 * em; esParts.hood.rotation.z = Math.sin(seg(t, 153.0, 154.2) * Math.PI) * 0.12;
+    esEyes(0.5 + 0.4 * seg(t, 155.1, 155.6) + 0.1 * Math.sin(t * 2)); ES.updateMatrixWorld(true);
+    // while his face is still inside, an exact copy of his eyes glows on the window surface, at the same spot
+    const hp = esParts.hood.getWorldPosition(new THREE.Vector3()), hq = esParts.hood.getWorldQuaternion(new THREE.Quaternion()), hs = esParts.hood.getWorldScale(new THREE.Vector3());
+    const eyeZ = esParts.eyes[0].getWorldPosition(new THREE.Vector3()).z - TWR.z, out = eyeZ > 1.66;
+    if (!out) { const blink = t > tr + 1.4 && t < tr + 1.5 ? 0.12 : 1; winEyes.visible = true; winEyes.position.copy(hp); winEyes.position.z += (TWR.z + 1.66) - (eyeZ + TWR.z) ; winEyes.quaternion.copy(hq); winEyes.scale.copy(hs); winEyes.scale.y *= Math.max(0.02, ek * blink); winEyes.children.forEach((c, i) => c.scale.copy(winSrc[i].scale)); }
+    winSrc.forEach(c => c.visible = out); }
+  else winSrc.forEach(c => c.visible = true); }
 window.renderFrame = (i) => { frame(i / 30); return renderer.domElement.toDataURL('image/jpeg', 0.93); };
 window.READY = true;
 window.EV = s => eval(s);
