@@ -1,39 +1,86 @@
-# Earth Guardian — Chapter 3: "Dune's Trap" (draft v1)
+# Earth Guardian — Chapter 3: "The Fire That Won't Listen" (draft v2)
 
-Kryo was right.
-Beating him was exactly what Evil Shadow wanted.
-Because when a deity leaves its guardian, it shines. Like a lighthouse in the dark.
-And now, wherever I go, he can see me.
-I found that out the next morning.
-I was in class. The fire bird was hiding in my hoodie pocket. The rhino was asleep in my backpack.
-Then the chalkboard started to bend.
-It twisted… and opened. A swirling portal of sand.
-A man in a desert cloak stepped out. Golden eyes. Calm smile.
-"Good morning, Earth Guardian."
+## Scene 1 — Evil Shadow's tower (meeting)
+
+Far away, in a tower wrapped in purple clouds, Evil Shadow called a meeting.
+Four chairs. One of them empty.
+"Kryo has fallen," Evil Shadow said.
+"But even in defeat… he gave us something very useful."
+He closed his hand. Red eyes glowing.
+"The Earth Deity. Still alive. After all these years."
+"Hmph. I should have crushed that rock myself."
+A girl with long strings hanging from her fingers giggled.
+"Ahahaha! Forgive me for interrupting, Master…"
+"But why don't I turn the little guardian into one of my puppets?"
+"He could dance for you… forever."
+"No need, Mirra. I have other plans for you."
+Evil Shadow turned to a man in a desert cloak.
+"Dune."
+"Yes, Master."
+"Find the boy. Bring me the deities. Both of them."
+Dune bowed.
+"Your wish is my command."
+The air twisted behind him. A portal of sand swallowed him whole.
+And in the corner, the fifth warrior said nothing. He just watched.
+
+## Scene 2 — Training (fade in)
+
+Three days later. A hidden quarry outside the city.
+"Okay, Fire Bird. Let's try again."
+The tiny bird sat on a rock and stared at me.
+"Fire Bird! MERGE!"
+Nothing.
+Then my sleeve caught fire.
+"Hot! Hot! HOT!"
+The rhino rolled on the ground, laughing.
+Try two. The bird flew straight into my chest… and bounced off.
+Try ten. A flame burst from my hands and blew me into a pond.
+Try fifty. Nothing.
+With the rhino, merging felt like breathing.
+With the fire bird, it felt like holding the sun with bare hands.
+It didn't trust me.
+That night, I found it sitting alone, staring at the city.
+At the rooftop where I beat Kryo.
+"You miss him, don't you?"
+It didn't answer. Its flame just got a little smaller.
+I sat next to it.
+"He was your guardian. I get it. I lost mine too."
+For the first time, the bird looked at me.
+Then the ground started to tremble.
+The sand around us began to spin.
+
+## Scene 3 — Dune attacks
+
+A portal opened in the air.
+"Good evening, Earth Guardian."
 Dune.
-Before I could move, a portal opened under my desk.
-I fell.
-Desert. Then ocean. Then sky.
-Every time I landed, another portal swallowed me.
 "Rhino! Merge!"
 Stone armor covered my body. I swung my hammer.
 Dune opened a portal in front of him.
 And my hammer came out behind me.
 BONK.
-"You can't hit what you can't reach," Dune said.
+"You can't hit what you can't reach."
 Then a tiny portal opened next to my shoulder.
 A sandy hand grabbed the rhino.
 And pulled it through.
 My armor crumbled. No rhino. No power.
-And I was falling from the sky.
-The fire bird crawled out of my pocket and looked at me.
-"I've never done this with you," I said.
-It chirped. Like it was saying: me neither.
-"Fire Bird! MERGE!"
+A second portal opened under my feet.
+I fell. Into the sky. Higher than the clouds.
+The fire bird dove after me.
+"I know you don't trust me!" I yelled over the wind.
+"But he took my family too! Just like he took yours!"
+The bird's eyes burned bright.
+"Please. Just this once."
+It flew into my hands.
+"Fire Bird… MERGE!"
+This time, it didn't bounce off.
 Flames wrapped around my body. Two wings of fire burst from my back.
 I didn't fall.
 I flew.
-"Impressive," Dune said. "But can you find him?"
+
+## Scene 4 — Rescue
+
+"Impressive," Dune said through a portal. "But can you find him?"
 A hundred portals opened around me.
 Behind one of them was the rhino.
 I closed my eyes. Twelve years together. I could feel it.
@@ -44,8 +91,6 @@ A hall of floating doors. And in the middle, the rhino, trapped in a cage of san
 "Feather Storm!"
 Burning feathers hit the cage. The sand melted into glass. And shattered.
 The rhino flew straight to me.
-Two deities. One body.
-Could I even do this?
 "Rhino. Fire Bird. DOUBLE MERGE!"
 Stone armor. Lava cracks. A hammer glowing like magma.
 Dune opened a portal to escape.
@@ -53,14 +98,12 @@ So I threw my hammer into it.
 It came out right above his head.
 "Oh no."
 BOOM!
+
+## Scene 5 — Cliffhanger
+
 Every portal snapped shut. Except one.
-Through it, I saw a tower wrapped in purple clouds.
-Evil Shadow stood on the balcony. Holding a burnt red scarf.
-Behind him, a hundred clones opened their eyes. Glowing purple.
-He had absorbed Kryo.
-"Two deities," Evil Shadow said. "Keep collecting them, Guardian. You're saving me the trouble."
-The portal closed.
+Through it, I saw the purple tower.
+Mirra was smiling. Her strings were already moving.
+And Evil Shadow was smiling too.
+"Let him come," he said.
 Two warriors down. Three to go.
-But now I know the truth.
-I'm not hunting him.
-He's letting me.
