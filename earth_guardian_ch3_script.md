@@ -42,7 +42,6 @@ It didn't trust me.
 That night, I found it sitting alone, staring at the city.
 At the rooftop where I beat Kryo.
 "You miss him, don't you?"
-Its flame got a little smaller.
 "But think about it. He didn't protect you. He used you."
 "Every fireball. Every flamethrower. Every street he burned."
 "That was your fire. And he turned it into a weapon."
