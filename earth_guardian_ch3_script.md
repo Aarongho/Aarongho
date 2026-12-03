@@ -30,15 +30,6 @@ Three days later. A hidden quarry outside the city.
 The tiny bird sat on a rock and stared at me.
 "Fire Bird! MERGE!"
 Nothing.
-Then my sleeve caught fire.
-"Hot! Hot! HOT!"
-The rhino rolled on the ground, laughing.
-Try two. The bird flew straight into my chest… and bounced off.
-Try ten. A flame burst from my hands and blew me into a pond.
-Try fifty. Nothing.
-With the rhino, merging felt like breathing.
-With the fire bird, it felt like holding the sun with bare hands.
-It didn't trust me.
 That night, I found it sitting alone, staring at the city.
 At the rooftop where I beat Kryo.
 "You miss him, don't you?"
