@@ -52,61 +52,102 @@ For the first time, the bird looked at me.
 Then the ground started to tremble.
 The sand around us began to spin.
 
-## Scene 3 — Dune attacks
+## Scene 3 — Dune steals the rhino
 
 A portal opened in the air.
+A man in a desert cloak floated out of it. Golden eyes. Calm smile.
 "Good evening, Earth Guardian."
 Dune.
-"Rhino! Merge!"
-Stone armor covered my body. I swung my hammer.
-Dune opened a portal in front of him.
-And my hammer came out behind me.
-BONK.
-"You can't hit what you can't reach."
-Then a tiny portal opened next to my shoulder.
+"Rhino! Mer—"
+Before I could finish, a tiny portal opened next to my shoulder.
 A sandy hand grabbed the rhino.
 And pulled it through.
-My armor crumbled. No rhino. No power.
-A second portal opened under my feet.
-I fell. Into the sky. Higher than the clouds.
-The fire bird dove after me.
-"I know you don't trust me!" I yelled over the wind.
-"But Kryo used your fire to hurt people! Let me use it to save someone!"
-The bird's eyes burned bright.
-"Please. Just this once."
+"Looking for this?" Dune smiled. "Don't worry. He's somewhere safe."
+"Somewhere you'll never find him."
+No rhino. No armor.
+Just me… and a tiny bird of fire.
+It looked at me.
+I looked at it.
+"You trust me now?"
 It flew into my hands.
 "Fire Bird… MERGE!"
 This time, it didn't bounce off.
-Flames wrapped around my body. Two wings of fire burst from my back.
-I didn't fall.
-I flew.
+Flames ran down my arms. And in each hand, a blade of fire.
+Two burning swords.
 
-## Scene 4 — Rescue
+## Scene 4 — Dune plays with him
 
-"Impressive," Dune said through a portal. "But can you find him?"
-A hundred portals opened around me.
-Behind one of them was the rhino.
-I closed my eyes. Twelve years together. I could feel it.
-Left. Down. There.
-I dove through.
-A hall of floating doors. And in the middle, the rhino, trapped in a cage of sand.
-"Impossible," Dune whispered.
-"Feather Storm!"
-Burning feathers hit the cage. The sand melted into glass. And shattered.
-The rhino flew straight to me.
-"Rhino. Fire Bird. DOUBLE MERGE!"
-Stone armor. Lava cracks. A hammer glowing like magma.
-Dune opened a portal to escape.
-So I threw my hammer into it.
-It came out right above his head.
-"Oh no."
-BOOM!
+"Oh? So you've tamed the Fire Deity," Dune said.
+"But tell me, little guardian. How long can you keep it up?"
+"Kryo told us everything before he fell."
+"Your power only lasts ten minutes."
+"And it'll be over before you know it."
+Ten minutes. The clock was already running.
+Dune raised his hand. Sand spears shot out of every portal.
+"Fire Slash!"
+I swung both swords. A ring of fire tore through the air, and burned every spear to glass.
+It flew straight at Dune.
+He stepped into a portal. Gone.
+Then he stepped out behind me.
+"Try again, kiddo?"
+I swung. He vanished.
+"I'm here."
+He pointed from a portal on my left.
+"I'm there."
+His head popped out of a portal on my right. Waving.
+"I'm everywhere."
+Portals opened all around me. A hand in one. A foot in another. His smile in a third.
+"And I'm nowhere."
+Every portal closed.
+Silence.
+"Show yourself, coward!"
+His voice echoed from nowhere.
+"Kryo lost because of his pride. I won't make the same mistake."
+"I don't need to fight you. I just need to wait."
+Seven minutes left.
+He was right. I couldn't hit him. I couldn't even see him.
+Unless… he came to me.
 
-## Scene 5 — Cliffhanger
+## Scene 5 — The bait
 
-Every portal snapped shut. Except one.
-Through it, I saw the purple tower.
-Mirra was smiling. Her strings were already moving.
-And Evil Shadow was smiling too.
-"Let him come," he said.
-Two warriors down. Three to go.
+Four minutes left.
+I dropped to one knee.
+My flames flickered.
+One sword faded. Then the other.
+"No… not yet…" I gasped.
+I fell flat on the ground. My fire went out.
+For a moment, nothing happened.
+Then a portal opened right above me.
+A sandy hand reached down for the fire bird.
+"Too easy," Dune laughed.
+That was the moment I was waiting for.
+My swords burst back to life.
+"Gotcha."
+I grabbed his wrist, and pulled him out of the portal.
+"FIRE SLASH!"
+Point blank.
+Dune flew across the quarry and crashed into the rocks.
+His cloak was burning. And for the first time, he wasn't smiling.
+"You little…"
+He slammed both hands on the ground.
+The whole quarry turned to sand.
+And under my feet, a portal opened. Bigger than anything I'd ever seen.
+I couldn't run. I couldn't jump.
+It swallowed me whole.
+
+## Scene 6 — The Endless Palace (cliffhanger)
+
+I fell. And fell. And fell.
+Then I landed on a floor that was on the ceiling.
+A palace of sandstone stretched in every direction. Up, down, sideways.
+Stairs that led into walls. Doors that opened onto the sky.
+Rooms that turned like the pieces of a puzzle box.
+Waterfalls of sand, flowing upward.
+And in the very center, a giant hourglass.
+Inside it, curled up and asleep, was the rhino.
+The sand was falling. Slowly. Burying him.
+Dune's voice echoed through every hall.
+"Welcome to my home, little guardian."
+"Here, every door is mine. Every wall is mine."
+"And when that hourglass runs out… so does your friend."
+Two minutes left.
