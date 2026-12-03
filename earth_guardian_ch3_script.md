@@ -42,9 +42,13 @@ It didn't trust me.
 That night, I found it sitting alone, staring at the city.
 At the rooftop where I beat Kryo.
 "You miss him, don't you?"
-It didn't answer. Its flame just got a little smaller.
-I sat next to it.
-"He was your guardian. I get it. I lost mine too."
+Its flame got a little smaller.
+"But think about it. He didn't protect you. He used you."
+"Every fireball. Every flamethrower. Every street he burned."
+"That was your fire. And he turned it into a weapon."
+"You were never meant to hurt people."
+The bird looked down at its own tiny wings.
+"I won't use you like that. I promise."
 For the first time, the bird looked at me.
 Then the ground started to tremble.
 The sand around us began to spin.
@@ -68,7 +72,7 @@ A second portal opened under my feet.
 I fell. Into the sky. Higher than the clouds.
 The fire bird dove after me.
 "I know you don't trust me!" I yelled over the wind.
-"But he took my family too! Just like he took yours!"
+"But Kryo used your fire to hurt people! Let me use it to save someone!"
 The bird's eyes burned bright.
 "Please. Just this once."
 It flew into my hands.
