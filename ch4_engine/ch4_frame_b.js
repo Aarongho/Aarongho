@@ -23,8 +23,10 @@ const X = (x, y = 0, z = 0) => V(x, y, z);
 // ---- golden portal rush: [entry, exit, tIn, tOut] (feet positions)
 // USER: the rush never stops, it gets faster and faster (254 -> 266.3), then the trails curl into rings and explode
 const RUSH = (() => { const out = []; let t = 254.0, k = 0; const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-  const pt = i => { const a = rnd(i) * 6.283, r = 1.2 + rnd(i + 50) * 1.1; return X(Math.cos(a) * r * 1.1, 0.15 + rnd(i + 99) * 2.1, -0.5 + Math.sin(a) * r * 0.55); };
-  while (t < 266.2) { const dt = Math.max(0.27, 0.85 * Math.pow(0.88, k)); out.push([pt(2 * k), pt(2 * k + 1), t, t + Math.max(0.08, 0.15 - k * 0.004)]); t += dt; k++; }
+  // USER: the rush must never look like it hits Dune: first portal opens in front of him, every trail stays on one side of him
+  const pt = (i, side) => { const sx = side || (rnd(i + 7) < 0.5 ? -1 : 1); return X(sx * (0.85 + rnd(i) * 1.5), 0.15 + rnd(i + 99) * 2.1, -0.6 + rnd(i + 50) * 1.2); };
+  let prev = null;
+  while (t < 266.2) { const dt = Math.max(0.27, 0.85 * Math.pow(0.88, k)); const a = k ? pt(2 * k, Math.sign(prev.x)) : X(-0.95, 0.0, 0.35), b = pt(2 * k + 1); out.push([a, b, t, t + Math.max(0.08, 0.15 - k * 0.004)]); prev = b; t += dt; k++; }
   out[out.length - 1][1] = null; return out; })()
   .map(([a, b, ti, to]) => ({ a: DP.clone().add(a), b: b ? DP.clone().add(b) : FM.clone().add(V(-1.8, 0, 1.0)), ti, to }));
 const RLAST = RUSH[RUSH.length - 1];
@@ -109,24 +111,20 @@ shot(76.0, 77.6, null, null, null, null, 54, 'cut', { track: t => { const c = cP
 shot(77.6, 83.2, DM.clone().add(V(-0.7, 1.5, 6.6)), DM.clone().add(V(0.4, 1.4, 6.1)), DM.clone().add(V(0.1, 1.0, 0)), DM.clone().add(V(0.3, 1.0, 0)), 52, 'cut');
 shot(83.2, 85.5, D0.clone().add(V(1.2, 1.2, 2.8)), D0.clone().add(V(0.9, 1.2, 2.3)), () => mid(hd(dune), D0.clone().add(V(0.9, 1.2, -0.2))), () => mid(hd(dune), D0.clone().add(V(0.9, 1.2, -0.2))), 48, 'cut');
 shot(85.5, 88.4, D0.clone().add(V(-0.75, 0.9, 1.4)), D0.clone().add(V(-0.65, 0.95, 1.15)), () => mid(hd(dune), handPos(dune, DSW.hand), 0.5), () => mid(hd(dune), handPos(dune, DSW.hand), 0.6), 42, 'cut', { closeup: true });
-shot(88.4, 89.0, null, null, null, null, 52, 'cut', { track: t => { const m = mid(cPos(t), dPos(t)); return { p: m.clone().add(V(0, 1.25, fspan(t, 5.4))), q: m.clone().add(V(0, 1.0, 0)) }; } });
-shot(89.0, 92.0, null, null, null, null, 50, 'cut', { orbit: { c: () => DM.clone().add(V(0, 1.1, 0)), r0: 4.6, r1: 4.2, a0: -0.35, a1: 0.35, y0: 1.0, y1: 1.5 } });
-shot(92.0, 97.0, null, null, null, null, 50, 'cut', { track: t => { const m = mid(cPos(t), dPos(t)); return { p: m.clone().add(V(0, 1.2, fspan(t, 5.0))), q: m.clone().add(V(0, 1.05, 0)) }; }, dutch: t => 0.1 * Math.sin(Math.floor((t - 92) / 0.55) * 2.3) });
-shot(97.0, 98.6, DM.clone().add(V(0.2, 3.3, 8.6)), DM.clone().add(V(0.3, 3.0, 8.0)), DM.clone().add(V(0, 1.5, 0)), DM.clone().add(V(0, 1.4, 0)), 54, 'cut');
-shot(98.6, 101.9, null, null, null, null, 50, 'cut', { track: t => { const c = cPos(t), m = mid(c, dPos(t)); return { p: m.clone().add(V(-0.3, 1.0, fspan(t, 4.4))), q: m.clone().add(V(0, 1.0, 0)) }; } });
+shot(88.4, 101.9, null, null, null, null, 50, 'cut', { track: t => { const m = mid(cPos(t), dPos(t)); const up = ez(t, 96.4, 97.4) * (1 - ez(t, 98.0, 99.2)); const a = 0.32 * Math.sin((t - 88.4) * 0.42) - 0.1; const r = fspan(t, 5.0) + 1.6 * up; return { p: m.clone().add(V(Math.sin(a) * r, 1.2 + 1.4 * up, Math.cos(a) * r)), q: m.clone().add(V(0, 1.05 + 0.2 * up, 0)) }; } });   // USER: smooth duel, one continuous camera
 eyesShot(101.9, 103.0, () => heroF, V(-0.2, 0, 1), 'cut');
 eyesShot(103.0, 104.2, () => dune, V(0.3, 0, 1), 'cut');
 shot(104.2, 106.4, null, null, null, null, 46, 'cut', { track: t => { const d = dPos(t); return { p: d.clone().add(V(0.9, 1.3, 2.6)), q: d.clone().add(V(-0.3, 1.15, 0)) }; } });
-shot(106.4, 109.9, null, null, null, null, 60, 'whip', { orbit: { c: () => CX.clone().add(V(0, 1, 0)), r0: 3.2, r1: 2.9, a0: 0.1, a1: 1.6, y0: 4.9, y1: 4.4, look: () => CX.clone().add(V(0, 0.7, 0)) } });
-shot(109.9, 112.8, CX.clone().add(V(2.6, 2.4, 3.2)), CX.clone().add(V(2.2, 2.2, 2.8)), () => hd(heroF), () => hd(heroF), 50, 'cut');
+shot(106.4, 109.9, null, null, null, null, 60, 'whip', { orbit: { c: () => CX.clone().add(V(0, 1, 0)), r0: 5.4, r1: 5.0, a0: 0.1, a1: 1.3, y0: 5.6, y1: 5.0, look: () => CX.clone().add(V(0, 0.8, 0)) } });
+shot(109.9, 112.8, CX.clone().add(V(3.4, 2.9, 5.6)), CX.clone().add(V(3.0, 2.7, 5.0)), () => CX.clone().add(V(0, 1.0, 0)), () => CX.clone().add(V(0, 1.0, 0)), 54, 'cut');
 shot(112.8, 116.2, null, null, null, null, 40, 'cut', { closeup: true, track: t => { const h = hd(t < 116 ? heroF : heroC); return { p: h.clone().add(V(0.35, 0.05, 1.15)), q: h }; } });
 shot(116.2, 118.8, null, null, null, null, 42, 'cut', { track: t => { const h = hd(heroC); return { p: h.clone().add(V(-0.45, 0.12, 1.25)), q: h }; } });
 shot(118.8, 121.5, DM.clone().add(V(1.6, 1.6, 7.0)), DM.clone().add(V(1.8, 1.55, 6.6)), () => mid(cPos(NOW).add(H1), dPos(NOW).add(H1)), () => mid(cPos(NOW).add(H1), DM.clone().add(V(3.2, 1, -0.6))), 50, 'cut');
 shot(121.5, 126.8, CX.clone().add(V(0.3, 5.2, 4.6)), CX.clone().add(V(0.4, 1.9, 3.2)), () => cPos(NOW).add(V(0, 0.15, 0.3)), () => cPos(NOW).add(V(0, 0.15, 0.3)), 50, 'whip');
 shot(126.8, 133.9, null, null, null, null, 48, 'cut', { orbit: { c: () => DH.clone().add(V(0, 0.9, 0)), r0: 3.3, r1: 2.9, a0: 0.35, a1: -0.45, y0: 2.7, y1: 2.35, look: () => hd(dune) } });
 shot(133.9, 141.5, DH.clone().add(V(-0.95, 0.15, 2.9)), DH.clone().add(V(-0.7, 0.15, 2.15)), () => hd(dune), () => hd(dune), 46, 'cut', { dutch: 0.18 });
-shot(141.5, 144.3, null, null, null, null, 52, 'cut', { track: t => { const h = hd(heroC); return { p: h.clone().add(V(0, 0.2, 0.1)), q: hd(dune).add(V(0, 0.1 * seg(t, 141.5, 144.3), 0)) }; } });
-shot(144.3, 146.1, null, null, null, null, 50, 'cut', { track: t => { const h = hd(heroC); return { p: h.clone().add(V(0, 0.2, 0.1)).lerp(LP, 0.45 * easeIn(seg(t, 144.3, 146.1))), q: mid(hd(dune), LP, 0.3 + 0.7 * ez(t, 144.3, 145.0)) }; } });
+shot(141.5, 144.3, null, null, null, null, 44, 'cut', { closeup: true, track: t => { const h = hd(heroC); const k = seg(t, 141.5, 144.3); return { p: h.clone().add(V(0.25, 1.05 - 0.15 * k, 1.35 - 0.25 * k)), q: h.clone().add(V(0.25, 0, 0)) }; } });   // USER: eyes open = steady close-up, no spinning POV
+shot(144.3, 146.1, null, null, null, null, 50, 'cut', { track: t => { const h = hd(heroC), back = h.clone().sub(hd(dune)).setY(0).normalize(); const p0 = h.clone().addScaledVector(back, 0.75).add(V(0.35, 0.75, 0)); return { p: p0.lerp(LP, 0.4 * easeIn(seg(t, 144.6, 146.1))), q: mid(hd(dune), LP, 0.3 + 0.7 * ez(t, 144.3, 145.0)) }; } });
 // cave (through the portal)
 shot(146.1, 151.5, atL(0.2, 1.6, 8.6), atL(0.1, 1.9, 7.0), atL(-0.5, 1.3, 0), () => mid(atL(-0.5, 1.3, 0), lv.head.getWorldPosition(V(0, 0, 0)), 0.55), 52, 'cut');
 shot(151.5, 154.6, null, null, null, null, 54, 'cut', { track: t => { const c = cPos(t).add(H1); return { p: mid(LP, c, 0.55).add(V(0.4, 0.45, 3.1)), q: mid(LP, c, 0.35 + 0.5 * ez(t, 151.6, 153.0)) }; } });
@@ -192,7 +190,8 @@ shot(275.2, 277.3, DRU.clone().add(V(0.6, 0.6, 1.8)), DRU.clone().add(V(0.45, 0.
 shot(277.3, 279.4, atR(-0.2, 0.95, 4.1), atR(-0.5, 0.95, 3.4), atR(-1.2, 0.55, 0.4), atR(-1.2, 0.85, 0.4), 48, 'cut');
 shot(279.4, 280.8, null, null, null, null, 48, 'cut', { track: t => { const c = atR(-1.2, 0, 0.4).lerp(atR(-0.9, 0, -0.4), ez(t, 279.4, 280.6)); return { p: c.clone().add(V(0.9, 1.3, 2.6)), q: c.clone().add(V(-0.3, 0.8, 0)) }; } });
 shot(280.8, 283.3, atR(0.4, 1.7, 3.3), atR(-0.1, 1.5, 2.5), () => mid(RHR, LVR).add(V(0, 0.5, 0)), () => mid(RHR, LVR).add(V(0.4, 0.5, 0)), 50, 'cut');
-shot(283.3, 286.1, DRU.clone().add(V(0.7, 0.55, 2.0)), DRU.clone().add(V(0.4, 0.5, 1.3)), () => hd(dune).add(V(0, -0.05, 0)), () => DRU.clone().add(V(0, 0.35, 0)), 44, 'cut');
+shot(283.3, 285.1, DRU.clone().add(V(0.5, 1.25, 1.7)), DRU.clone().add(V(0.4, 1.1, 1.4)), () => hd(dune), () => hd(dune), 44, 'cut', { closeup: true });
+shot(285.1, 286.1, DRU.clone().add(V(0.6, 2.0, 2.6)), DRU.clone().add(V(0.5, 2.3, 2.9)), () => DRU.clone().add(V(0, 0.1, 0)), () => DRU.clone().add(V(0, -0.2, 0)), 48, 'cut');   // USER: Dune escapes through a portal (not dead)
 // ---- TOWER + HALL
 shot(286.1, 287.6, atT(9, 22, 46), atT(4, 26, 28), atT(0, 26, 0), atT(0, 29, 3), 48, 'whip');
 shot(287.6, 290.6, atH(0.5, 1.25, 0.9), atH(0.35, 1.3, 0.4), atH(0, 1.7, -2.4), atH(0, 1.55, -2.3), 54, 'whip');

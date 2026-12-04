@@ -27,7 +27,7 @@ const sandWall = new THREE.Group(); scene.add(sandWall); FHIDE.push(sandWall);
   for (let i = 0; i < 7; i++) addMesh(sandWall, new THREE.DodecahedronGeometry(R(0.12, 0.22), 0), stdM(0xc9a058, 0.95, { flatShading: true }), R(-0.5, 0.2), R(0.0, 1.2), R(-0.7, 0.7), { ink: 1.08 }); }
 const sandSpikes = Array.from({ length: 7 }, () => { const g = new THREE.Group(); scene.add(g); addMesh(g, new THREE.ConeGeometry(0.16, 0.8, 7), stdM(0xd4aa60, 0.95), 0, 0, 0, { ink: 1.08 }); FHIDE.push(g); return g; });
 const cloneSword = () => { const s = duneSword.clone(true); s.traverse(o => { if (o.geometry && o.geometry.type === 'TorusGeometry') o.visible = false; }); return s; };
-const duneSword2 = cloneSword(); dune.arms[0].F.add(duneSword2); duneSword2.position.set(0, -0.25, 0.06); duneSword2.scale.setScalar(1.55); FHIDE.push(duneSword2);
+const duneSword2 = cloneSword(); dune.arms[0].F.add(duneSword2); duneSword2.position.set(0, -0.25, 0.3); duneSword2.scale.setScalar(1.55); FHIDE.push(duneSword2);
 const rainSw = Array.from({ length: 12 }, () => { const s = cloneSword(); s.scale.setScalar(1.3); scene.add(s); FHIDE.push(s); return s; });
 const flySw = cloneSword(); flySw.scale.setScalar(1.55); scene.add(flySw); FHIDE.push(flySw);
 const RAIN = Array.from({ length: 24 }, (_, k) => ({ t0: 231.05 + k * 0.095 + Math.sin(k * 7.1) * 0.03, j: (k * 3) % 8 }));

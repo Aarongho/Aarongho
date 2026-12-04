@@ -74,7 +74,7 @@ function fallActors(t) { standing(heroF); const p = F0.clone().add(V(Math.sin(t 
   WS.c = { char: heroF, mode: 'katana', grow: 1, fire: 0.5 }; vortex.rotation.y = t * 2.2; vortex.material.map.offset.y = t * 1.6; fallLight.position.set(0, 2, 0); SUBJ = heroF; }
 
 // ---------------- PALACE ----------------
-const Q4 = [V(-0.6, 1.1, 1.5), V(0.4, 1.1, -1.6), V(-1.7, 1.0, -0.2), V(1.7, 1.0, 0.2)].map(o => CX.clone().add(o)), Q4T = [108.1, 108.5, 109.0, 109.4];
+const Q4 = [V(-0.9, 1.2, 2.7), V(0.7, 1.2, -2.8), V(-2.9, 1.1, -0.3), V(2.9, 1.1, 0.3)].map(o => CX.clone().add(o)), Q4T = [108.1, 108.5, 109.0, 109.4];
 const P8 = Array.from({ length: 8 }, (_, i) => { const a = i / 8 * Math.PI * 2 + 0.2; return CX.clone().add(V(Math.sin(a) * 2.1, 0.6 + ((i * 3) % 4) * 0.5, Math.cos(a) * 2.1)); });
 const CL = [89.0, 93.7, 94.7, 95.2, 95.7, 96.1, 209.0, 212.5, 213.4, 214.2, 218.6, 220.8, 223.0];
 const clashP = h => mid(cPos(h), dPos(h)).add(V(0, 1.15, 0));
@@ -233,8 +233,8 @@ function caveActors(t) { levi.visible = true; levi.position.copy(atL(0.4, 0.05, 
   levi.updateMatrixWorld(true); const mid = lv.chains[1].userData.ring.getWorldPosition(V(0, 0, 0)); setZaps(pain > 0.3, mid, t); }
 // ---------------- RUINS ----------------
 function ruinsActors(t) {
-  if (t < 285.95) { standing(dune); setDuneBare(true); const p = DRU.clone(); if (t > 285.2) { setPortal(0, DRU.clone().add(V(0, 0.03, 0)), 0.7, ez(t, 285.2, 285.5) * (1 - ez(t, 285.9, 286.1)), t, 0); portals[0].g.rotation.set(-Math.PI / 2, 0, t); p.y = -1.2 * easeIn(seg(t, 285.4, 285.95)); }
-    const pose = LYING(-1); if (t > 283.3 && t < 284.8) pose.lean = -1.25; actor(dune, p, t, { pose, ex: t > 284.5 ? 'closed' : 'weak', look: camYaw(p) }); }
+  if (t < 285.95) { standing(dune); setDuneBare(true); const p = DRU.clone(); if (t > 285.2) { setPortal(0, DRU.clone().add(V(0, 0.03, 0)), 1.0, ez(t, 285.2, 285.5) * (1 - ez(t, 285.9, 286.1)), t, 0); portals[0].g.rotation.set(-Math.PI / 2, 0, t); p.y = -1.2 * easeIn(seg(t, 285.4, 285.95)); }
+    const pose = LYING(-1); if (t > 283.3 && t < 284.8) pose.lean = -1.25; actor(dune, p, t, { pose, ex: t > 284.2 ? 'smug' : 'weak', look: camYaw(p) }); }
   const sh = t > 277.4 && t < 278.6 ? Math.sin(t * 40) * 0.03 : 0;
   rubbleRocks.forEach(r => { const u = Math.max(0, t - 278.6); r.m.position.copy(r.p0).addScaledVector(r.v, u * 0.5).add(V(sh, -1.6 * u * u, 0)); if (u > 0 && r.m.position.y < 0.12) r.m.position.y = 0.12; });
   if (t > 278.5) { standing(heroC); const p = rubble.position.clone(); let pose = idlePose(t), ex = 'weak', look = null;
@@ -259,6 +259,6 @@ function hallActors4(t) {
   if (t > 288.95 && t < 289.6) slamFX.update(t, tb => tb > 289 && tb < 289.2 ? { p: hallTable.localToWorld(V(0.35, 1.0, 0.05)), v: V(Math.sin(tb * 91) * 2, 1.5, Math.cos(tb * 57)) } : null, { size: 0.15, rise: 0.6, life: 0.35 });
   standing(fifth); actor(fifth, atH(0.62, 0, -3.65), t, { pose: idlePose(t * 0.5, 1), look: camYaw(atH(0.62, 0, -3.65)) });
   fifth.glowEyes.forEach(e => e.scale.setScalar(1.4 * (1 + 0.5 * bump(t, 292.6, 0.3))));
-  seated(hush, SEAT.HUSH, t, { pose: PZ({ sh: [-0.12, 2.75], el: [-0.15, 2.3], roll: Math.sin(t * 0.8) * 0.03 + 0.05 * bump(t, 289.1, 0.3) }), look: yawTo(hush.root.position, SEAT.ES), ex: 'worried' }); hush.eyes.forEach(e => e.scale.set(1.1, 0.12, 1));
+  seated(hush, SEAT.HUSH, t, { pose: PZ({ sh: [-0.12, 2.75], el: [-0.15, 2.3], roll: Math.sin(t * 0.8) * 0.03 + 0.05 * bump(t, 289.1, 0.3) }), look: yawTo(hush.root.position, SEAT.ES), ex: 'worried' }); hush.eyes.forEach(e => e.scale.set(1.1, 0.9, 1));
   scarfEmber.forEach((s, i) => { const k = (t * 0.4 + i / 6) % 1; s.position.set(0.3 + Math.sin(i * 3) * 0.05, 1.2 + k * 0.6, -0.2); s.material.opacity = 0.8 * (1 - k); });
 }

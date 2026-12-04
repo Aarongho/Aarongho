@@ -55,7 +55,7 @@ function seated(c, seat, t, o = {}) { c.legs.forEach(L => L.visible = false); co
 function standing(c) { c.legs.forEach(L => L.visible = true); }
 // common poses
 const GUARD = () => PZ({ sh: [-0.75, 0.75], el: [-1.25, 1.25], hip: [0.25, -0.25], knee: [-0.35, 0.35], dy: -0.04 });
-const LYING = (s = 1) => PZ({ lean: 1.45 * s, dy: -0.47, sh: [-0.4, 0.4], el: [-0.3, 0.3], hip: [0.1, -0.1] });
+const LYING = (s = 1) => PZ({ lean: 1.45 * s, dy: -0.22, sh: [-0.4, 0.4], el: [-0.3, 0.3], hip: [0.1, -0.1] });
 const KNEEL = () => PZ({ hip: [1.1, -0.2], knee: [-1.9, 0.5], dy: -0.24, lean: 0.12, sh: [-0.3, 0.6], el: [-0.5, 1.2] });
 const PANT = (t, ph = 0) => PZ({ hip: [0.35, -0.3], knee: [-0.6, 0.5], dy: -0.08 - Math.abs(Math.sin(t * 3.6 + ph)) * 0.025, lean: 0.25, sh: [-0.35, 0.35], el: [-0.9, 0.9], sy: 1 - Math.abs(Math.sin(t * 3.6 + ph)) * 0.03 });
 

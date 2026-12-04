@@ -21,7 +21,7 @@ const duneSword = new THREE.Group();
   addMesh(duneSword, new THREE.CylinderGeometry(0.017, 0.017, 0.16, 10), stdM(0x3a2418, 0.7), 0, -0.02, 0, { ink: 1.25 }); addMesh(duneSword, new THREE.BoxGeometry(0.14, 0.022, 0.03), stdM(0xb8862c, 0.4, { metalness: 0.7 }), 0, 0.065, 0, { ink: 1.15 }); }
 const swirl = (col) => Array.from({ length: 5 }, (_, i) => { const m = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.008, 6, 24, 4.2), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9, toneMapped: false })); m.position.y = 0.16 + i * 0.16; duneSword.add(m); return m; });
 const sandSwirl = swirl(new THREE.Color(1.3, 1.0, 0.55)), waterSwirl = swirl(new THREE.Color(0.4, 1.0, 1.6)); waterSwirl.forEach(m => m.visible = false);
-duneSword.scale.setScalar(1.55); duneSword.visible = false; dune.arms[1].F.add(duneSword); duneSword.position.set(0, -0.25, 0.06);
+duneSword.scale.setScalar(1.55); duneSword.visible = false; dune.arms[1].F.add(duneSword); duneSword.position.set(0, -0.25, 0.3);
 const duneSwordFX = fireSystem(30, 0.4, 0.08); // reused with low gain as sand sparkle
 
 // ---------- C: fire spinner (both katanas locked pommel-to-pommel, ring hub in the middle) ----------
@@ -30,7 +30,7 @@ const spinner = new THREE.Group(); // local: hub at origin, blades along +y and 
   addMesh(spinner, new THREE.TorusGeometry(0.055, 0.012, 8, 20), stdM(0xffb627, 0.3, { metalness: 0.8 }), 0, 0, 0.012); addMesh(spinner, new THREE.CylinderGeometry(0.02, 0.02, 0.2, 10), stdM(0x2a1418, 0.6), 0, 0, 0, { ink: 1.25 });
   for (const sd of [1, -1]) { const k = makeKatana(); k.position.set(0, sd * 0.1, 0); k.rotation.z = sd > 0 ? 0 : Math.PI; spinner.add(k); }
   spinner.scale.setScalar(1.55); }
-spinner.visible = false; heroF.arms[1].F.add(spinner); spinner.position.set(0, -0.25, 0.08);
+spinner.visible = false; heroF.arms[1].F.add(spinner); spinner.position.set(0, -0.25, 0.3);
 const spinDisc = new THREE.Mesh(new THREE.RingGeometry(0.25, 1.45, 64), new THREE.MeshBasicMaterial({ map: canvasTex(256, 256, (g) => { g.translate(128, 128); for (let i = 0; i < 18; i++) { g.rotate(0.35); const gr = g.createLinearGradient(0, 0, 128, 0); gr.addColorStop(0, 'rgba(255,240,180,0)'); gr.addColorStop(0.5, 'rgba(255,170,40,0.7)'); gr.addColorStop(1, 'rgba(255,80,10,0)'); g.fillStyle = gr; g.fillRect(0, -6, 128, 12); } }), color: new THREE.Color(2.2, 1.4, 0.5), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }));
 spinDisc.visible = false; scene.add(spinDisc);
 const spinFire = fireSystem(70, 0.35, 0.16);

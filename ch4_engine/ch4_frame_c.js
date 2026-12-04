@@ -60,7 +60,7 @@ function sideInfo(c, pos, opp) { const pi = prep(c, pos); const s = Math.sign(op
 // pose: weapon arm forward/up (raise, bend), other arm in guard
 function armPose(p, si, raise = 1.3, bend = 0.25, guard = true) { p.sh[si.w] = sg(si.w) * raise; p.el[si.w] = sg(si.w) * bend; if (guard) { p.sh[si.o] = sg(si.o) * 0.5; p.el[si.o] = sg(si.o) * 1.35; } return p; }
 const leanTo = (si, a) => -si.s * a;
-function holdIn(c, obj, i, z = 0.07) { if (obj.parent !== c.arms[i].F) c.arms[i].F.add(obj); obj.position.set(0, -0.25, z); }
+function holdIn(c, obj, i, z = 0.3) { if (obj.parent !== c.arms[i].F) c.arms[i].F.add(obj); obj.position.set(0, -0.25, z); }
 const SWG = { grow: 0 };
 const DSW = { hand: 1 };
 // USER: sword clashes form an X. XCL = [time, C blade (0/1 katana, -1 spinner)]; blades aim at a shared cross point between the hands
@@ -69,7 +69,7 @@ function crossAt(t) { for (const [a, b] of (typeof XLOCK !== 'undefined' ? XLOCK
 let XP = null;
 function weaponPost(t) {
   XP = null; const X = WS.c && WS.d && WS.c.xc ? crossAt(t) : null;
-  if (X) { heroF.root.updateMatrixWorld(true); dune.root.updateMatrixWorld(true); const hC = (X.i < 0 ? spinner : swords[X.i]).getWorldPosition(V(0, 0, 0)), hD = (X.d === 1 ? duneSword2 : duneSword).getWorldPosition(V(0, 0, 0)); XP = { d: X.d, P: mid(hC, hD).add(V(0, 0.2 + 0.5 * hC.distanceTo(hD), 0)), k: X.k, i: X.i }; }
+  if (X) { heroF.root.updateMatrixWorld(true); dune.root.updateMatrixWorld(true); const hC = (X.i < 0 ? spinner : swords[X.i]).getWorldPosition(V(0, 0, 0)), hD = (X.d === 1 ? duneSword2 : duneSword).getWorldPosition(V(0, 0, 0)); const m = mid(hC, hD); XP = { d: X.d, P: m.clone().add(V(0, 0.55, 0)).add(camera.position.clone().sub(m).setY(0).normalize().multiplyScalar(0.3)), k: X.k, i: X.i }; }
   const xdir = (d, from, i) => XP && XP.i === i ? d.clone().lerp(XP.P.clone().sub(from).normalize(), XP.k).normalize() : d;
   if (WS.c) { const w = WS.c; const c = w.char; c.root.updateMatrixWorld(true); const Rt = camRt(); const sOpp = w.opp ? (Math.sign(w.opp.clone().sub(c.root.position).dot(Rt)) || 1) : 1;
     if (w.mode === 'katana') { const chest = c.body.localToWorld(V(0, 0.9, 0)); swords.forEach((k, i) => { k.visible = true; const hp = k.getWorldPosition(V(0, 0, 0)); const side = Math.sign(hp.clone().sub(chest).dot(Rt)) || (i ? 1 : -1);
@@ -86,4 +86,32 @@ function weaponPost(t) {
     if (w.dual) { duneSword2.visible = true; const d2 = scrDir(sOpp * ((w.rel ?? 1) * 0.6 + 0.45)); aimWorld(duneSword2, XP && XP.d === 1 ? d2.clone().lerp(XP.P.clone().sub(duneSword2.getWorldPosition(V(0, 0, 0))).normalize(), XP.k).normalize() : d2); }
     sandSwirl.forEach((m, i) => { m.visible = w.sand > 0.01; m.rotation.set(Math.PI / 2, 0, t * 9 + i * 1.3); m.scale.setScalar(w.sand * (1 + 0.15 * Math.sin(t * 7 + i))); });
     waterSwirl.forEach((m, i) => { m.visible = w.water > 0.01; m.rotation.set(Math.PI / 2, 0, -t * 8 + i * 1.7); m.position.y = 0.24 + i * 0.16; m.scale.setScalar(w.water * 1.25 * (1 + 0.15 * Math.sin(t * 6 + i))); }); }
+  faceGuard();
+}
+// USER: a blade must never cross a face on screen (looks like a hit). Rotate it away in screen space, else shorten it.
+const _sp = p => { const v = p.clone().project(camera); return { x: v.x * camera.aspect, y: v.y, z: v.z }; };
+const _sd = (a, b, c) => { const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy || 1e-9; const u = Math.max(0, Math.min(1, ((c.x - a.x) * dx + (c.y - a.y) * dy) / L)); return Math.hypot(a.x + u * dx - c.x, a.y + u * dy - c.y); };
+let _DL = 0;
+function faceGuard() {
+  const chars = [WS.c && WS.c.char, WS.d && dune].filter(c => c && c.root.visible !== false);
+  if (!chars.length) return;
+  const R = V(1, 0, 0).applyQuaternion(camera.quaternion);
+  const heads = chars.map(c => { const h = hd(c); const a = _sp(h), b = _sp(h.clone().addScaledVector(R, 0.36)); return { c, s: a, r: Math.hypot(b.x - a.x, b.y - a.y) * 1.08, ok: a.z < 1 }; }).filter(h => h.ok);
+  if (!_DL) { const g = duneSword.children[0].geometry; g.computeBoundingBox(); _DL = g.boundingBox.max.y; }
+  const blades = [];
+  if (WS.c && WS.c.mode === 'katana') swords.forEach(k => k.visible && blades.push({ o: k, own: WS.c.char, tip: () => V(0, 0.1 + 0.84 * k.userData.bl.scale.y, 0), base: 0.3, shrink: f => k.userData.bl.scale.y *= f }));
+  if (WS.d && duneSword.visible) blades.push({ o: duneSword, own: dune, tip: () => V(0, _DL, 0), base: 0.15, shrink: f => duneSword.scale.multiplyScalar(f) });
+  if (WS.d && duneSword2.visible) blades.push({ o: duneSword2, own: dune, tip: () => V(0, _DL, 0), base: 0.15, shrink: f => duneSword2.scale.multiplyScalar(f) });
+  // USER: X clash - each blade only passes the cross point a little, never reaches the other fighter
+  if (XP && XP.k > 0.2) { const cap = (o, L) => (o.getWorldPosition(V(0, 0, 0)).distanceTo(XP.P) + 0.3) / L;
+    if (XP.i >= 0 && swords[XP.i].visible) { const k = swords[XP.i]; k.userData.bl.scale.y = Math.min(k.userData.bl.scale.y, cap(k, 0.84)); }
+    const ds = XP.d === 1 ? duneSword2 : duneSword; if (ds.visible) { const f = Math.min(1, cap(ds, _DL * ds.scale.x) ); ds.scale.multiplyScalar(f); } }
+  const fw = camera.getWorldDirection(V(0, 0, 0));
+  for (const b of blades) {
+    const hit = () => { b.o.updateMatrixWorld(true); const tl = b.tip(), A = _sp(b.o.localToWorld(tl.clone().multiplyScalar(b.base))), B = _sp(b.o.localToWorld(tl)); return heads.some(h => (h.c !== b.own || !(XP && XP.k > 0.05)) && _sd(A, B, h.s) < h.r * (h.c === b.own ? 0.8 : 1)); };
+    if (!hit()) continue;
+    const p0 = b.o.getWorldPosition(V(0, 0, 0)), d0 = b.o.localToWorld(V(0, 1, 0)).sub(p0).normalize(); let ok = false;
+    for (const da of [0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.25, -1.25, 1.6, -1.6]) { aimWorld(b.o, d0.clone().applyAxisAngle(fw, da)); if (!hit()) { ok = true; break; } }
+    if (!ok) { aimWorld(b.o, d0); for (let n = 0; n < 6 && hit(); n++) b.shrink(0.8); }
+  }
 }
