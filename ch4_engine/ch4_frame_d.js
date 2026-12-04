@@ -149,7 +149,7 @@ function palaceActors(t) {
     else if (t < 88.4) { dpose = armPose(GUARD(), sd, 1.2, 0.2); dex = beat(t, [[85.6, 'smug'], [86.7, 'grin'], [87.7, 'smug']]); }
     else if (t < 103.5) { dpose = armPose(GUARD(), sd, 1.0 + 0.5 * Math.sin(keyAt(t, D_K)), 0.3); dpose.lean = leanTo(sd, t > 98.6 ? -0.1 : 0.15); if (t > 92.0 && t < 92.7) { const cr = crouchPose(1, 0.6); dpose.hip = cr.hip; dpose.knee = cr.knee; dpose.dy = cr.dy; }
       dex = beat(t, [[88.4, 'grin'], [89.0, 'strain'], [90.5, 'grin'], [92.2, 'angry'], [93.7, 'shock'], [94.7, 'strain'], [95.2, 'angry'], [97.2, 'strain'], [98.6, 'shock'], [100.0, 'frustrated'], [102.0, 'angry']]); }
-    else if (t < 119.9) { dpose = armPose(idlePose(t * 0.8, 2), sd, 1.2 + 0.3 * Math.sin(keyAt(t, D_K)), 0.15); dex = beat(t, [[103.0, 'cold'], [104.3, 'smug'], [105.8, 'grin'], [108.1, 'smug'], [110, 'laugh'], [112, 'smug'], [118.8, 'grin']]); if (t > 118.8) { dpose = walkPose(t * 8, 0.35, 1); dlook = yawTo(dp, DM.clone().add(V(3.2, 0, -1.5))); } }
+    else if (t < 119.9) { dpose = armPose(idlePose(t * 0.8, 2), sd, 1.2 + 0.3 * Math.sin(keyAt(t, D_K)), 0.15); dex = beat(t, [[103.0, 'cold'], [104.3, 'smug'], [105.8, 'grin'], [108.1, 'smug'], [110, 'laugh'], [112, 'smug'], [118.8, 'grin']]); if (t > 118.8) { dpose = walkPose(t * 8, 0.35, 1); dlook = yawTo(dp, DM.clone().add(V(3.9, 0, -3.2))); } }
     else if (t < 154.6) { dpose = PZ({ sh: [-0.4 + Math.sin(t * 1.7) * 0.25, 0.6 + Math.sin(t * 2.1) * 0.5], el: [-0.5, 0.7 + Math.sin(t * 3) * 0.2] }); dex = beat(t, [[121.5, 'smug'], [126.8, 'laugh'], [128.5, 'smug'], [132.1, 'grin'], [134.0, 'smug'], [135.3, 'cold'], [137.5, 'smug'], [139.7, 'angry'], [141.5, 'smug'], [151.6, 'laugh'], [153.5, 'grin']]);
       if (t > 151.4 && t < 154.4) { dpose.sh[sd.o] = sg(sd.o) * 1.9; dpose.el[sd.o] = 0; } }
     else if (t < 159.6) { dpose = armPose(idlePose(t), sd, 1.55, 0.1, false); dpose.lean = leanTo(sd, 0.12); dex = beat(t, [[154.6, 'grin'], [158.7, 'shock']]); }
@@ -181,7 +181,7 @@ function palaceActors(t) {
   // water flood
   { const wl = WL(t); if (wl > 0.01) { water.visible = true; water.position.y = wl; water.material.map.offset.set(t * 0.04, t * 0.02); } }
   // Dune leaves / returns through portals, his ledge
-  if (t > 118.5 && t < 120.5) setPortal(4, DM.clone().add(V(3.2, 1, -0.6)), 0.65, seg(t, 118.6, 119.0) * (1 - seg(t, 119.9, 120.4)), t);
+  if (t > 118.5 && t < 120.5) setPortal(4, DM.clone().add(V(3.7, 1, -2.7)), 0.65, seg(t, 118.6, 119.0) * (1 - seg(t, 119.9, 120.4)), t);
   if (t > 120.9 && t < 122.6) setPortal(5, DH.clone().add(V(0, 1.0, 0)), 0.65, seg(t, 121.0, 121.4) * (1 - seg(t, 122.0, 122.5)), t);
   if (t > 121.3 && t < 159.7) { sandPlat.visible = true; sandPlat.position.copy(DH).add(V(0, Math.sin(t * 1.3) * 0.04, 0)); sandPlat.scale.setScalar(ez(t, 121.3, 121.9) * (1 - ez(t, 159.4, 159.7)) + 0.001); }
   // Leviathan portal behind Dune (flickers), zaps when he hurts the deity

@@ -60,8 +60,8 @@ function dPos(t) {
   if (t < 88.4) return D0.clone();
   if (t < 89.0) return D0.clone().lerp(DM.clone().add(V(0.85, 0, 0)), easeIn(seg(t, 88.4, 89.0)));
   if (t < 98.6) return DM.clone().add(V(0.85 + 0.75 * ez(t, 89.3, 89.8) + 0.12 * bump(t, 94.75, 0.15) + 0.15 * bump(t, 97.05, 0.15), 0, 0));
-  if (t < 103.5) return DM.clone().add(V(1.6 + 0.35 * ez(t, 99.3, 99.6) + 0.35 * ez(t, 99.9, 100.2) + 0.3 * ez(t, 102.4, 103.4), 0, 0));   // one step, two steps
-  if (t < 120.0) return DM.clone().add(V(2.6, 0, 0)).lerp(DM.clone().add(V(3.2, 0, -0.6)), ez(t, 118.8, 119.9));
+  if (t < 104.0) return DM.clone().add(V(1.6 + 0.35 * ez(t, 99.3, 99.6) + 0.35 * ez(t, 99.9, 100.2) + 1.0 * ez(t, 102.2, 103.9), 0, -2.2 * ez(t, 102.2, 103.9)));   // one step, two steps; then far back, behind the water portals (USER)
+  if (t < 120.0) return DM.clone().add(V(3.3, 0, -2.2)).lerp(DM.clone().add(V(3.7, 0, -2.7)), ez(t, 118.8, 119.9));
   if (t < 154.6) return DH.clone().add(V(0, Math.sin(t * 1.3) * 0.04, 0));
   const grab = CX.clone().add(V(0.5, WLmax - 0.08 + 0.1, 0.32));
   if (t < 159.6) return DH.clone().lerp(grab, ez(t, 154.6, 155.4));
@@ -116,10 +116,10 @@ eyesShot(101.9, 103.0, () => heroF, V(-0.2, 0, 1), 'cut');
 eyesShot(103.0, 104.2, () => dune, V(0.3, 0, 1), 'cut');
 shot(104.2, 106.4, null, null, null, null, 46, 'cut', { track: t => { const d = dPos(t); return { p: d.clone().add(V(0.9, 1.3, 2.6)), q: d.clone().add(V(-0.3, 1.15, 0)) }; } });
 shot(106.4, 109.9, null, null, null, null, 60, 'whip', { orbit: { c: () => CX.clone().add(V(0, 1, 0)), r0: 5.4, r1: 5.0, a0: 0.1, a1: 1.3, y0: 5.6, y1: 5.0, look: () => CX.clone().add(V(0, 0.8, 0)) } });
-shot(109.9, 112.8, CX.clone().add(V(3.4, 2.9, 5.6)), CX.clone().add(V(3.0, 2.7, 5.0)), () => CX.clone().add(V(0, 1.0, 0)), () => CX.clone().add(V(0, 1.0, 0)), 54, 'cut');
+shot(109.9, 112.8, CX.clone().add(V(1.9, 3.0, 7.6)), CX.clone().add(V(1.75, 2.8, 7.0)), () => CX.clone().add(V(1.4, 1.0, -0.9)), () => CX.clone().add(V(1.35, 1.0, -0.9)), 60, 'cut');   // USER: Dune far, behind the water portals, in frame
 shot(112.8, 116.2, null, null, null, null, 40, 'cut', { closeup: true, track: t => { const h = hd(t < 116 ? heroF : heroC); return { p: h.clone().add(V(0.35, 0.05, 1.15)), q: h }; } });
 shot(116.2, 118.8, null, null, null, null, 42, 'cut', { track: t => { const h = hd(heroC); return { p: h.clone().add(V(-0.45, 0.12, 1.25)), q: h }; } });
-shot(118.8, 120.45, DM.clone().add(V(1.6, 1.6, 7.0)), DM.clone().add(V(1.8, 1.55, 6.6)), () => mid(cPos(NOW).add(H1), dPos(NOW).add(H1)), () => mid(cPos(NOW).add(H1), DM.clone().add(V(3.2, 1, -0.6))), 50, 'cut');
+shot(118.8, 120.45, DM.clone().add(V(1.6, 1.6, 7.0)), DM.clone().add(V(1.8, 1.55, 6.6)), () => mid(cPos(NOW).add(H1), dPos(NOW).add(H1)), () => mid(cPos(NOW).add(H1), DM.clone().add(V(3.7, 1, -2.7))), 50, 'cut');
 shot(120.45, 122.7, CX.clone().add(V(0, 2.6, 9.0)), CX.clone().add(V(0, 2.9, 8.2)), CX.clone().add(V(0, 1.3, -1.6)), CX.clone().add(V(0, 1.2, -1.6)), 64, 'cut');   // USER: show the two big portals flooding the hall
 shot(122.7, 126.8, CX.clone().add(V(0.3, 5.2, 4.6)), CX.clone().add(V(0.4, 1.9, 3.2)), () => cPos(NOW).add(V(0, 0.15, 0.3)), () => cPos(NOW).add(V(0, 0.15, 0.3)), 50, 'whip');
 shot(126.8, 133.9, null, null, null, null, 48, 'cut', { orbit: { c: () => DH.clone().add(V(0, 0.9, 0)), r0: 3.3, r1: 2.9, a0: 0.35, a1: -0.45, y0: 2.7, y1: 2.35, look: () => hd(dune) } });
