@@ -61,24 +61,62 @@ const steam = Array.from({ length: 40 }, (_, i) => { const s = new THREE.Sprite(
 function setSteam(center, amt, t, spread = 3, rise = 3) { steam.forEach(q => { if (amt <= 0.01) { q.s.visible = false; return; } q.s.visible = true; const k = (t * 0.25 + q.ph) % 1; const r = spread * (0.2 + q.r * k * 1.4);
   q.s.position.copy(center).add(new THREE.Vector3(Math.cos(q.a + t * 0.2) * r, q.y * 0.8 + k * rise, Math.sin(q.a + t * 0.2) * r)); q.s.scale.setScalar(1.5 + k * 3.5); q.s.material.opacity = 0.55 * amt * Math.sin(k * Math.PI); }); }
 
-// ---------- Leviathan (water deity): chained sea serpent ----------
+// ---------- Leviathan (water deity): big chained sea dragon (v2 design) ----------
 const levi = new THREE.Group(); scene.add(levi); levi.visible = false; const lv = {};
-{ const blue = stdM(0x2f9fd0, 0.45, { emissive: 0x0a3a5a, emissiveIntensity: 0.4 }), belly = stdM(0x9fe0f5, 0.5);
-  const curve = new THREE.CatmullRomCurve3([[-1.6, -0.6, 0], [-1.1, 0.3, 0.2], [-0.3, -0.1, 0.1], [0.4, 0.5, -0.1], [0.6, 1.3, 0], [0.3, 1.9, 0.1]].map(p => new THREE.Vector3(...p)));
-  const tg = new THREE.TubeGeometry(curve, 80, 0.22, 16, false); const pos = tg.attributes.position; // taper the tail
-  for (let i = 0; i < pos.count; i++) { const seg = Math.floor(i / 17) / 80; const p = curve.getPoint(Math.min(1, seg)); const v = new THREE.Vector3(pos.getX(i), pos.getY(i), pos.getZ(i)).sub(p).multiplyScalar(0.35 + 0.65 * Math.min(1, seg * 2.2)); pos.setXYZ(i, p.x + v.x, p.y + v.y, p.z + v.z); }
-  tg.computeVertexNormals(); const body = new THREE.Mesh(tg, blue); levi.add(body); const bh = new THREE.Mesh(tg, new THREE.MeshBasicMaterial({ color: P3, side: THREE.BackSide })); bh.scale.setScalar(1.0); levi.add(bh); lv.body = body;
-  for (let i = 0; i < 10; i++) { const p = curve.getPoint(0.15 + i * 0.075); const f = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.22, 6), belly); f.position.copy(p).add(new THREE.Vector3(0, 0.2, -0.05)); levi.add(f); } // dorsal fins
-  const head = new THREE.Group(); head.position.set(0.3, 2.1, 0.15); levi.add(head); lv.head = head;
-  addMesh(head, new THREE.SphereGeometry(0.34, 24, 16), blue, 0, 0, 0, { s: [1.15, 0.9, 1.05], ink: 1.05 }); addMesh(head, new THREE.SphereGeometry(0.22, 18, 12), blue, 0, -0.08, 0.3, { s: [1, 0.7, 1.1], ink: 1.06 });
-  for (const sd of [-1, 1]) { addMesh(head, new THREE.ConeGeometry(0.06, 0.32, 8), belly, sd * 0.18, 0.32, -0.08, { r: [-0.4, 0, -sd * 0.45], ink: 1.1 }); addMesh(head, new THREE.ConeGeometry(0.09, 0.22, 3), belly, sd * 0.36, 0.0, -0.05, { r: [0, 0, -sd * 1.4], ink: 1.1 }); }
-  lv.eyes = [-1, 1].map(sd => { const g = new THREE.Group(); g.position.set(sd * 0.15, 0.08, 0.29); head.add(g); addMesh(g, new THREE.SphereGeometry(0.075, 16, 12), stdM(0xfffaf2, 0.3), 0, 0, 0, { s: [1, 1, 0.5], ink: 1.18 }); addMesh(g, new THREE.SphereGeometry(0.045, 12, 8), new THREE.MeshBasicMaterial({ color: 0x1a4a7a }), 0, -0.005, 0.03, { s: [1, 1, 0.5] }); addMesh(g, new THREE.SphereGeometry(0.016, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }), -0.02, 0.02, 0.05); return g; });
-  lv.tear = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), new THREE.MeshBasicMaterial({ color: 0x9fe8ff })); lv.tear.scale.set(1, 1.5, 1); head.add(lv.tear);
-  // chains of sand-iron around the body
-  const linkM = stdM(0x6a6470, 0.4, { metalness: 0.8 }); lv.chains = [];
-  for (const [u0, ang] of [[0.25, 0.7], [0.5, -0.5], [0.72, 0.9]]) { const g = new THREE.Group(); const p = curve.getPoint(u0); g.position.copy(p); g.rotation.z = ang; levi.add(g); for (let k = -6; k <= 6; k++) { const l = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.018, 6, 12), linkM); l.position.x = k * 0.1; l.rotation.x = k % 2 ? Math.PI / 2 : 0; g.add(l); } lv.chains.push(g); }
-  lv.glow = new THREE.Sprite(glowMat(new THREE.Color(0.3, 0.9, 1.4))); lv.glow.scale.setScalar(4); lv.glow.position.set(0, 0.8, -0.3); levi.add(lv.glow);
-  lv.light = new THREE.PointLight(0x5ac8ff, 0, 6, 2); lv.light.position.set(0, 1, 1); levi.add(lv.light); }
+{ const scaleTex = canvasTex(512, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#1d6fb8'); gr.addColorStop(0.45, '#2fa6dc'); gr.addColorStop(0.62, '#bff0ff'); gr.addColorStop(0.8, '#e6fbff'); gr.addColorStop(0.9, '#2fa6dc'); gr.addColorStop(1, '#1d6fb8'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < h * 0.55; y += 18) for (let x = (y / 18) % 2 ? 0 : 14; x < w; x += 28) { g.strokeStyle = 'rgba(10,40,90,0.45)'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, 13, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke(); g.strokeStyle = 'rgba(190,245,255,0.35)'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y - 3, 10, 0.25 * Math.PI, 0.75 * Math.PI); g.stroke(); }
+    for (let x = 0; x < w; x += 22) { g.strokeStyle = 'rgba(60,140,190,0.5)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, h * 0.64); g.lineTo(x, h * 0.86); g.stroke(); } }, [6, 1]);
+  const skin = new THREE.MeshStandardMaterial({ map: scaleTex, roughness: 0.35, metalness: 0.1, emissive: 0x0a3a5a, emissiveIntensity: 0.35 });
+  const ink = new THREE.MeshBasicMaterial({ color: P3, side: THREE.BackSide });
+  const finM = new THREE.MeshStandardMaterial({ color: 0x7fe6ff, roughness: 0.3, transparent: true, opacity: 0.85, emissive: 0x1fa0d0, emissiveIntensity: 0.3, side: THREE.DoubleSide });
+  const hornM = stdM(0xe8f6ff, 0.35, { emissive: 0x2a6a8a, emissiveIntensity: 0.3 }), toothM = stdM(0xffffff, 0.3);
+  lv.N = 110; lv.R0 = 0.38;
+  // body tube rebuilt every frame from a writhing spine
+  lv.spine = t => { const p = [], w = lv.writhe || 0; for (let i = 0; i <= 13; i++) { const u = i / 13, ss = u < 0.22 ? 0 : Math.min(1, (u - 0.22) / 0.78), sm = ss * ss * (3 - 2 * ss);
+      p.push(new THREE.Vector3(-2.5 + 2.8 * u + 0.6 * Math.sin(3.4 * Math.PI * u + t * (0.9 + w * 4)) * Math.pow(1 - u, 0.6) * (1 + w * 0.5), -0.32 + 3.1 * sm + 0.12 * Math.sin(t * 1.3 + u * 6) * (1 - u), 0.9 * Math.cos(2.4 * Math.PI * u + t * 0.6) * (1 - u) * (1 + w * 0.4))); } return new THREE.CatmullRomCurve3(p); };
+  const radAt = u => lv.R0 * (0.22 + 0.78 * Math.min(1, Math.pow(u * 1.6, 0.7))) * (u > 0.9 ? 1 - (u - 0.9) * 2.2 : 1);
+  function tubeGeo(curve, extra) { const g = new THREE.TubeGeometry(curve, lv.N, 1, 16, false); const pos = g.attributes.position; const fr = curve.computeFrenetFrames(lv.N, false);
+    for (let i = 0; i <= lv.N; i++) { const u = i / lv.N, c = curve.getPointAt(u), r = radAt(u) + extra; for (let j = 0; j <= 16; j++) { const k = i * 17 + j, v = j / 16 * Math.PI * 2; const n = fr.normals[i].clone().multiplyScalar(-Math.cos(v)).add(fr.binormals[i].clone().multiplyScalar(Math.sin(v))); pos.setXYZ(k, c.x + n.x * r, c.y + n.y * r, c.z + n.z * r); } }
+    pos.needsUpdate = true; g.computeVertexNormals(); return g; }
+  lv.body = new THREE.Mesh(new THREE.BufferGeometry(), skin); lv.body.castShadow = true; levi.add(lv.body); lv.hull = new THREE.Mesh(new THREE.BufferGeometry(), ink); levi.add(lv.hull);
+  lv.fins = Array.from({ length: 16 }, (_, i) => { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(0.05, 0.28, -0.22, 0.34); sh.quadraticCurveTo(-0.12, 0.12, -0.3, 0); sh.lineTo(0, 0); const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), finM); levi.add(m); return m; });
+  // head
+  const head = new THREE.Group(); levi.add(head); lv.head = head;
+  addMesh(head, new THREE.SphereGeometry(0.42, 28, 20), skin, 0, 0, 0, { s: [1.05, 0.88, 1.0], ink: 1.05 });
+  addMesh(head, new THREE.SphereGeometry(0.3, 24, 16), skin, 0, -0.12, 0.34, { s: [0.85, 0.52, 1.05], ink: 1.06 });   // snout
+  for (const sd of [-1, 1]) addMesh(head, new THREE.SphereGeometry(0.035, 8, 6), new THREE.MeshBasicMaterial({ color: 0x0a2a4a }), sd * 0.09, -0.04, 0.64);   // nostrils
+  const jaw = new THREE.Group(); jaw.position.set(0, -0.14, 0.05); head.add(jaw); lv.jaw = jaw;
+  addMesh(jaw, new THREE.SphereGeometry(0.26, 20, 14), stdM(0xbff0ff, 0.4), 0, -0.04, 0.32, { s: [0.85, 0.35, 1.1], ink: 1.08 });
+  addMesh(jaw, new THREE.SphereGeometry(0.2, 16, 10), new THREE.MeshBasicMaterial({ color: 0x8a2a4a }), 0, 0.0, 0.32, { s: [0.75, 0.2, 0.95] });   // mouth inside
+  for (let k = -2; k <= 2; k++) { if (!k) continue; addMesh(head, new THREE.ConeGeometry(0.025, 0.08, 6), toothM, k * 0.07, -0.16, 0.52 - Math.abs(k) * 0.05, { r: [Math.PI, 0, 0] }); }
+  for (const sd of [-1, 1]) { addMesh(head, new THREE.ConeGeometry(0.07, 0.62, 10), hornM, sd * 0.2, 0.36, -0.2, { r: [-1.05, 0, -sd * 0.35], ink: 1.1 });             // swept-back horns
+    addMesh(head, new THREE.ConeGeometry(0.045, 0.36, 8), hornM, sd * 0.3, 0.26, -0.12, { r: [-1.25, 0, -sd * 0.7], ink: 1.12 });
+    const fr = new THREE.Shape(); fr.moveTo(0, 0); fr.quadraticCurveTo(0.18, 0.25, 0.42, 0.18); fr.quadraticCurveTo(0.3, 0.05, 0.45, -0.1); fr.quadraticCurveTo(0.2, -0.05, 0, 0);
+    const frill = new THREE.Mesh(new THREE.ShapeGeometry(fr), finM); frill.position.set(sd * 0.36, -0.02, -0.08); frill.rotation.set(0, sd > 0 ? -0.5 : Math.PI + 0.5, 0); head.add(frill);
+    const wc = new THREE.CatmullRomCurve3([new THREE.Vector3(sd * 0.16, -0.08, 0.62), new THREE.Vector3(sd * 0.4, -0.05, 0.55), new THREE.Vector3(sd * 0.62, -0.25, 0.3), new THREE.Vector3(sd * 0.75, -0.55, 0.05)]); const wm = new THREE.Mesh(new THREE.TubeGeometry(wc, 20, 0.018, 6), finM); head.add(wm); (lv.whisk = lv.whisk || []).push(wm); }
+  lv.gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.075), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 1.6, 2.2), toneMapped: false })); lv.gem.position.set(0, 0.3, 0.3); lv.gem.scale.set(1, 1.4, 0.6); head.add(lv.gem);
+  const gg = new THREE.Sprite(glowMat(new THREE.Color(0.3, 1.0, 1.6))); gg.scale.setScalar(0.5); lv.gem.add(gg);
+  lv.eyes = [-1, 1].map(sd => { const g = new THREE.Group(); g.position.set(sd * 0.19, 0.16, 0.36); g.rotation.y = sd * 0.3; head.add(g); addMesh(g, new THREE.SphereGeometry(0.11, 18, 14), stdM(0xfffaf2, 0.3), 0, 0, 0, { s: [1, 1, 0.5], ink: 1.16 }); addMesh(g, new THREE.SphereGeometry(0.075, 14, 10), new THREE.MeshBasicMaterial({ color: 0x1a6aa8 }), 0, -0.005, 0.035, { s: [1, 1, 0.5] }); addMesh(g, new THREE.SphereGeometry(0.04, 12, 8), new THREE.MeshBasicMaterial({ color: 0x0a1a3a }), 0, -0.005, 0.05, { s: [1, 1, 0.5] }); addMesh(g, new THREE.SphereGeometry(0.022, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }), -0.03, 0.03, 0.065); return g; });
+  lv.brows = [-1, 1].map(sd => { const b = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.025, 0.03), new THREE.MeshBasicMaterial({ color: P3 })); b.position.set(sd * 0.19, 0.31, 0.38); head.add(b); return b; });
+  lv.tear = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.8, 1.4, 1.8), toneMapped: false })); lv.tear.scale.set(1, 1.5, 1); head.add(lv.tear);
+  // sand-iron chains (glowing curse) around neck and body, pulled down to anchors
+  const linkM = new THREE.MeshStandardMaterial({ color: 0xc8a050, roughness: 0.4, metalness: 0.6, emissive: 0xff8a20, emissiveIntensity: 0.2 }); lv.linkM = linkM; lv.chains = [];
+  for (const u0 of [0.32, 0.55, 0.78]) { const g = new THREE.Group(); levi.add(g); g.userData.u = u0; const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.05, 8, 24), linkM); g.add(ring); g.userData.ring = ring;
+    const links = []; for (let k = 0; k < 14; k++) { const l = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.022, 6, 12), linkM); g.add(l); links.push(l); } g.userData.links = links; g.userData.anchor = new THREE.Vector3(u0 < 0.5 ? -1.9 : 1.6, -0.35, u0 < 0.7 ? 0.9 : -0.8); lv.chains.push(g); }
+  lv.glow = new THREE.Sprite(glowMat(new THREE.Color(0.3, 0.9, 1.4))); lv.glow.scale.setScalar(5); lv.glow.position.set(-0.4, 1.2, -0.6); levi.add(lv.glow);
+  lv.light = new THREE.PointLight(0x7ad8ff, 0, 9, 1.6); lv.light.position.set(0.3, 2.2, 2.2); levi.add(lv.light);
+  lv.writhe = 0; lv.pain = 0;
+  lv.update = (t, pain = 0, roar = 0) => { lv.writhe = pain; const c = lv.spine(t); lv.body.geometry.dispose(); lv.body.geometry = tubeGeo(c, 0); lv.hull.geometry.dispose(); lv.hull.geometry = tubeGeo(c, 0.03);
+    const top = c.getPointAt(1), tan = c.getTangentAt(0.98); head.position.copy(top).addScaledVector(tan, 0.25); head.rotation.set(-0.15 - roar * 0.35, 0.15 + Math.sin(t * 0.7) * 0.15, 0);
+    lv.fins.forEach((f, i) => { const u = 0.12 + i * 0.05, p = c.getPointAt(u), tg = c.getTangentAt(u); f.position.copy(p).add(new THREE.Vector3(0, radAt(u) * 0.85, 0)); f.lookAt(p.clone().add(new THREE.Vector3(tg.z, 0, -tg.x))); f.rotateY(Math.PI / 2); f.scale.setScalar(0.7 + 0.6 * Math.sin(Math.PI * (i + 1) / 17) + Math.sin(t * 6 + i) * 0.05); });
+    jaw.rotation.x = 0.05 + roar * 0.55; lv.eyes.forEach(e => e.scale.set(1, 1, 1)); lv.brows.forEach((b, i) => { b.rotation.z = (i ? -1 : 1) * (pain > 0.5 ? -0.5 : 0.12); b.position.y = pain > 0.5 ? 0.33 : 0.31; });
+    (lv.whisk || []).forEach((w, i) => w.rotation.set(Math.sin(t * 2 + i) * 0.15, 0, Math.sin(t * 1.6 + i) * 0.12));
+    const k = (t * 0.6) % 1; lv.tear.position.set(0.25, 0.08 - k * 0.5, 0.42); lv.tear.material.opacity = 1;
+    lv.linkM.emissiveIntensity = 0.25 + pain * (1.6 + Math.abs(Math.sin(t * 22)) * 1.4); lv.linkM.emissive.setRGB(1.0, 0.55 + pain * 0.2, 0.15);
+    lv.chains.forEach((g, ci) => { const u = g.userData.u, p = c.getPointAt(u), tg = c.getTangentAt(u); const r = radAt(u) * (1.08 - 0.1 * pain * (0.5 + 0.5 * Math.sin(t * 18 + ci)));
+      g.userData.ring.position.copy(p); g.userData.ring.lookAt(p.clone().add(tg)); g.userData.ring.scale.set(r, r, 1);
+      const A = g.userData.anchor; g.userData.links.forEach((l, k) => { const q = k / 13; const pt = p.clone().lerp(A, q).add(new THREE.Vector3(0, -Math.sin(Math.PI * q) * 0.15 * (1 - pain), 0)); l.position.copy(pt); l.lookAt(A); l.rotateZ(k % 2 ? Math.PI / 2 : 0); }); }); };
+  lv.update(0, 0, 0); }
 // pain zaps (sand lightning around the chains)
 const zaps = Array.from({ length: 6 }, () => { const m = new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 8 }, () => new THREE.Vector3())), new THREE.LineBasicMaterial({ color: new THREE.Color(2.2, 1.6, 0.6), toneMapped: false })); m.frustumCulled = false; scene.add(m); m.visible = false; return m; });
 function setZaps(on, center, t) { zaps.forEach((z, i) => { z.visible = on; if (!on) return; const pa = z.geometry.attributes.position; const a = i / 6 * 6.28 + Math.floor(t * 18) * 0.7; for (let k = 0; k < 8; k++) { const r = 0.4 + k * 0.18; pa.setXYZ(k, center.x + Math.cos(a + k * 0.3) * r + Math.sin(t * 60 + k * 9 + i) * 0.08, center.y + (k - 4) * 0.25 + Math.cos(t * 50 + k * 7) * 0.08, center.z + Math.sin(a + k * 0.3) * r * 0.4); } pa.needsUpdate = true; }); }
@@ -87,9 +125,9 @@ const L0 = new THREE.Vector3(330, 0, -330), atL = (x, y, z) => new THREE.Vector3
 const caveG = new THREE.Group(); caveG.position.copy(L0); scene.add(caveG);
 { const cm = stdM(0x1a2a4a, 0.9, { flatShading: true }); const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(9, 2), cm); shell.material.side = THREE.BackSide; shell.position.y = 3; caveG.add(shell);
   const pool = new THREE.Mesh(new THREE.CircleGeometry(8, 48), new THREE.MeshStandardMaterial({ map: waterTex, color: 0x5ab0e0, roughness: 0.1, emissive: 0x08304a, emissiveIntensity: 0.8 })); pool.rotation.x = -Math.PI / 2; pool.position.y = 0.05; caveG.add(pool);
-  for (let i = 0; i < 14; i++) { const a = R(0, 6.28), r = R(3, 7); addMesh(caveG, new THREE.ConeGeometry(R(0.2, 0.5), R(1, 3), 6), cm, Math.cos(a) * r, 7 - R(0, 1), Math.sin(a) * r, { r: [Math.PI, 0, 0] }); }
+  for (let i = 0; i < 14; i++) { const a = R(Math.PI * 1.1, Math.PI * 1.9), r = R(5, 8); addMesh(caveG, new THREE.ConeGeometry(R(0.2, 0.5), R(1, 3), 6), cm, Math.cos(a) * r, 7 - R(0, 1), Math.sin(a) * r, { r: [Math.PI, 0, 0] }); }
   for (let i = 0; i < 8; i++) { const a = R(0, 6.28), r = R(3, 6); const c = new THREE.Sprite(glowMat(new THREE.Color(0.2, 0.9, 1.3))); c.position.set(Math.cos(a) * r, R(0.5, 4), Math.sin(a) * r); c.scale.setScalar(R(0.4, 1)); caveG.add(c); }
-  const cl = new THREE.PointLight(0x5ac8ff, 25, 18, 1.5); cl.position.set(0, 5, 3); caveG.add(cl); }
+  const cl = new THREE.PointLight(0x7ad8ff, 45, 20, 1.4); cl.position.set(0, 5, 3); caveG.add(cl); }
 
 // ---------- giant hourglass with the sleeping rhino ----------
 const hourglass = new THREE.Group(); scene.add(hourglass); const hgl = {};

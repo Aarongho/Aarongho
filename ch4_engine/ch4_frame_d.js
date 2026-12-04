@@ -15,7 +15,7 @@ function quarryActors(t) {
   const tired = PZ({ sh: [-0.4, 0.4], el: [-0.8, 0.8], hip: [0.3, -0.25], knee: [-0.5, 0.45], dy: -0.06, lean: 0.05 + Math.sin(t * 3) * 0.02 });
   if (t < 2.2) pose = tired;
   else if (t < 7.7) pose = blendP(tired, KNEEL(), ez(t, 2.2, 2.7));
-  else if (t < 19.4) { pose = blendP(KNEEL(), LYING(1), ez(t, 7.7, 8.2)); ex = t < 8.9 ? 'weak' : t < 17.1 ? 'closed' : 'smug'; }
+  else if (t < 19.4) { pose = blendP(KNEEL(), LYING(1), ez(t, 7.7, 8.2)); ex = t < 17.1 ? 'weak' : 'smug'; }
   else if (t < 21.2) { const si = sideInfo(C, hp, QPORT); const up = PZ({ hip: [0.3, -0.25], knee: [-0.5, 0.45], dy: -0.05, sh: [-0.4, 0.4], el: [-0.5, 0.5] }); up.sh[si.w] = sg(si.w) * 2.8; up.el[si.w] = sg(si.w) * 0.1;
     pose = blendP(LYING(1), up, ez(t, 19.4, 19.8)); if (t > 20.5) pose.lean = 0.25 * ez(t, 20.5, 20.8); ex = 'fierce'; look = yawTo(hp, QPORT); }
   else if (t < 22.2) { pose = throwPose(t - 21.0 + 0.25, 1, GUARD()); ex = 'shout'; look = yawTo(hp, DR); }
@@ -23,8 +23,8 @@ function quarryActors(t) {
   else if (t < 26.4) { pose = blendP(GUARD(), PZ({ sh: [-2.2, 2.2], el: [-0.2, 0.2], sy: 1.05 }), ez(t, 24.4, 24.9)); ex = 'determined'; }
   else if (t < 28.6) { pose = GUARD(); const u = seg(t, 27.3, 27.9); if (u > 0 && u < 1) pose = blendP(GUARD(), PZ({ sh: [-1.2, 1.2], el: [-0.4, 0.4], hip: [0.45, -0.35], knee: [-0.7, 0.6], dy: -0.1 }), Math.sin(u * Math.PI)); ex = t > 27.2 ? 'shout' : 'fierce'; }
   else if (t < 41.6) { pose = GUARD(); ex = beat(t, [[28.6, 'determined'], [31.2, 'shock'], [33.6, 'determined'], [36.2, 'shock'], [38.8, 'scared']]); if (t > 38.8) pose = blendP(GUARD(), PZ({ sh: [-1.4, 1.4], el: [-0.6, 0.6], hip: [0.2, -0.2], knee: [-0.3, 0.3] }), ez(t, 38.8, 39.3)); look = t > 31 ? yawTo(hp, DR) : null; }
-  else { pose = falling(t); ex = 'scared'; hp.y = -2.4 * easeIn(seg(t, 41.6, 42.4)); }
-  if (t < 42.4) { actor(C, hp, t, { pose, look: look ?? camYaw(hp), ex }); SUBJ = C; }
+  else { pose = falling(t); ex = 'scared'; hp.y = -2.6 * easeIn(seg(t, 41.4, 42.3)); }
+  if (t < 42.3) { actor(C, hp, t, { pose, look: look ?? camYaw(hp), ex }); SUBJ = C; }
   if (F) { const g = t < 8.9 ? 1 - 0.8 * seg(t, 5.0, 8.9) : ez(t, 26.4, 27.0); fireExtras(t, g);
     const grow = t < 8.9 ? 1 - ez(t, 4.5, 5.3) : ez(t, 26.5, 27.1); const u = seg(t, 27.3, 27.9);
     WS.c = { char: heroF, mode: 'katana', grow, fire: t < 8.9 ? 0.5 : 1, ang: u > 0 && u < 1 ? (side) => side * (0.62 + 5.66 * easeInOutS(Math.min(1, u * 1.6))) : null }; }
@@ -32,7 +32,7 @@ function quarryActors(t) {
   if (t >= 9.8 && t < 26.0) { bird.visible = true; let bp; const chest = QH.clone().add(V(0, 0.25, 0.1));
     if (t < 11.7) bp = chest.clone().lerp(BH, ez(t, 9.8, 11.7)); else if (t < 19.7) bp = BH.clone().add(V(Math.sin(t * 1.7) * 0.05, Math.sin(t * 2.3) * 0.04, 0));
     else if (t < 24.5) bp = BH.clone().lerp(BSIDE, ez(t, 19.7, 20.4)).add(V(0, Math.sin(t * 3) * 0.05, 0)); else bp = BSIDE.clone().lerp(QH.clone().add(V(0, 0.9, 0.08)), easeIn(seg(t, 24.5, 25.7)));
-    const dim = t < 19.7; bird.position.copy(bp); bird.rotation.y = camYaw(bp); birdPose(t, { flap: dim ? 0.25 : 1, sad: dim && t < 17, squint: 1, pitch: dim ? 0.3 : 0, blink: Math.abs(t - 14.2) < 0.07 });
+    const dim = t < 19.7; bird.position.copy(bp); bird.rotation.y = camYaw(bp); birdPose(t, { flap: dim ? 0.25 : 1, sad: dim && t < 17, squint: 0, pitch: dim ? 0.3 : 0, blink: Math.abs(t - 14.2) < 0.07 });
     bird.scale.setScalar((t < 11.7 ? 0.4 + 0.6 * ez(t, 9.8, 11.0) : 1) * (1 - easeIn(seg(t, 25.5, 25.95))));
     bd.light.intensity = dim ? 0.5 : 4; bd.fire.update(t, () => ({ p: bird.position.clone().add(V(0, 0.1, 0)), v: V(0, 0, 0) }), { size: 0.06, rise: 0.4, spread: 0.06, life: 0.4, gain: dim ? 0.3 : 1.2 });
     if (t > 24.5) mergeFire.update(t, tb => tb > 24.5 && tb < 25.8 ? { p: BSIDE.clone().lerp(QH.clone().add(V(0, 0.9, 0.08)), easeIn(seg(tb, 24.5, 25.7))), v: V(0, 0, 0) } : null, { size: 0.2, rise: 0.3, spread: 0.05, life: 0.45 }); }
@@ -52,7 +52,8 @@ function quarryActors(t) {
       if (t > 33.3 && t < 34.0) dpose = blendP(dpose, PZ({ sh: [-2.6, 1.0], el: [-0.2, 0.8], lean: -0.15 }), Math.sin(Math.PI * seg(t, 33.3, 34.0)));
       if (t > 35.8 && t < 37.0) dpose = blendP(dpose, PZ({ hip: [0.9, -0.3], knee: [-1.4, 0.4], dy: -0.2, lean: 0.3, sh: [-0.3, 0.3], el: [-0.2, 0.2] }), bump(t, 36.25, 0.35));
       if (t > 38.6) dpose = PZ({ sh: [-0.4, 2.2], el: [-0.3, 0.4] }); }
-    if (dp) { actor(dune, dp, t, { pose: dpose, look: dlook, ex: dex }); if (t > 21.2 && t < 23.2) SUBJ = dune; }
+    if (dp && t > 41.2) { dp = dp.clone(); dp.y = -2.6 * easeIn(seg(t, 41.25, 42.2)); dpose = PZ({ sh: [-0.5, 0.5], el: [-1.6, 1.6], lean: Math.sin(t * 9) * 0.05 }); dex = 'grin'; }
+    if (dp && dp.y > -1.6) { actor(dune, dp, t, { pose: dpose, look: dlook, ex: dex }); if (t > 21.2 && t < 23.2) SUBJ = dune; }
     // cloak burning + torn off
     if (t > 31.8 && t < 33.6) cloakFire.update(t, tb => ({ p: dune.root.position.clone().add(V(((tb * 13.1) % 1 - 0.5) * 0.45, 0.25 + ((tb * 7.7) % 1) * 0.75, 0.05)), v: V(0, 0, 0) }), { size: 0.12, rise: 0.5, life: 0.4, gain: seg(t, 31.8, 32.5) });
     if (t > 33.6 && t < 36.0) { cloakProp.visible = true; const u = seg(t, 33.6, 36.0); cloakProp.position.copy(dune.root.position).add(V(-0.25 - 1.2 * easeOut(u), 0.9 + 1.6 * u, 0.3)); cloakProp.rotation.set(u * 3, u * 5, u * 2); cloakProp.scale.setScalar(1 - 0.8 * u);
@@ -66,7 +67,7 @@ function quarryActors(t) {
   // ---- slam: the quarry turns to sand, a giant portal opens under C
   if (t > 36.2) { const u = seg(t, 36.3, 38.1); ripple.visible = u < 1; ripple.position.copy(dune.root.position).setY(0.04); ripple.scale.setScalar(0.3 + 14 * easeOut(u)); ripple.material.opacity = 0.8 * (1 - u);
     sandSea.visible = true; sandSea.position.copy(dune.root.position).setY(0.02); sandSea.scale.setScalar(0.3 + 14 * easeOut(u)); }
-  if (t > 38.7) { setPortal(13, QH.clone().add(V(0, 0.04, 0)), 1.5, seg(t, 38.8, 40.1), t, 0); portals[13].g.rotation.set(-Math.PI / 2, 0, t * 0.5); }
+  if (t > 38.7) { const o = easeOut(seg(t, 38.8, 40.3)); setPortal(13, QM.clone().add(V(0, 0.14, 0)), 1, o, t, 0); portals[13].g.rotation.set(-Math.PI / 2, 0, t * 0.5); portals[13].g.scale.set(3.0 * o, 3.0 * o, 1); portals[13].glow.scale.setScalar(3.2); }
 }
 // ---------------- FALL ----------------
 function fallActors(t) { standing(heroF); const p = F0.clone().add(V(Math.sin(t * 2) * 0.1, 0.2, Math.cos(t * 1.7) * 0.1)); actor(heroF, p, t, { pose: falling(t), ex: 'scared' }); fireExtras(t, 0.6);
@@ -77,11 +78,11 @@ const Q4 = [V(-0.6, 1.1, 1.5), V(0.4, 1.1, -1.6), V(-1.7, 1.0, -0.2), V(1.7, 1.0
 const P8 = Array.from({ length: 8 }, (_, i) => { const a = i / 8 * Math.PI * 2 + 0.2; return CX.clone().add(V(Math.sin(a) * 2.1, 0.6 + ((i * 3) % 4) * 0.5, Math.cos(a) * 2.1)); });
 const CL = [89.0, 93.7, 94.7, 95.2, 95.7, 96.1, 209.0, 212.5, 213.4, 214.2, 218.6, 220.8, 223.0];
 const clashP = h => mid(cPos(h), dPos(h)).add(V(0, 1.15, 0));
-const goldK = t => t >= 237.1 && t < 260.4 ? ez(t, 237.1, 238.6) : 0;
-const C_PH = [[206.6, 'stance'], [208.0, 'dash'], [209.0, 'lock'], [211.5, 'hop'], [212.2, 'hit'], [215.1, 'flung'], [216.0, 'slide'], [216.6, 'recover'], [217.6, 'dash'], [218.5, 'lock'], [219.4, 'stance'], [221.2, 'hop'], [222.3, 'dash'], [223.0, 'lock'], [223.3, 'flung'], [224.4, 'recover'], [226.5, 'pant']];
-const D_PH = [[206.6, 'stance'], [208.0, 'dash'], [209.0, 'lock'], [211.5, 'hop'], [212.2, 'hit'], [214.6, 'thrust'], [215.6, 'stance'], [218.5, 'lock'], [219.4, 'stance'], [221.2, 'hop'], [222.3, 'dash'], [223.0, 'lock'], [223.3, 'flung'], [224.4, 'recover'], [226.5, 'pant']];
-const C_FX = [[206.6, 'determined'], [208, 'fierce'], [209, 'strain'], [211.5, 'determined'], [212.5, 'fierce'], [213.4, 'strain'], [214.2, 'fierce'], [215.1, 'shock'], [216.0, 'strain'], [217.0, 'angry'], [217.6, 'fierce'], [218.6, 'strain'], [219.6, 'shock'], [220.8, 'strain'], [221.2, 'determined'], [222.3, 'fierce'], [223.0, 'strain'], [223.3, 'shock'], [224.5, 'strain'], [226.5, 'pant']];
-const D_FX = [[206.6, 'cold'], [208, 'angry'], [209, 'grin'], [211.5, 'smug'], [212.5, 'strain'], [213.4, 'angry'], [214.2, 'strain'], [214.6, 'grin'], [216.0, 'laugh'], [217.6, 'shock'], [218.6, 'strain'], [219.4, 'smug'], [220.8, 'angry'], [221.2, 'grin'], [222.3, 'angry'], [223.0, 'strain'], [223.3, 'shock'], [224.5, 'angry'], [226.5, 'pant']];
+const goldK = t => t >= 249.1 && t < 272.4 ? ez(t, 249.1, 250.6) : 0;
+const C_PH = [[206.6, 'stance'], [208.0, 'dash'], [208.9, 'lock'], [210.6, 'hop'], [211.1, 'stance'], [211.5, 'dash'], [211.9, 'hit'], [213.5, 'stance'], [214.2, 'spin'], [214.95, 'slide'], [215.5, 'stance'], [215.6, 'cast'], [216.3, 'stance'], [217.9, 'block'], [218.4, 'lock'], [219.3, 'spinup'], [220.6, 'stance'], [221.0, 'jump'], [221.7, 'hit'], [222.3, 'stance'], [223.9, 'dash'], [224.5, 'hit'], [225.8, 'flung'], [226.6, 'stance'], [226.8, 'cast'], [229.3, 'stance'], [231.0, 'spinup'], [233.5, 'stance'], [233.9, 'dash'], [234.6, 'block'], [236.4, 'raise'], [236.9, 'stance'], [237.1, 'hit'], [237.5, 'block'], [238.3, 'dash'], [238.6, 'lock'], [238.8, 'flung'], [239.6, 'pant']];
+const D_PH = [[206.6, 'stance'], [208.0, 'dash'], [208.9, 'lock'], [210.6, 'hop'], [211.1, 'stance'], [211.5, 'dash'], [211.9, 'hit'], [213.5, 'hop'], [214.1, 'cast'], [215.0, 'stance'], [215.8, 'raise'], [216.6, 'stance'], [218.05, 'dash'], [218.4, 'lock'], [219.4, 'flung'], [220.4, 'slide'], [220.6, 'slam'], [221.3, 'stance'], [221.7, 'block'], [222.3, 'stance'], [223.9, 'dash'], [224.5, 'hit'], [225.8, 'flung'], [226.6, 'stance'], [226.8, 'cast'], [229.3, 'stance'], [229.8, 'raise'], [231.4, 'stance'], [233.4, 'cast'], [233.9, 'dash'], [234.6, 'dual'], [236.55, 'hit'], [237.0, 'stance'], [237.1, 'hit'], [237.6, 'hit'], [238.3, 'dash'], [238.6, 'lock'], [238.8, 'flung'], [239.6, 'pant']];
+const C_FX = [[206.6, 'determined'], [208, 'fierce'], [209, 'strain'], [210.6, 'determined'], [211.9, 'fierce'], [213.5, 'determined'], [214.2, 'shout'], [215, 'strain'], [215.6, 'fierce'], [216.6, 'determined'], [217.6, 'shock'], [218.4, 'strain'], [219.3, 'shout'], [220.6, 'shock'], [221.0, 'fierce'], [222.3, 'determined'], [223.5, 'shock'], [224.5, 'fierce'], [225.8, 'shock'], [226.8, 'shout'], [229.3, 'strain'], [230.4, 'shock'], [231.0, 'shout'], [233.5, 'determined'], [234.6, 'fierce'], [235.6, 'strain'], [236.4, 'shout'], [237.0, 'determined'], [237.3, 'fierce'], [238.4, 'shout'], [238.8, 'shock'], [239.6, 'pant']];
+const D_FX = [[206.6, 'cold'], [208, 'angry'], [209, 'grin'], [210.6, 'smug'], [211.9, 'angry'], [213.5, 'grin'], [214.9, 'shock'], [215.8, 'angry'], [216.4, 'shock'], [217.2, 'grin'], [218.4, 'strain'], [219.4, 'shock'], [220.6, 'angry'], [221.9, 'strain'], [223.0, 'smug'], [224.5, 'angry'], [225.8, 'shock'], [226.8, 'angry'], [229.3, 'grin'], [229.8, 'laugh'], [231.5, 'smug'], [232.8, 'shock'], [233.4, 'angry'], [234.6, 'grin'], [235.6, 'angry'], [236.55, 'shock'], [237.0, 'angry'], [238.4, 'angry'], [238.8, 'shock'], [239.6, 'pant']];
 function fightPose(t, ph, si, phase0, ex) {
   let p = armPose(GUARD(), si);
   if (ph === 'dash') { p = armPose(walkPose(t * 16, 0.6, 1, 1), si, 0.7, 0.2, false); p.lean = leanTo(si, 0.35); }
@@ -93,11 +94,18 @@ function fightPose(t, ph, si, phase0, ex) {
   else if (ph === 'slide') { p = crouchPose(1, 1); p.lean = leanTo(si, -0.3); }
   else if (ph === 'recover') { p = blendP(crouchPose(1, 1), armPose(GUARD(), si), seg(t, phase0, phase0 + 0.9)); }
   else if (ph === 'pant') { p = armPose(PANT(t), si, 0.4, 0.2, false); }
+  else if (ph === 'dual') { const a = Math.sin(t * 10.5) * 0.35; p = PZ({ sh: [-(1.35 + a), 1.35 - a], el: [-0.25, 0.25], hip: [0.35, -0.3], knee: [-0.55, 0.45], dy: -0.04 }); p.lean = leanTo(si, 0.18); }
+  else if (ph === 'spin' || ph === 'block') { p = armPose(GUARD(), si, 1.75, 0.15); p.lean = leanTo(si, -0.08); }
+  else if (ph === 'spinup') { p = armPose(PZ({ hip: [0.3, -0.25], knee: [-0.5, 0.45], dy: -0.04 }), si, 2.9, 0.1); }
+  else if (ph === 'cast' || ph === 'raise') { p = armPose(PZ({ hip: [0.45, -0.35], knee: [-0.6, 0.5], dy: -0.05 }), si, ph === 'raise' ? 2.6 : 1.57, 0.0); p.lean = leanTo(si, ph === 'raise' ? -0.05 : 0.22); }
+  else if (ph === 'jump') { p = armPose(jumpPose(0.55, 1), si, 2.4, 0.2); }
+  else if (ph === 'sweep') { p = armPose(crouchPose(1, 1), si, 1.3, 0.1); p.lean = leanTo(si, 0.3); }
+  else if (ph === 'slam') { const u = seg(t, phase0, phase0 + 0.25); p = armPose(crouchPose(1, Math.min(1, u * 2)), si, lerp(2.8, 0.5, easeIn(u)), 0.1); p.lean = leanTo(si, 0.35 * u); }
   return p; }
 function palaceActors(t) {
   const F = t < 116.0 || t >= 159.55; const C = F ? heroF : heroC;
   const cp = cPos(t), dp = dPos(t); const cHid = cHidden(t);
-  const dVis = t >= 61.0 && !(t >= 119.9 && t < 121.5) && !(t >= 219.6 && t < 220.2) && t < 259.25;
+  const dVis = t >= 61.0 && !(t >= 119.9 && t < 121.5) && !(t >= 206.6 && t < 243.6 && fHideD(t)) && t < 271.25;
   // ================= C =================
   if (!cHid) { standing(C); const si = sideInfo(C, cp, dp); let pose = idlePose(t), ex = 'determined', look = null;
     if (t < 44.95) { pose = falling(t); ex = 'scared'; }
@@ -121,16 +129,16 @@ function palaceActors(t) {
     else if (t < 165.4) { pose = PZ({ sh: [-0.55, 0.55], el: [-1.75, 1.75], hip: [0.25, -0.25], knee: [-0.35, 0.35], dy: -0.04 }); ex = 'determined'; }
     else if (t < 206.6) { const up = t > 183.1 && t < 186.8 ? ez(t, 183.1, 184.2) * (1 - ez(t, 186.0, 186.8)) : 0; pose = armPose(GUARD(), si, lerp(1.4, 2.95, up), 0.2 * (1 - up));
       ex = beat(t, [[165.4, 'fierce'], [167.6, 'determined'], [170.1, 'strain'], [172.8, 'determined'], [173.5, 'angry'], [179.1, 'worried'], [182.0, 'determined'], [184.8, 'shout'], [186.0, 'fierce'], [191.1, 'determined'], [204.5, 'fierce']]); }
-    else if (t < 231.6) { const ph = beat(t, C_PH); let p0 = 206.6; for (const [a, x] of C_PH) if (t >= a) p0 = a; pose = fightPose(t, ph, si, p0); ex = beat(t, C_FX); }
-    else if (t < 240.4) { pose = armPose(GUARD(), si, 1.0 + 0.6 * Math.sin(keyAt(t, C_K)), 0.2); ex = beat(t, [[231.6, 'fierce'], [233.0, 'shout'], [234.4, 'fierce'], [236.1, 'determined'], [237.1, 'fierce']]); }
-    else if (t < 247.15) { pose = armPose(PZ({ hip: [0.5, -0.7], knee: [-0.9, -0.3] }), si, 1.4, 0.1); pose.lean = leanTo(si, 0.55); ex = 'fierce'; look = yawTo(cp, dp); }
-    else { pose = armPose(GUARD(), si); ex = beat(t, [[247.15, 'determined'], [250.4, 'smug'], [254.5, 'determined'], [258.5, 'shout']]); }
+    else if (t < 243.6) { const ph = beat(t, C_PH); let p0 = 206.6; for (const [a, x] of C_PH) if (t >= a) p0 = a; pose = fightPose(t, ph, si, p0); ex = beat(t, C_FX); }
+    else if (t < 252.4) { pose = armPose(GUARD(), si, 1.0 + 0.6 * Math.sin(keyAt(t, C_K)), 0.2); ex = beat(t, [[243.6, 'fierce'], [245, 'shout'], [246.4, 'fierce'], [248.1, 'determined'], [249.1, 'fierce']]); }
+    else if (t < RLAST.to) { pose = armPose(PZ({ hip: [0.5, -0.7], knee: [-0.9, -0.3] }), si, 1.4, 0.1); pose.lean = leanTo(si, 0.55); ex = 'fierce'; look = yawTo(cp, dp); }
+    else { pose = armPose(GUARD(), si); ex = beat(t, [[266.3, 'determined'], [266.4, 'fierce'], [266.5, 'determined'], [270.5, 'shout']]); }
     if (!look) look = t > 60.9 ? yawTo(cp, dp) : camYaw(cp);
     actor(C, cp, ht(t), { pose, look, ex }); SUBJ = C;
     // weapons + fire
     if (F) { const g = goldK(t); fireExtras(t, t > 109.9 && t < 116 ? 1 - 0.7 * seg(t, 112.8, 115.8) : 1); setGold(g);
-      if (t < 165.4) { const duel = t >= 76.0 && t < 112.8; WS.c = { char: heroF, mode: 'katana', opp: dp.clone().add(H1), rel: duel ? keyAt(t, C_K) : null, grow: t < 116 ? 1 - 0.7 * ez(t, 114.7, 115.8) : ez(t, 159.6, 160.4), fire: t < 77.2 ? 0.5 : t > 109.9 && t < 116 ? 0.3 : 1, lock: t > 163.7 ? ez(t, 163.7, 164.6) : 0 }; }
-      else WS.c = { char: heroF, mode: 'spinner', opp: dp.clone().add(H1), rel: t >= 206.6 && t < 236.1 ? keyAt(t, C_K) : 1.0, gold: g };
+      if (t < 165.4) { const duel = t >= 76.0 && t < 112.8; WS.c = { char: heroF, mode: 'katana', xc: t >= 88.4 && t < 98.6, opp: dp.clone().add(H1), rel: duel ? keyAt(t, C_K) : null, grow: t < 116 ? 1 - 0.7 * ez(t, 114.7, 115.8) : ez(t, 159.6, 160.4), fire: t < 77.2 ? 0.5 : t > 109.9 && t < 116 ? 0.3 : 1, lock: t > 163.7 ? ez(t, 163.7, 164.6) : 0 }; }
+      else WS.c = { char: heroF, mode: 'spinner', xc: t >= 206.6 && t < 243.6, opp: dp.clone().add(H1), rel: t >= 206.6 && t < 248.1 ? keyAt(t, C_K) : 1.0, gold: g };
       if (g > 0.01) { goldAura.visible = true; goldAura.position.copy(cp).add(V(0, 0.75, 0)); goldAura.scale.setScalar(2.4 + 0.2 * Math.sin(t * 9)); goldAura.material.opacity = 0.28 * g; }
       const aur = Math.max(g, seg(t, 159.6, 159.9) * (1 - seg(t, 161.5, 162.5))); if (aur > 0.01) heroAura.update(t, tb => ({ p: cPos(tb).add(V(((tb * 13.7) % 1 - 0.5) * 0.5, 0.15 + ((tb * 7.3) % 1) * 1.1, 0.05)), v: V(0, 0, 0) }), { size: 0.17, rise: 0.8, spread: 0.06, life: 0.45, gain: aur }); } }
   // ================= DUNE =================
@@ -148,11 +156,11 @@ function palaceActors(t) {
     else if (t < 166.0) { if (t < 163.2) dpose = PZ({ lean: leanTo(sd, -1) * (t - 159.65) * 2.4, sh: [-2.0, 2.0], el: [-0.5, 0.5], hip: [0.6, -0.4], knee: [-0.9, -0.5] }); else dpose = blendP(LYING(-1), idlePose(t), ez(t, 164.6, 165.8)); dex = beat(t, [[159.6, 'shock'], [163.2, 'strain'], [165.0, 'angry']]); }
     else if (t < 168.0) { dpose = walkPose(t * 8, 0.35, 1); dex = 'angry'; }
     else if (t < 206.6) { dpose = armPose(GUARD(), sd, t > 175.6 && t < 177 ? 2.6 : 1.2, 0.2); dex = beat(t, [[168, 'angry'], [170.1, 'fierce'], [171.5, 'strain'], [173.5, 'grin'], [175.8, 'shout'], [177.0, 'cold'], [182.0, 'grin'], [184.8, 'shock'], [188, 'strain'], [191.1, 'shock'], [192.0, 'frustrated'], [196.8, 'angry'], [199.2, 'cold'], [201.3, 'angry'], [204.5, 'cold']]); }
-    else if (t < 231.6) { const ph = beat(t, D_PH); let p0 = 206.6; for (const [a, x] of D_PH) if (t >= a) p0 = a; dpose = fightPose(t, ph, sd, p0); dex = beat(t, D_FX); }
-    else { dpose = armPose(idlePose(t * 0.8, 2), sd, 1.1, 0.2); dex = beat(t, [[231.6, 'shock'], [234.4, 'worried'], [237.1, 'shock'], [240.4, 'smug'], [242, 'grin'], [245, 'laugh'], [250.4, 'smug'], [254.5, 'shock'], [256.9, 'scared']]); if (t > 254.5) dpose = PZ({ sh: [-2.3, 2.3], el: [-0.6, 0.6], hip: [0.2, -0.2], knee: [-0.3, 0.3] }); }
+    else if (t < 243.6) { const ph = beat(t, D_PH); let p0 = 206.6; for (const [a, x] of D_PH) if (t >= a) p0 = a; dpose = fightPose(t, ph, sd, p0); dex = beat(t, D_FX); }
+    else { dpose = armPose(idlePose(t * 0.8, 2), sd, 1.1, 0.2); dex = beat(t, [[243.6, 'shock'], [246.4, 'worried'], [249.1, 'shock'], [252.4, 'smug'], [254, 'grin'], [257, 'laugh'], [262.4, 'smug'], [266.5, 'shock'], [268.9, 'scared']]); if (t > 266.5) dpose = PZ({ sh: [-2.3, 2.3], el: [-0.6, 0.6], hip: [0.2, -0.2], knee: [-0.3, 0.3] }); }
     actor(dune, dp, ht(t), { pose: dpose, look: dlook, ex: dex });
     const swOn = t >= 85.7 && !(t >= 154.6 && t < 166.0);
-    if (swOn) WS.d = { opp: cp.clone().add(H1), rel: keyAt(t, D_K), toLens: t >= 85.5 && t < 88.4, grow: ez(t, 85.7, 86.3), sand: t < 87.6 ? 0.25 : ez(t, 87.6, 88.3), water: ez(t, 201.3, 202.0) }; }
+    if (swOn) WS.d = { opp: cp.clone().add(H1), rel: keyAt(t, D_K), toLens: t >= 85.5 && t < 88.4, grow: ez(t, 85.7, 86.3), sand: t < 87.6 ? 0.25 : ez(t, 87.6, 88.3), water: ez(t, 201.3, 202.0), dual: t >= 233.6 && t < 236.55 }; }
   // ================= WORLD / FX =================
   // hourglass + sleeping rhino
   if (t < 74.8) { hourglass.visible = true; hourglass.position.copy(HG).add(V(0, -3.6 * easeIn(seg(t, 72.8, 74.4)), 0)); setHourglass(lerp(0.12, 0.62, seg(t, 44.7, 74)), t);
@@ -187,73 +195,70 @@ function palaceActors(t) {
   // fire meets water (170.1)
   if (t > 170.0 && t < 170.75) { const tip = duneSword.visible ? duneSword.localToWorld(V(0, 0.9, 0)) : dp.clone().add(V(-0.4, 1.0, 0)); const hub = cp.clone().add(V(0.35, 1.1, 0.2)); setJet(0, tip, tip.clone().lerp(hub, ez(t, 170.05, 170.5)), 0.45, t); }
   // 8 portals + jets, fire spin tornado
-  if (t > 179.0 && t < 190.7) P8.forEach((p, i) => { setPortal(i, p, 0.55, seg(t, 179.1 + i * 0.18, 179.4 + i * 0.18) * (1 - seg(t, 190.0, 190.6)), t);
-    if (t > 182.0 && t < 190.3) { const tgt = cp.clone().add(V(0, 1.0, 0)); const stop = t > 185.5 ? 1 - 1.35 / p.distanceTo(tgt) : 1; const k = ez(t, 182.0 + i * 0.05, 182.5 + i * 0.05) * (1 - ez(t, 189.7, 190.3)); if (k > 0.01) setJet(i, p, p.clone().lerp(tgt, k * stop), 0.5, t); } });
+  if (t > 179.0 && t < 190.7) P8.forEach((p, i) => { setPortal(i, p, 0.42, seg(t, 179.1 + i * 0.18, 179.4 + i * 0.18) * (1 - seg(t, 190.0, 190.6)), t);
+    if (t > 188.4 && t < 190.6) { const tgt = cp.clone().add(V(0, 1.0, 0)); const stop = 1 - 1.35 / p.distanceTo(tgt); const k = ez(t, 188.45 + i * 0.06, 189.2 + i * 0.06) * (1 - ez(t, 190.0, 190.6)); if (k > 0.01) setJet(i, p, p.clone().lerp(tgt, k * stop), 0.5, t); } });
   if (t > 184.7 && t < 190.9) { tornado.visible = true; tornado.position.copy(cp); const g = easeOut(seg(t, 184.8, 185.6)) * (1 - ez(t, 190.0, 190.8)); tornado.scale.set(g, 0.2 + 0.8 * g, g);
-    tornLayers.forEach((m, i) => { m.rotation.y = t * (5 + i * 1.5) * (i % 2 ? -1 : 1); m.material.opacity = 0.9 * g; m.material.map.offset.y = -t * 0.6; });
-    tornFire.update(t, tb => { const a = tb * 23, y = ((tb * 3.7) % 1) * 4.2, r = 0.7 + y * 0.16; return { p: cp.clone().add(V(Math.cos(a) * r, y, Math.sin(a) * r)), v: V(-Math.sin(a) * 2, 0.5, Math.cos(a) * 2) }; }, { size: 0.3, rise: 0.6, spread: 0.1, life: 0.5, gain: g }); }
+    tornLayers.forEach((m, i) => { m.rotation.y = t * (5 + i * 1.5) * (i % 2 ? -1 : 1); m.material.opacity = 0.5 * g; m.material.map.offset.y = -t * 0.6; });
+    tornFire.update(t, tb => { const a = tb * 23, y = ((tb * 3.7) % 1) * 4.2, r = 0.7 + y * 0.16; return { p: cp.clone().add(V(Math.cos(a) * r, y, Math.sin(a) * r)), v: V(-Math.sin(a) * 2, 0.5, Math.cos(a) * 2) }; }, { size: 0.3, rise: 0.6, spread: 0.1, life: 0.5, gain: 0.6 * g }); }
   // steam
   { let amt = 0, cen = cp.clone().add(V(0, 0.6, 0)), spr = 2.5;
     if (t > 114 && t < 122) amt = ez(t, 114.7, 115.6) * (1 - ez(t, 119.5, 121.5));
     else if (t > 159.6 && t < 165) { amt = ez(t, 159.6, 160.2) * (1 - ez(t, 162.5, 165)); cen = CX.clone().add(V(0.8, 0.8, 0)); spr = 4; }
     else if (t > 170.3 && t < 175) { amt = ez(t, 170.3, 170.9) * (1 - ez(t, 173.0, 175)); cen = mid(cp, dp).add(V(-0.6, 0.9, 0)); spr = 2.6; }
-    else if (t > 185.5 && t < 194.5) { amt = ez(t, 185.5, 186.5) * 0.7 + 0.3 * ez(t, 189.7, 190.3) - ez(t, 191.5, 194.5); cen = cp.clone().add(V(0, 0.8, 0)); spr = 3.2; }
+    else if (t > 185.5 && t < 194.5) { amt = 0.85 * ez(t, 189.3, 189.9) - ez(t, 191.5, 194.5); cen = cp.clone().add(V(0, 0.8, 0)); spr = 2.2; }
     setSteam(cen, Math.max(0, amt), t, spr, 3); }
-  // fight extras: water blast (215), Dune's portal hop (219.5), centre clash shockwave (223)
-  if (t > 214.95 && t < 215.6) { const tip = duneSword.visible ? duneSword.localToWorld(V(0, 0.9, 0)) : dp.clone().add(V(0, 1, 0)); const tgt = cPos(215.1).add(V(0, 1.0, 0)); setJet(0, tip, tip.clone().lerp(tgt, ez(t, 214.95, 215.15)), 0.5, t); spray[1].update(t, () => ({ p: tgt, v: V(-1.5, 1.2, 0) }), { size: 0.25, spread: 0.5, life: 0.6 }); }
-  if (t > 219.2 && t < 221.0) { setPortal(0, FM.clone().add(V(1.2, 1, 0)), 0.62, seg(t, 219.3, 219.55) * (1 - seg(t, 219.9, 220.2)), t); setPortal(1, FM.clone().add(V(-1.25, 1, -0.05)), 0.62, seg(t, 219.8, 220.05) * (1 - seg(t, 220.6, 220.9)), t); }
-  if (t > 223.0 && t < 223.8) { const u = seg(t, 223.0, 223.7); [0, 1].forEach(i => { const m = boomRings[i]; m.visible = true; m.position.copy(FM).add(V(0, 1.1, 0)); m.lookAt(camera.position); m.scale.setScalar(0.4 + (5 + i * 2.5) * easeOut(u)); m.material.opacity = 1 - u; }); }
+  if (t >= 206.6 && t < 243.6) fightFX(t, cp, dp); else if (t >= 243.6 && t < 271.25) flyStuck(t);
   // ================= GOLDEN: V slash, portal rush, trails -> rings -> explosion =================
-  if (t > 232.9 && t < 237.6) [233.0, 233.6].forEach((h, i) => { if (t < h) return; const chest = RSTART.clone().add(V(0, 1.0, 0)); const toCam = camera.position.clone().sub(chest).setY(0).normalize();
-    const fly = easeOut(seg(t, h, h + 0.6)), col = easeIn(seg(t, 237.1, 237.5)); const p = chest.clone().addScaledVector(toCam, 0.35 + 0.65 * fly).add(V(0, 0.15, 0)).lerp(chest, col);
-    const G = vStreaks[i]; G.visible = col < 0.99; G.position.copy(p).add(V(0, -0.55, 0)); G.lookAt(camera.position); G.rotateZ((i ? -1 : 1) * 0.42); const len = easeOut(seg(t, h, h + 0.25)); G.scale.set(1 + 0.3 * bump(t, 236.3, 0.4), Math.max(0.01, len * (1 - col)), 1); G.children[0].material.color.setRGB(2.4 + 0.4 * goldK(t + 1), 1.3 + 0.9 * ez(t, 236.1, 236.6), 0.4 + 0.3 * ez(t, 236.1, 236.6)); });
-  if (t > 241.4 && t < 247.8) RUSH.forEach((r, k) => { const ri = (2 * k) % 14, ro = (2 * k + 1) % 14; setPortal(ri, r.a.clone().add(V(0, 0.9, 0)), 0.6, seg(t, r.ti - 0.5, r.ti - 0.3) * (1 - seg(t, r.ti + 0.2, r.ti + 0.45)), t);
-    if (k < 6) setPortal(ro, r.b.clone().add(V(0, 0.9, 0)), 0.6, seg(t, r.to - 0.3, r.to - 0.1) * (1 - seg(t, r.to + 0.25, r.to + 0.5)), t); });
-  if (t > 240.4 && t < 256.2) TRAILS.forEach((s, k) => { if (t < s.t0) return; const m = trailMs[k]; const a = s.a.clone().add(V(0, 0.9, 0)), b = s.b.clone().add(V(0, 0.9, 0)); setBeam(m, a, a.clone().lerp(b, seg(t, s.t0, s.t1)));
-    const glow = 1 + 0.5 * Math.sin(t * 12 + k) * ez(t, 250.4, 251.5); const op = (1 - ez(t, 254.5, 256.0)); m.material.opacity = 0.95 * op; m.children[0].material.opacity = 0.35 * glow * op; m.scale.x = m.scale.z = glow; });
-  if (t > 254.5 && t < 259.25) { const cen = DP.clone().add(V(0, 1.1, 0)), r = lerp(2.3, 0.95, ez(t, 256.9, 258.2)), spin = 1 + 3 * ez(t, 256.9, 258.2);
-    fireRings.forEach((m, i) => { m.visible = true; m.position.copy(cen); m.rotation.set(i * 0.5 + t * 0.7 * spin * (1 + i * 0.2), i * 1.05 + t * 0.3 * spin, t * 0.4); m.scale.setScalar(r); m.material.opacity = ez(t, 254.5, 256.0); });
-    if (t > 257.0) { boom.visible = true; boom.position.copy(cen); boom.scale.setScalar(0.3 + 0.7 * ez(t, 257.0, 259.2)); boom.material.opacity = 0.35 + 0.5 * ez(t, 257.0, 259.2); }
+  if (t > 244.9 && t < 249.6) [245, 245.6].forEach((h, i) => { if (t < h) return; const chest = RSTART.clone().add(V(0, 1.0, 0)); const toCam = camera.position.clone().sub(chest).setY(0).normalize();
+    const fly = easeOut(seg(t, h, h + 0.6)), col = easeIn(seg(t, 249.1, 249.5)); const p = chest.clone().addScaledVector(toCam, 0.35 + 0.65 * fly).add(V(0, 0.15, 0)).lerp(chest, col);
+    const G = vStreaks[i]; G.visible = col < 0.99; G.position.copy(p).add(V(0, -0.55, 0)); G.lookAt(camera.position); G.rotateZ((i ? -1 : 1) * 0.42); const len = easeOut(seg(t, h, h + 0.25)); G.scale.set(1 + 0.3 * bump(t, 248.3, 0.4), Math.max(0.01, len * (1 - col)), 1); G.children[0].material.color.setRGB(2.4 + 0.4 * goldK(t + 1), 1.3 + 0.9 * ez(t, 248.1, 248.6), 0.4 + 0.3 * ez(t, 248.1, 248.6)); });
+  if (t > 253.4 && t < 267.0) RUSH.forEach((r, k) => { if (t < r.ti - 0.6 || t > r.to + 0.6) return; const ri = (2 * k) % 14, ro = (2 * k + 1) % 14; setPortal(ri, r.a.clone().add(V(0, 0.9, 0)), 0.6, seg(t, r.ti - 0.5, r.ti - 0.3) * (1 - seg(t, r.ti + 0.2, r.ti + 0.45)), t);
+    if (k < RUSH.length - 1) setPortal(ro, r.b.clone().add(V(0, 0.9, 0)), 0.6, seg(t, r.to - 0.3, r.to - 0.1) * (1 - seg(t, r.to + 0.25, r.to + 0.5)), t); });
+  if (t > 252.4 && t < 268.2) TRAILS.forEach((s, k) => { if (t < s.t0) return; const m = trailMs[k]; const a = s.a.clone().add(V(0, 0.9, 0)), b = s.b.clone().add(V(0, 0.9, 0)); setBeam(m, a, a.clone().lerp(b, seg(t, s.t0, s.t1)));
+    const glow = 1 + 0.5 * Math.sin(t * 12 + k) * ez(t, 262.4, 263.5); const op = (1 - ez(t, 266.5, 268)); m.material.opacity = 0.95 * op; m.children[0].material.opacity = 0.16 * glow * op; m.scale.x = m.scale.z = glow; });
+  if (t > 266.5 && t < 271.25) { const cen = DP.clone().add(V(0, 1.1, 0)), r = lerp(2.3, 0.95, ez(t, 268.9, 270.2)), spin = 1 + 3 * ez(t, 268.9, 270.2);
+    fireRings.forEach((m, i) => { m.visible = true; m.position.copy(cen); m.rotation.set(i * 0.5 + t * 0.7 * spin * (1 + i * 0.2), i * 1.05 + t * 0.3 * spin, t * 0.4); m.scale.setScalar(r); m.material.opacity = ez(t, 266.5, 268); });
+    if (t > 269) { boom.visible = true; boom.position.copy(cen); boom.scale.setScalar(0.3 + 0.7 * ez(t, 269, 271.2)); boom.material.opacity = 0.35 + 0.5 * ez(t, 269, 271.2); }
     fxFire.update(t, tb => { const a = tb * 29, b = tb * 17; return { p: cen.clone().add(V(Math.cos(a) * Math.cos(b), Math.sin(b), Math.sin(a) * Math.cos(b)).multiplyScalar(r)), v: V(0, 0, 0) }; }, { size: 0.25, rise: 0.3, spread: 0.05, life: 0.4 }); }
-  if (t >= 259.2) { const u = seg(t, 259.2, 260.3), cen = DP.clone().add(V(0, 1.1, 0)); boom.visible = true; boom.position.copy(cen); boom.scale.setScalar(1 + 15 * easeOut(u)); boom.material.opacity = 1 - u;
+  if (t >= 271.2) { const u = seg(t, 271.2, 272.3), cen = DP.clone().add(V(0, 1.1, 0)); boom.visible = true; boom.position.copy(cen); boom.scale.setScalar(1 + 15 * easeOut(u)); boom.material.opacity = 1 - u;
     boomRings.forEach((m, i) => { m.visible = true; m.position.copy(cen); m.rotation.set(Math.PI / 2 + i * 0.6, i * 1.1, 0); m.scale.setScalar(1 + (8 + i * 3) * easeOut(u)); m.material.opacity = 1 - u; });
-    boomFire.update(t, tb => tb > 259.2 && tb < 259.8 ? { p: cen.clone(), v: V(Math.sin(tb * 91) * 6, Math.cos(tb * 57) * 4 + 2, Math.sin(tb * 33) * 6) } : null, { size: 1.0, rise: 1.0, spread: 0.5, life: 0.9, drag: 1 }); }
+    boomFire.update(t, tb => tb > 271.2 && tb < 271.8 ? { p: cen.clone(), v: V(Math.sin(tb * 91) * 6, Math.cos(tb * 57) * 4 + 2, Math.sin(tb * 33) * 6) } : null, { size: 1.0, rise: 1.0, spread: 0.5, life: 0.9, drag: 1 }); }
 }
 // ---------------- CAVE (Leviathan, seen through the portal) ----------------
-function caveActors(t) { levi.visible = true; levi.position.copy(atL(0, 0.3, 0)); levi.scale.setScalar(1.35); levi.rotation.set(0, Math.sin(t * 0.4) * 0.25, 0);
-  const pain = (t > 149.8 && t < 151.5) || (t > 177.6 && t < 179) || (t > 199.0 && t < 200.7);
-  lv.head.rotation.set(Math.sin(t * 1.1) * 0.1 + (pain ? Math.sin(t * 23) * 0.12 : 0), Math.sin(t * 0.7) * 0.2, pain ? Math.sin(t * 17) * 0.15 : 0);
-  lv.eyes.forEach(e => e.scale.set(1, pain ? 0.25 : 0.8, 1)); const k = (t * 0.5) % 1; lv.tear.position.set(0.17, 0.02 - k * 0.45, 0.33);
-  lv.chains.forEach((c, i) => c.rotation.x = Math.sin(t * 2 + i) * 0.05); lv.glow.material.opacity = 0.5 + (pain ? 0.4 * Math.abs(Math.sin(t * 20)) : 0); lv.light.intensity = 6;
-  setZaps(pain, levi.position.clone().add(V(0, 1.4, 0)), t); }
+function caveActors(t) { levi.visible = true; levi.position.copy(atL(0.4, 0.05, 0)); levi.scale.setScalar(1.0); levi.rotation.set(0, Math.sin(t * 0.4) * 0.12, 0);
+  const pain = Math.max(ez(t, 148.7, 149.2) * (1 - ez(t, 150.9, 151.3)), ez(t, 177.7, 178.0) * (1 - ez(t, 178.8, 179.0)), ez(t, 199.1, 199.4) * (1 - ez(t, 200.5, 200.7)));
+  const roar = Math.max(pain * (0.6 + 0.4 * Math.abs(Math.sin(t * 7))), bump(t, 151.45, 0.25));
+  lv.update(t, pain, roar); lv.head.rotation.z = pain * Math.sin(t * 17) * 0.15; lv.head.rotation.x += pain * Math.sin(t * 23) * 0.08;
+  lv.glow.material.opacity = 0.55 + pain * 0.35 * Math.abs(Math.sin(t * 20)); lv.light.intensity = 9 + pain * 6 * Math.abs(Math.sin(t * 15));
+  levi.updateMatrixWorld(true); const mid = lv.chains[1].userData.ring.getWorldPosition(V(0, 0, 0)); setZaps(pain > 0.3, mid, t); }
 // ---------------- RUINS ----------------
 function ruinsActors(t) {
-  if (t < 273.95) { standing(dune); setDuneBare(true); const p = DRU.clone(); if (t > 273.2) { setPortal(0, DRU.clone().add(V(0, 0.03, 0)), 0.7, ez(t, 273.2, 273.5) * (1 - ez(t, 273.9, 274.1)), t, 0); portals[0].g.rotation.set(-Math.PI / 2, 0, t); p.y = -1.2 * easeIn(seg(t, 273.4, 273.95)); }
-    const pose = LYING(-1); if (t > 271.3 && t < 272.8) pose.lean = -1.25; actor(dune, p, t, { pose, ex: t > 272.5 ? 'closed' : 'weak', look: camYaw(p) }); }
-  const sh = t > 265.4 && t < 266.6 ? Math.sin(t * 40) * 0.03 : 0;
-  rubbleRocks.forEach(r => { const u = Math.max(0, t - 266.6); r.m.position.copy(r.p0).addScaledVector(r.v, u * 0.5).add(V(sh, -1.6 * u * u, 0)); if (u > 0 && r.m.position.y < 0.12) r.m.position.y = 0.12; });
-  if (t > 266.5) { standing(heroC); const p = rubble.position.clone(); let pose = idlePose(t), ex = 'weak', look = null;
-    if (t < 267.4) { p.y = lerp(-0.9, 0, easeOut(seg(t, 266.6, 267.4))); pose = PZ({ sh: [-2.3, 2.3], el: [-0.3, 0.3] }); ex = 'strain'; }
-    else if (t < 268.6) { p.lerp(atR(-0.9, 0, -0.4), ez(t, 267.4, 268.6)); pose = walkPose(t * 8, 0.35, 1); ex = 'worried'; look = camYaw(p) + Math.sin(t * 2) * 0.8; }
-    else { p.copy(atR(-0.9, 0, -0.4)); ex = beat(t, [[268.6, 'hopeful'], [270.4, 'happy'], [271.3, 'determined']]); look = t < 271.3 ? yawTo(p, RHR) : yawTo(p, DRU); }
+  if (t < 285.95) { standing(dune); setDuneBare(true); const p = DRU.clone(); if (t > 285.2) { setPortal(0, DRU.clone().add(V(0, 0.03, 0)), 0.7, ez(t, 285.2, 285.5) * (1 - ez(t, 285.9, 286.1)), t, 0); portals[0].g.rotation.set(-Math.PI / 2, 0, t); p.y = -1.2 * easeIn(seg(t, 285.4, 285.95)); }
+    const pose = LYING(-1); if (t > 283.3 && t < 284.8) pose.lean = -1.25; actor(dune, p, t, { pose, ex: t > 284.5 ? 'closed' : 'weak', look: camYaw(p) }); }
+  const sh = t > 277.4 && t < 278.6 ? Math.sin(t * 40) * 0.03 : 0;
+  rubbleRocks.forEach(r => { const u = Math.max(0, t - 278.6); r.m.position.copy(r.p0).addScaledVector(r.v, u * 0.5).add(V(sh, -1.6 * u * u, 0)); if (u > 0 && r.m.position.y < 0.12) r.m.position.y = 0.12; });
+  if (t > 278.5) { standing(heroC); const p = rubble.position.clone(); let pose = idlePose(t), ex = 'weak', look = null;
+    if (t < 279.4) { p.y = lerp(-0.9, 0, easeOut(seg(t, 278.6, 279.4))); pose = PZ({ sh: [-2.3, 2.3], el: [-0.3, 0.3] }); ex = 'strain'; }
+    else if (t < 280.6) { p.lerp(atR(-0.9, 0, -0.4), ez(t, 279.4, 280.6)); pose = walkPose(t * 8, 0.35, 1); ex = 'worried'; look = camYaw(p) + Math.sin(t * 2) * 0.8; }
+    else { p.copy(atR(-0.9, 0, -0.4)); ex = beat(t, [[280.6, 'hopeful'], [282.4, 'happy'], [283.3, 'determined']]); look = t < 283.3 ? yawTo(p, RHR) : yawTo(p, DRU); }
     actor(heroC, p, t, { pose, look: look ?? camYaw(p), ex }); }
-  rhino.visible = true; rhino.scale.setScalar(1); rhino.position.copy(RHR).add(V(0, Math.sin(t * 2) * 0.03, 0)); rhino.rotation.y = camYaw(RHR) + 0.4; const awake = t > 268.8; rh.eyes.forEach(e => e.scale.set(1, awake ? (Math.abs(t - 270.0) < 0.06 ? 0.1 : 1.1) : 0.1, 1)); rh.head.rotation.set(awake ? Math.sin(t * 2) * 0.05 : 0.2, 0, awake ? Math.sin(t * 1.7) * 0.08 : 0.15); rh.aura.material.opacity = 0.2; rh.light.intensity = 0.4;
-  levi.visible = true; levi.position.copy(LVR).add(V(0, -0.35, 0)); levi.scale.setScalar(0.75); levi.rotation.set(0, camYaw(LVR) - 0.6, 0); lv.chains.forEach(c => c.visible = false); lv.tear.visible = false; lv.eyes.forEach(e => e.scale.set(1, t > 269.6 ? 0.9 : 0.12, 1)); lv.head.rotation.set(0.25 - 0.2 * ez(t, 269.6, 270.4), Math.sin(t * 0.6) * 0.1, 0); lv.glow.material.opacity = 0.3; lv.light.intensity = 2;
+  rhino.visible = true; rhino.scale.setScalar(1); rhino.position.copy(RHR).add(V(0, Math.sin(t * 2) * 0.03, 0)); rhino.rotation.y = camYaw(RHR) + 0.4; const awake = t > 280.8; rh.eyes.forEach(e => e.scale.set(1, awake ? (Math.abs(t - 282) < 0.06 ? 0.1 : 1.1) : 0.1, 1)); rh.head.rotation.set(awake ? Math.sin(t * 2) * 0.05 : 0.2, 0, awake ? Math.sin(t * 1.7) * 0.08 : 0.15); rh.aura.material.opacity = 0.2; rh.light.intensity = 0.4;
+  levi.visible = true; levi.position.copy(LVR).add(V(0, -0.35, 0)); levi.scale.setScalar(0.55); levi.rotation.set(0, camYaw(LVR) - 0.6, 0); lv.update(t, 0, 0); lv.chains.forEach(c => c.visible = false); lv.tear.visible = false; lv.eyes.forEach(e => e.scale.set(1, t > 281.6 ? 0.9 : 0.12, 1)); lv.head.rotation.set(0.25 - 0.2 * ez(t, 281.6, 282.4), Math.sin(t * 0.6) * 0.1, 0); lv.glow.material.opacity = 0.3; lv.light.intensity = 2;
   ruinSmoke.forEach((r, i) => { const k = (t * 0.07 + r.ph) % 1; r.s.visible = true; r.s.position.copy(RU0).add(V(Math.sin(i * 2.3) * 4 + k * 2, 0.5 + k * 9, -4 + Math.cos(i * 1.7) * 3)); r.s.scale.setScalar(2 + k * 6); r.s.material.opacity = 0.4 * (1 - k); });
 }
 // ---------------- TOWER HALL ----------------
 function hallActors4(t) {
   ES.visible = true; ES.position.copy(SEAT.ES).add(V(0, 0.02 + Math.sin(t * 1.4) * 0.02, 0)); ES.rotation.y = Math.sin(t * 0.5) * 0.05;
-  const lift = ez(t, 276.3, 276.85), slam = easeIn(seg(t, 276.85, 277.0)), rest = ez(t, 277.6, 278.6);
+  const lift = ez(t, 288.3, 288.85), slam = easeIn(seg(t, 288.85, 289)), rest = ez(t, 289.6, 290.6);
   esParts.arm.rotation.z = -0.75 + 0.4 * lift * (1 - slam); esParts.arm.rotation.x = -1.3 * lift * (1 - slam) - 0.6 * slam * (1 - rest);
-  esParts.hood.rotation.x = Math.sin(t * 1.3) * 0.04 + 0.12 * bump(t, 277.0, 0.3);
-  esParts.orb.scale.setScalar(0.3); esParts.orbLight.intensity = 3 + 10 * bump(t, 277.0, 0.3);
-  esParts.eyes.forEach(e => e.scale.setScalar(0.18 * (1 + 1.4 * bump(t, 277.1, 0.6))));
+  esParts.hood.rotation.x = Math.sin(t * 1.3) * 0.04 + 0.12 * bump(t, 289, 0.3);
+  esParts.orb.scale.setScalar(0.3); esParts.orbLight.intensity = 3 + 10 * bump(t, 289, 0.3);
+  esParts.eyes.forEach(e => e.scale.setScalar(0.18 * (1 + 1.4 * bump(t, 289.1, 0.6))));
   esParts.wisps.forEach((s, i) => { const k = ((t * 0.6 + i / 10) % 1); const a = i * 0.63 + t * 0.5; s.position.set(Math.cos(a) * (0.55 + k * 0.4), -k * 0.4 + 0.1, Math.sin(a) * (0.55 + k * 0.4)); s.material.opacity = 0.6 * (1 - k); });
-  tableCrack.material.opacity = 0.9 * seg(t, 277.0, 277.1) * (1 - seg(t, 278.5, 280));
-  if (t > 276.95 && t < 277.6) slamFX.update(t, tb => tb > 277.0 && tb < 277.2 ? { p: hallTable.localToWorld(V(0.35, 1.0, 0.05)), v: V(Math.sin(tb * 91) * 2, 1.5, Math.cos(tb * 57)) } : null, { size: 0.15, rise: 0.6, life: 0.35 });
+  tableCrack.material.opacity = 0.9 * seg(t, 289, 289.1) * (1 - seg(t, 290.5, 292));
+  if (t > 288.95 && t < 289.6) slamFX.update(t, tb => tb > 289 && tb < 289.2 ? { p: hallTable.localToWorld(V(0.35, 1.0, 0.05)), v: V(Math.sin(tb * 91) * 2, 1.5, Math.cos(tb * 57)) } : null, { size: 0.15, rise: 0.6, life: 0.35 });
   standing(fifth); actor(fifth, atH(0.62, 0, -3.65), t, { pose: idlePose(t * 0.5, 1), look: camYaw(atH(0.62, 0, -3.65)) });
-  fifth.glowEyes.forEach(e => e.scale.setScalar(1.4 * (1 + 0.5 * bump(t, 280.6, 0.3))));
-  seated(hush, SEAT.HUSH, t, { pose: PZ({ sh: [-0.12, 2.75], el: [-0.15, 2.3], roll: Math.sin(t * 0.8) * 0.03 + 0.05 * bump(t, 277.1, 0.3) }), look: yawTo(hush.root.position, SEAT.ES), ex: 'worried' }); hush.eyes.forEach(e => e.scale.set(1.1, 0.12, 1));
+  fifth.glowEyes.forEach(e => e.scale.setScalar(1.4 * (1 + 0.5 * bump(t, 292.6, 0.3))));
+  seated(hush, SEAT.HUSH, t, { pose: PZ({ sh: [-0.12, 2.75], el: [-0.15, 2.3], roll: Math.sin(t * 0.8) * 0.03 + 0.05 * bump(t, 289.1, 0.3) }), look: yawTo(hush.root.position, SEAT.ES), ex: 'worried' }); hush.eyes.forEach(e => e.scale.set(1.1, 0.12, 1));
   scarfEmber.forEach((s, i) => { const k = (t * 0.4 + i / 6) % 1; s.position.set(0.3 + Math.sin(i * 3) * 0.05, 1.2 + k * 0.6, -0.2); s.material.opacity = 0.8 * (1 - k); });
 }

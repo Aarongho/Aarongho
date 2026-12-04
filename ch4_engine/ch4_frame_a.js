@@ -1,5 +1,5 @@
 // ================= EARTH GUARDIAN CH4: TIMELINE + CAMERA + FRAME =================
-// all times follow the recorded voice (ch4/words.json). 206.6-231.6 = wordless fight (music + SFX only)
+// all times follow the recorded voice (ch4/words.json). 206.6-243.6 = wordless fight (music + SFX only)
 const hemi = scene.children.find(o => o.isHemisphereLight);
 const DAYFOG = scene.fog.color.clone(), DAYD = scene.fog.density;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -36,6 +36,7 @@ function faceX(c, ex, t = 0, amt = 1) { const fx = faceFX(c);
     case 'cold': ms = [1.0, 0.1]; brow = 0.45; eyeS = [1, 0.45]; break;
     case 'closed': ms = [0.8, -0.2]; eyeS = [1.1, 0.08]; brow = -0.1; break;
   }
+  eyeS[1] = Math.max(eyeS[1], 0.85); // USER: never squinted eyes
   const L = (a, b) => a + (b - a) * amt;
   c.eyes.forEach(e => e.scale.set(L(1, eyeS[0]), L(1, eyeS[1]), 1));
   c.brows.forEach(b => { b.quaternion.copy(b.userData.base); b.rotateZ(b.userData.sd * brow * amt); b.position.y = b.userData.y0 + browUp * amt; });
@@ -59,14 +60,14 @@ const KNEEL = () => PZ({ hip: [1.1, -0.2], knee: [-1.9, 0.5], dy: -0.24, lean: 0
 const PANT = (t, ph = 0) => PZ({ hip: [0.35, -0.3], knee: [-0.6, 0.5], dy: -0.08 - Math.abs(Math.sin(t * 3.6 + ph)) * 0.025, lean: 0.25, sh: [-0.35, 0.35], el: [-0.9, 0.9], sy: 1 - Math.abs(Math.sin(t * 3.6 + ph)) * 0.03 });
 
 // ---------- impacts, hit-stop, fisheye, shake ----------
-const IMP = [23.2, 28.6, 36.2, 89.0, 95.2, 95.7, 96.1, 112.8, 152.9, 159.6, 170.6, 189.7, 209.0, 212.5, 213.4, 214.2, 216.0, 218.6, 220.8, 223.0, 259.2, 277.0];
-const HSTOP = [28.6, 89.0, 112.8, 159.6, 209.0, 218.6, 223.0, 259.2, 277.0];
+const IMP = [23.2, 28.6, 36.2, 89.0, 95.2, 95.7, 96.1, 112.8, 152.9, 159.6, 170.6, 189.7, 209.0, 214.9, 216.42, 218.4, 221.9, 225.8, 229.2, 230.4, 236.55, 238.7, 271.2, 289];
+const HSTOP = [28.6, 89.0, 112.8, 159.6, 209.0, 221.9, 225.8, 236.55, 238.7, 271.2, 289];
 const ht = t => { for (const h of HSTOP) if (t >= h && t < h + 0.12) return h; return t; };
 function impactAt(t) { for (const h of IMP) { const d = t - h; if (d >= -0.001 && d < 0.034) return { a: 1, inv: 1 }; if (d >= 0.034 && d < 0.067) return { a: 1, inv: 0 }; if (d >= 0.067 && d < 0.1) return { a: 0.4, inv: 0 }; } return null; }
-const FISH = [[28.6, 29.2], [110.0, 110.9], [159.5, 160.4], [189.6, 190.4], [223.0, 223.7], [259.2, 260.3]];
+const FISH = [[28.6, 29.2], [110.0, 110.9], [159.5, 160.4], [189.6, 190.4], [221.9, 222.5], [225.8, 226.5], [236.55, 237.1], [238.7, 239.4], [271.2, 272.3]];
 const fishAt = t => { let f = 0; for (const [a, b] of FISH) { const u = seg(t, a, b); if (u > 0 && u < 1) f = Math.max(f, Math.sin(Math.PI * Math.min(1, u * 1.6)) * (1 - u * 0.3)); } return f; };
-function shakeAt(t) { let s = 0; for (const h of IMP) s += bump(t, h + 0.05, 0.18) * (h === 223.0 || h === 259.2 ? 1.6 : h === 89.0 || h === 159.6 || h === 189.7 ? 1.2 : 0.7);
-  if (t > 36.2 && t < 42.2) s += 0.45; if (t > 109.9 && t < 116.5) s += 0.35; if (t > 185.3 && t < 190.6) s += 0.35; if (t > 97.0 && t < 97.6) s += 0.6; if (t > 259.2 && t < 260.4) s += 1.0; if (t > 42.8 && t < 44.7) s += 0.3; return s; }
+function shakeAt(t) { let s = 0; for (const h of IMP) s += bump(t, h + 0.05, 0.18) * (h === 223.0 || h === 271.2 ? 1.6 : h === 89.0 || h === 159.6 || h === 189.7 ? 1.2 : 0.7);
+  if (t > 36.2 && t < 42.2) s += 0.45; if (t > 109.9 && t < 116.5) s += 0.35; if (t > 185.3 && t < 190.6) s += 0.35; if (t > 97.0 && t < 97.6) s += 0.6; if (t > 271.2 && t < 272.4) s += 1.0; if (t > 42.8 && t < 44.7) s += 0.3; return s; }
 
 const ANI = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uImp: { value: 0 }, uInv: { value: 0 }, uFish: { value: 0 }, uAsp: { value: W / H } }, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
   fragmentShader: `uniform sampler2D tDiffuse; uniform float uImp, uInv, uFish, uAsp; varying vec2 vUv;
@@ -83,7 +84,7 @@ const shot = (t0, t1, p0, p1, q0, q1, fov = 46, cut = 'whip', o = {}) => SH.push
 function curShot(t) { let s = SH[0]; for (const x of SH) if (t >= x.t0) s = x; return s; }
 const ev = (q, t) => typeof q === 'function' ? q(t) : q.clone();
 // eyes cut-in: very close on a head, from a fixed side direction, slow push (letterboxed in the overlay)
-const eyesShot = (t0, t1, c, dir, cut = 'cut', o = {}) => shot(t0, t1, null, null, null, null, o.fov || 26, cut, { eyes: true, eyesC: c, closeup: true, track: t => { const h = hd(c()); const k = seg(t, t0, t1); return { p: h.clone().addScaledVector(dir.clone().normalize(), (o.d || 1.7) - 0.25 * k).add(V(0, 0.02, 0)), q: h.clone().add(V(0, 0.03, 0)) }; }, ...o });
+const eyesShot = (t0, t1, c, dir, cut = 'cut', o = {}) => shot(t0, t1, null, null, null, null, o.fov || 40, cut, { eyes: false, eyesC: c, closeup: true, track: t => { const h = hd(c()); const k = seg(t, t0, t1); return { p: h.clone().addScaledVector(dir.clone().normalize(), 2.0 - 0.3 * k).add(V(0, 0.05, 0)), q: h.clone().add(V(0, -0.18, 0)) }; }, ...o, d: undefined });  // USER: no letterboxed squint-eye cut-ins; face close-up instead
 
 const WHIP = 0.22;
 const MB = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uDir: { value: new THREE.Vector2(1, 0) }, uAmt: { value: 0 } }, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
@@ -103,7 +104,7 @@ function setLook(k) {
   else if (k === 'fall') { scene.fog.color.setRGB(0.35, 0.22, 0.1); scene.fog.density = 0.03; scene.environmentIntensity = 0.3; sun.color.set(0xffc48a); sun.intensity = 0.8; hemi.intensity = 1.3; hemi.color.setRGB(1.0, 0.8, 0.55); hemi.groundColor.setRGB(0.4, 0.25, 0.12); renderer.toneMappingExposure = 0.9; }
   else if (k === 'cave') { scene.fog.color.setRGB(0.03, 0.08, 0.16); scene.fog.density = 0.03; scene.environmentIntensity = 0.2; sun.color.setRGB(0.4, 0.7, 1.0); sun.intensity = 0.4; hemi.intensity = 0.9; hemi.color.setRGB(0.4, 0.7, 1.0); hemi.groundColor.setRGB(0.05, 0.1, 0.2); renderer.toneMappingExposure = 0.95; }
 }
-const sceneOf = t => t < 42.8 ? 'quarry' : t < 44.7 ? 'fall' : (t >= 146.1 && t < 151.5) || (t >= 177.6 && t < 179.0) || (t >= 199.0 && t < 200.7) ? 'cave' : t < 260.4 ? 'palace' : t < 274.1 ? 'ruins' : t < 275.6 ? 'tower' : 'hall';
+const sceneOf = t => t < 42.8 ? 'quarry' : t < 44.7 ? 'fall' : (t >= 146.1 && t < 151.5) || (t >= 177.6 && t < 179.0) || (t >= 199.0 && t < 200.7) ? 'cave' : t < 272.4 ? 'palace' : t < 286.1 ? 'ruins' : t < 287.6 ? 'tower' : 'hall';
 const lookOf = sc => ({ quarry: 'night', fall: 'fall', palace: 'palace', cave: 'cave', ruins: 'day', tower: 'storm', hall: 'hall' })[sc];
 
 // ---------- overlay ----------
@@ -114,12 +115,12 @@ function speedLines(t, sp, amt, warm = true) { if (amt <= 0.01) return; capG.sav
 // horizontal streaks (side tracking dashes)
 function streaks(t, amt, dir = 1) { if (amt <= 0.01) return; for (let i = 0; i < 26; i++) { const y = ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1 * H, k = ((t * (2.2 + (i % 5) * 0.4) * dir + i * 0.37) % 1 + 1) % 1, len = W * (0.25 + (i % 4) * 0.12);
   capG.fillStyle = `rgba(255,240,220,${0.28 * amt})`; capG.fillRect(k * (W + len) - len, y, len, 2 + (i % 3)); } }
-const SPEED = [[76.0, 77.4], [88.5, 89.0], [208.0, 209.0], [217.6, 218.6], [222.3, 223.0], [240.4, 242.0], [21.2, 23.2], [24.5, 25.8]];
-const FLASH = [[26.4, 0.16, 1.0], [28.6, 0.15, 0.8], [159.6, 0.2, 1.0], [259.3, 0.35, 1.0], [237.2, 0.25, 0.8], [8.9, 0.15, 0.4], [44.95, 0.1, 0.4], [185.0, 0.18, 0.6], [223.0, 0.12, 0.7]];
+const SPEED = [[76.0, 77.4], [88.5, 89.0], [252.4, 254], [21.2, 23.2], [24.5, 25.8], [208.0, 209.0], [211.4, 211.9], [221.0, 221.9], [224.0, 224.5], [233.9, 234.6]];
+const FLASH = [[26.4, 0.16, 1.0], [28.6, 0.15, 0.8], [159.6, 0.2, 1.0], [249.2, 0.25, 0.8], [8.9, 0.15, 0.4], [44.95, 0.1, 0.4], [185.0, 0.18, 0.6], [216.42, 0.12, 0.6], [225.8, 0.12, 0.7], [229.2, 0.25, 0.8], [238.7, 0.2, 1.0], [271.3, 0.3, 1.0], [271.75, 0.4, 1.0], [272.35, 0.3, 1.0], [230.4, 0.12, 0.5]];
 let SPEED_P = null;
 function drawOverlay(t, s) { capG.clearRect(0, 0, W, H);
   // through-the-portal view (cave): dark oval mask with a sand-gold rim
-  if (sceneOf(t) === 'cave') { capG.save(); capG.fillStyle = 'rgba(10,6,4,0.92)'; capG.beginPath(); capG.rect(0, 0, W, H); capG.ellipse(W / 2, H * 0.47, W * 0.47, H * 0.36, 0, 0, 7, true); capG.fill('evenodd');
+  if (sceneOf(t) === 'cave') { capG.save(); capG.fillStyle = 'rgba(10,6,4,0.92)'; capG.beginPath(); capG.rect(0, 0, W, H); capG.moveTo(W / 2 + W * 0.47, H * 0.47); capG.ellipse(W / 2, H * 0.47, W * 0.47, H * 0.36, 0, 0, 7, true); capG.fill('evenodd');
     capG.strokeStyle = 'rgba(255,190,80,0.95)'; capG.lineWidth = W * 0.022; capG.beginPath(); capG.ellipse(W / 2, H * 0.47, W * 0.47, H * 0.36, 0, 0, 7); capG.stroke();
     for (let i = 0; i < 30; i++) { const a = i / 30 * 6.283 + t * 2.4; capG.fillStyle = 'rgba(255,215,140,0.9)'; capG.beginPath(); capG.arc(W / 2 + Math.cos(a) * W * (0.49 + 0.02 * Math.sin(t * 3 + i)), H * 0.47 + Math.sin(a) * H * (0.375 + 0.015 * Math.sin(t * 3 + i)), W * 0.006, 0, 7); capG.fill(); } capG.restore(); }
   // speed lines toward the subject
@@ -133,6 +134,6 @@ function drawOverlay(t, s) { capG.clearRect(0, 0, W, H);
   // flashes
   let fl = 0; for (const [a, w, k] of FLASH) fl = Math.max(fl, bump(t, a, w) * k); if (fl > 0.01) { capG.fillStyle = `rgba(255,236,190,${Math.min(1, fl)})`; capG.fillRect(0, 0, W, H); }
   // fades
-  const black = Math.max(t > 284.6 ? seg(t, 284.6, 285.6) : 0, 1 - seg(t, 0, 0.5), bump(t, 42.8, 0.12) * 0.9);
+  const black = Math.max(t > 296.6 ? seg(t, 296.6, 297.6) : 0, 1 - seg(t, 0, 0.5), bump(t, 42.8, 0.12) * 0.9);
   if (black > 0) { capG.fillStyle = `rgba(0,0,0,${Math.min(1, black)})`; capG.fillRect(0, 0, W, H); }
   capT.needsUpdate = true; }
