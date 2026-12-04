@@ -2,7 +2,11 @@
 
 Voices: NARRATOR = narrator + C's spoken lines (one voice) · DUNE = Dune (smooth, calm, smug → cruel)
 Leviathan, Evil Shadow, Hush and the fifth guardian have no spoken lines in this chapter.
-NARRATOR: 14 clips · DUNE: 13 clips · 27 clips total.
+NARRATOR: 14 clips · DUNE: 13 clips · 27 clips total (~770 spoken words).
+
+SPLIT FOR UPLOAD (each under 3 min):
+- PART 1 = clips 01–14 (~423 words, ~2:30 at 1.1x). Ends on Dune: "I take what I want." (C floating, fire gone = cliffhanger)
+- PART 2 = clips 15–27 (~347 words + 25 s wordless fight, ~2:35 at 1.1x).
 
 01 NARRATOR: [tired, tense] Five minutes left. I dropped to one knee. My flames flickered. Both swords faded. [gasping] "No... not yet..." [weak] I hit the ground. My fire went out. The fire bird slipped out of me, barely glowing. [tense] A portal opened above me. A sandy hand reached for the bird.
 02 DUNE: [laughs] Too easy.
