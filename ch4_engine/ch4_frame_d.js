@@ -76,7 +76,7 @@ function fallActors(t) { standing(heroF); const p = F0.clone().add(V(Math.sin(t 
 // ---------------- PALACE ----------------
 const Q4 = [V(-0.9, 1.2, 2.7), V(0.7, 1.2, -2.8), V(-2.9, 1.1, -0.3), V(2.9, 1.1, 0.3)].map(o => CX.clone().add(o)), Q4T = [108.1, 108.5, 109.0, 109.4];
 const P8 = Array.from({ length: 8 }, (_, i) => { const a = i / 8 * Math.PI * 2 + 0.2; return CX.clone().add(V(Math.sin(a) * 2.1, 0.6 + ((i * 3) % 4) * 0.5, Math.cos(a) * 2.1)); });
-const CL = [89.0, 93.7, 94.7, 95.2, 95.7, 96.1, 209.0, 212.5, 213.4, 214.2, 218.6, 220.8, 223.0];
+const CL = [89.0, 209.0, 212.5, 213.4, 214.2, 218.6, 220.8, 223.0];
 const clashP = h => mid(cPos(h), dPos(h)).add(V(0, 1.15, 0));
 const goldK = t => t >= 249.1 && t < 272.4 ? ez(t, 249.1, 250.6) : 0;
 const C_PH = [[206.6, 'stance'], [208.0, 'dash'], [208.9, 'lock'], [210.6, 'hop'], [211.1, 'stance'], [211.5, 'dash'], [211.9, 'hit'], [213.5, 'stance'], [214.2, 'spin'], [214.95, 'slide'], [215.5, 'stance'], [215.6, 'cast'], [216.3, 'stance'], [217.9, 'block'], [218.4, 'lock'], [219.3, 'spinup'], [220.6, 'stance'], [221.0, 'jump'], [221.7, 'hit'], [222.3, 'stance'], [223.9, 'dash'], [224.5, 'hit'], [225.8, 'flung'], [226.6, 'stance'], [226.8, 'cast'], [229.3, 'stance'], [231.0, 'spinup'], [233.5, 'stance'], [233.9, 'dash'], [234.6, 'block'], [236.4, 'raise'], [236.9, 'stance'], [237.1, 'hit'], [237.5, 'block'], [238.3, 'dash'], [238.6, 'lock'], [238.8, 'flung'], [239.6, 'pant']];
@@ -117,13 +117,13 @@ function palaceActors(t) {
     else if (t < 77.5) { pose = walkPose(t * 15, 0.55, 1, 1); pose.lean = leanTo(si, 0.3); ex = 'shout'; }
     else if (t < 88.4) { pose = armPose(GUARD(), si); ex = beat(t, [[77.5, 'determined'], [78.4, 'angry'], [83.3, 'determined'], [86.7, 'shock'], [87.7, 'determined']]); }
     else if (t < 101.4) { pose = armPose(GUARD(), si, 1.0 + 0.5 * Math.sin(keyAt(t, C_K)), 0.3); pose.lean = leanTo(si, 0.15 + 0.15 * (t > 98.6 ? 1 : 0));
-      if (t > 92.8 && t < 93.7) pose = blendP(pose, armPose(jumpPose(seg(t, 92.8, 93.7), 1), si, 2.0, 0.2), Math.sin(Math.PI * seg(t, 92.8, 93.7)));
+      if (t > 92.9 && t < 94.0) pose = blendP(pose, armPose(jumpPose(seg(t, 92.9, 94.0), 1), si, 2.0, 0.2), Math.sin(Math.PI * seg(t, 92.9, 94.0)));
       if (t > 98.6) { const w = walkPose(t * 9, 0.3, 1); pose.hip = w.hip; pose.knee = w.knee; }
       ex = beat(t, [[88.4, 'fierce'], [89.0, 'strain'], [92.0, 'determined'], [93.1, 'fierce'], [94.7, 'strain'], [95.2, 'fierce'], [97.2, 'strain'], [98.6, 'determined'], [100.0, 'grin']]); }
     else if (t < 109.9) { pose = armPose(GUARD(), si); ex = beat(t, [[101.4, 'grin'], [102.0, 'determined'], [103.0, 'shock'], [106.5, 'worried'], [108.1, 'shock']]); if (t > 106.5) look = camYaw(cp) + Math.sin(t * 3) * 0.8; }
     else if (t < 116.0) { pose = PZ({ sh: [-0.9, 0.9], el: [-1.9, 1.9], hip: [0.3, -0.3], knee: [-0.5, 0.5], dy: -0.06, lean: Math.sin(t * 11) * 0.05 }); ex = beat(t, [[109.9, 'shock'], [110.9, 'strain'], [115.6, 'weak']]); }
     else if (t < 120.5) { pose = blendP(PZ({ sh: [-0.9, 0.9], el: [-1.9, 1.9] }), KNEEL(), ez(t, 116, 117)); ex = 'weak'; }
-    else if (t < 154.6) { pose = blendP(KNEEL(), LYING(1), ez(t, 120.5, 122.0)); ex = beat(t, [[120.5, 'weak'], [122.0, 'closed'], [141.6, 'weak'], [146.1, 'sad'], [151.6, 'shock'], [152.9, 'strain'], [153.6, 'weak']]); }
+    else if (t < 154.6) { pose = blendP(KNEEL(), LYING(1), ez(t, 120.5, 122.0)); ex = beat(t, [[120.5, 'weak'], [122.0, 'closed'], [142.2, 'weak'], [146.1, 'sad'], [151.6, 'shock'], [152.9, 'strain'], [153.6, 'weak']]); }
     else if (t < 159.5) { pose = blendP(LYING(1), PZ({ sh: [-0.25, 0.25], el: [-0.3, 0.3], hip: [0.1, -0.1], knee: [-0.2, -0.2], roll: 0.1 }), ez(t, 154.6, 155.2)); ex = beat(t, [[154.6, 'weak'], [158.1, 'angry'], [158.7, 'fierce']]); }
     else if (t < 163.7) { pose = blendP(PZ({ sh: [-2.2, 2.2], el: [-0.2, 0.2], sy: 1.06 }), GUARD(), ez(t, 160.6, 161.6)); ex = t < 161 ? 'shout' : 'fierce'; }
     else if (t < 165.4) { pose = PZ({ sh: [-0.55, 0.55], el: [-1.75, 1.75], hip: [0.25, -0.25], knee: [-0.35, 0.35], dy: -0.04 }); ex = 'determined'; }
@@ -174,6 +174,10 @@ function palaceActors(t) {
   // 4 water portals + jets (106.5 - 117)
   if (t > 108.0 && t < 117.2) Q4.forEach((p, i) => { setPortal(i, p, 0.6, seg(t, Q4T[i], Q4T[i] + 0.3) * (1 - seg(t, 116.4, 117.0)), t); if (t > 109.9 && t < 116.0) { const k = ez(t, 109.9 + i * 0.12, 110.3 + i * 0.12) * (1 - ez(t, 115.4, 116.0)); if (k > 0.01) setJet(i, p, p.clone().lerp(cp.clone().add(V(0, 0.8, 0)), k), 0.55, t); } });
   if (t > 109.9 && t < 116) spray[0].update(t, () => ({ p: cp.clone().add(V(0, 0.8, 0)), v: V(0, 1.2, 0) }), { size: 0.25, spread: 0.6, life: 0.6 });
+  // USER: the flood comes from two big portals pouring water, not from nowhere
+  if (t > 120.1 && t < 124.4) { const op = seg(t, 120.15, 120.5) * (1 - seg(t, 123.6, 124.3)); [V(-3.2, 2.6, -2.6), V(3.4, 2.6, -2.4)].forEach((o, i) => { const pp = CX.clone().add(o); setPortal(4 + i, pp, 1.15, op, t);
+      const k = ez(t, 120.35 + i * 0.1, 120.75 + i * 0.1) * (1 - ez(t, 123.4, 124.0)); if (k > 0.01) setJet(4 + i, pp, pp.clone().lerp(CX.clone().add(V(o.x * 0.45, WL(t), o.z * 0.5)), k), 1.6, t);
+      if (k > 0.3) spray[i].update(t, () => ({ p: CX.clone().add(V(o.x * 0.45, WL(t) + 0.1, o.z * 0.5)), v: V(-o.x * 0.2, 1.4, 0.5) }), { size: 0.3, spread: 0.8, life: 0.7 }); }); }
   // water flood
   { const wl = WL(t); if (wl > 0.01) { water.visible = true; water.position.y = wl; water.material.map.offset.set(t * 0.04, t * 0.02); } }
   // Dune leaves / returns through portals, his ledge
@@ -202,11 +206,12 @@ function palaceActors(t) {
     tornFire.update(t, tb => { const a = tb * 23, y = ((tb * 3.7) % 1) * 4.2, r = 0.7 + y * 0.16; return { p: cp.clone().add(V(Math.cos(a) * r, y, Math.sin(a) * r)), v: V(-Math.sin(a) * 2, 0.5, Math.cos(a) * 2) }; }, { size: 0.3, rise: 0.6, spread: 0.1, life: 0.5, gain: 0.6 * g }); }
   // steam
   { let amt = 0, cen = cp.clone().add(V(0, 0.6, 0)), spr = 2.5;
-    if (t > 114 && t < 122) amt = ez(t, 114.7, 115.6) * (1 - ez(t, 119.5, 121.5));
+    if (t > 114 && t < 122) amt = ez(t, 114.7, 115.6) * (1 - ez(t, 119.3, 120.3));
     else if (t > 159.6 && t < 165) { amt = ez(t, 159.6, 160.2) * (1 - ez(t, 162.5, 165)); cen = CX.clone().add(V(0.8, 0.8, 0)); spr = 4; }
     else if (t > 170.3 && t < 175) { amt = ez(t, 170.3, 170.9) * (1 - ez(t, 173.0, 175)); cen = mid(cp, dp).add(V(-0.6, 0.9, 0)); spr = 2.6; }
     else if (t > 185.5 && t < 194.5) { amt = 0.85 * ez(t, 189.3, 189.9) - ez(t, 191.5, 194.5); cen = cp.clone().add(V(0, 0.8, 0)); spr = 2.2; }
     setSteam(cen, Math.max(0, amt), t, spr, 3); }
+  if (t >= 88.4 && t < 101.9) duelFX(t, cp, dp);
   if (t >= 206.6 && t < 243.6) fightFX(t, cp, dp); else if (t >= 243.6 && t < 271.25) flyStuck(t);
   // ================= GOLDEN: V slash, portal rush, trails -> rings -> explosion =================
   if (t > 244.9 && t < 249.6) [245, 245.6].forEach((h, i) => { if (t < h) return; const chest = RSTART.clone().add(V(0, 1.0, 0)); const toCam = camera.position.clone().sub(chest).setY(0).normalize();

@@ -42,8 +42,8 @@ function cPos(t) {
   if (t < 76.0) return C0.clone();
   if (t < 88.4) return C0.clone().lerp(DM.clone().add(V(-1.4, 0, 0)), easeOut(seg(t, 76.0, 77.5)));
   if (t < 89.0) return DM.clone().add(V(lerp(-1.4, -0.85, easeIn(seg(t, 88.4, 89.0))), 0, 0));
-  if (t < 98.6) return DM.clone().add(V(-0.85 + Math.sin(t * 9) * 0.03 * (t < 92 ? 1 : 0) - 0.12 * bump(t, 94.7, 0.12), arc(t, 92.9, 93.6, 0.7), 0));
-  if (t < 120.5) return DM.clone().add(V(lerp(-0.85, 0.7, easeIO(seg(t, 98.6, 101.4))) - 0.15 * bump(t, 112.9, 0.2), 0, 0));
+  if (t < 98.6) return DM.clone().add(V(-0.85 - 0.75 * ez(t, 89.3, 89.8) + 0.3 * ez(t, 96.6, 96.95), arc(t, 93.0, 93.95, 1.1), 0));
+  if (t < 120.5) return DM.clone().add(V(lerp(-1.3, 0.7, easeIO(seg(t, 98.6, 101.4))) - 0.15 * bump(t, 112.9, 0.2), 0, 0));
   if (t < 154.6) return CX.clone().add(V(0, WL(t) - 0.08 + Math.sin(t * 1.6) * 0.03, 0.3 * ez(t, 120.5, 124)));
   if (t < 159.5) return CX.clone().add(V(0, WLmax - 0.08 + 0.4 * easeOut(seg(t, 154.6, 155.4)), 0.3));
   if (t < 206.6) return CX.clone().add(V(0, lerp(WLmax + 0.32, 0.55, easeOut(seg(t, 159.5, 160.2))) * (1 - easeIO(seg(t, 160.4, 161.6))), 0.3 * (1 - ez(t, 160.4, 161.6))));
@@ -59,8 +59,8 @@ function dPos(t) {
   if (t < 63.0) return DPORT0.clone().lerp(D0, ez(t, 61.0, 63.0));
   if (t < 88.4) return D0.clone();
   if (t < 89.0) return D0.clone().lerp(DM.clone().add(V(0.85, 0, 0)), easeIn(seg(t, 88.4, 89.0)));
-  if (t < 98.6) return DM.clone().add(V(0.85 + Math.sin(t * 9) * 0.03 * (t < 92 ? 1 : 0) + 0.12 * bump(t, 93.75, 0.12) + 0.08 * bump(t, 95.2, 0.1) + 0.08 * bump(t, 96.1, 0.1), 0, 0));
-  if (t < 103.5) return DM.clone().add(V(lerp(0.85, 1.85, easeIO(seg(t, 98.6, 101.4))) + 0.75 * ez(t, 102.4, 103.4), 0, 0));
+  if (t < 98.6) return DM.clone().add(V(0.85 + 0.75 * ez(t, 89.3, 89.8) + 0.12 * bump(t, 94.75, 0.15) + 0.15 * bump(t, 97.05, 0.15), 0, 0));
+  if (t < 103.5) return DM.clone().add(V(1.6 + 0.35 * ez(t, 99.3, 99.6) + 0.35 * ez(t, 99.9, 100.2) + 0.3 * ez(t, 102.4, 103.4), 0, 0));   // one step, two steps
   if (t < 120.0) return DM.clone().add(V(2.6, 0, 0)).lerp(DM.clone().add(V(3.2, 0, -0.6)), ez(t, 118.8, 119.9));
   if (t < 154.6) return DH.clone().add(V(0, Math.sin(t * 1.3) * 0.04, 0));
   const grab = CX.clone().add(V(0.5, WLmax - 0.08 + 0.1, 0.32));
@@ -119,12 +119,13 @@ shot(106.4, 109.9, null, null, null, null, 60, 'whip', { orbit: { c: () => CX.cl
 shot(109.9, 112.8, CX.clone().add(V(3.4, 2.9, 5.6)), CX.clone().add(V(3.0, 2.7, 5.0)), () => CX.clone().add(V(0, 1.0, 0)), () => CX.clone().add(V(0, 1.0, 0)), 54, 'cut');
 shot(112.8, 116.2, null, null, null, null, 40, 'cut', { closeup: true, track: t => { const h = hd(t < 116 ? heroF : heroC); return { p: h.clone().add(V(0.35, 0.05, 1.15)), q: h }; } });
 shot(116.2, 118.8, null, null, null, null, 42, 'cut', { track: t => { const h = hd(heroC); return { p: h.clone().add(V(-0.45, 0.12, 1.25)), q: h }; } });
-shot(118.8, 121.5, DM.clone().add(V(1.6, 1.6, 7.0)), DM.clone().add(V(1.8, 1.55, 6.6)), () => mid(cPos(NOW).add(H1), dPos(NOW).add(H1)), () => mid(cPos(NOW).add(H1), DM.clone().add(V(3.2, 1, -0.6))), 50, 'cut');
-shot(121.5, 126.8, CX.clone().add(V(0.3, 5.2, 4.6)), CX.clone().add(V(0.4, 1.9, 3.2)), () => cPos(NOW).add(V(0, 0.15, 0.3)), () => cPos(NOW).add(V(0, 0.15, 0.3)), 50, 'whip');
+shot(118.8, 120.45, DM.clone().add(V(1.6, 1.6, 7.0)), DM.clone().add(V(1.8, 1.55, 6.6)), () => mid(cPos(NOW).add(H1), dPos(NOW).add(H1)), () => mid(cPos(NOW).add(H1), DM.clone().add(V(3.2, 1, -0.6))), 50, 'cut');
+shot(120.45, 122.7, CX.clone().add(V(0, 2.6, 9.0)), CX.clone().add(V(0, 2.9, 8.2)), CX.clone().add(V(0, 1.3, -1.6)), CX.clone().add(V(0, 1.2, -1.6)), 64, 'cut');   // USER: show the two big portals flooding the hall
+shot(122.7, 126.8, CX.clone().add(V(0.3, 5.2, 4.6)), CX.clone().add(V(0.4, 1.9, 3.2)), () => cPos(NOW).add(V(0, 0.15, 0.3)), () => cPos(NOW).add(V(0, 0.15, 0.3)), 50, 'whip');
 shot(126.8, 133.9, null, null, null, null, 48, 'cut', { orbit: { c: () => DH.clone().add(V(0, 0.9, 0)), r0: 3.3, r1: 2.9, a0: 0.35, a1: -0.45, y0: 2.7, y1: 2.35, look: () => hd(dune) } });
 shot(133.9, 141.5, DH.clone().add(V(-0.95, 0.15, 2.9)), DH.clone().add(V(-0.7, 0.15, 2.15)), () => hd(dune), () => hd(dune), 46, 'cut', { dutch: 0.18 });
-shot(141.5, 144.3, null, null, null, null, 44, 'cut', { closeup: true, track: t => { const h = hd(heroC); const k = seg(t, 141.5, 144.3); return { p: h.clone().add(V(0.25, 1.05 - 0.15 * k, 1.35 - 0.25 * k)), q: h.clone().add(V(0.25, 0, 0)) }; } });   // USER: eyes open = steady close-up, no spinning POV
-shot(144.3, 146.1, null, null, null, null, 50, 'cut', { track: t => { const h = hd(heroC), back = h.clone().sub(hd(dune)).setY(0).normalize(); const p0 = h.clone().addScaledVector(back, 0.75).add(V(0.35, 0.75, 0)); return { p: p0.lerp(LP, 0.4 * easeIn(seg(t, 144.6, 146.1))), q: mid(hd(dune), LP, 0.3 + 0.7 * ez(t, 144.3, 145.0)) }; } });
+shot(141.5, 144.3, null, null, null, null, 42, 'cut', { track: t => { const c = cPos(t), h = hd(heroC), m = mid(c, h).add(V(0, 0.15, 0)); const k = ez(t, 141.5, 144.3); return { p: m.clone().add(V(0.1, 0.8 + 0.1 * k, 4.2 - 1.2 * k)), q: m.clone().lerp(h, 0.3 * k) }; } });   // USER (v4): eyes open = calm side shot, full body, slow push to the face   // USER: eyes open = steady close-up, no spinning POV
+shot(144.3, 146.1, null, null, null, null, 50, 'cut', { track: t => { const c = cPos(t), back = c.clone().sub(DH).setY(0).normalize(); const p0 = c.clone().addScaledVector(back, 1.7).add(V(0.5, 1.6, 0)); return { p: p0.lerp(LP, 0.35 * easeIn(seg(t, 144.8, 146.1))), q: mid(hd(dune), LP, 0.3 + 0.7 * ez(t, 144.3, 145.2)) }; } });
 // cave (through the portal)
 shot(146.1, 151.5, atL(0.2, 1.6, 8.6), atL(0.1, 1.9, 7.0), atL(-0.5, 1.3, 0), () => mid(atL(-0.5, 1.3, 0), lv.head.getWorldPosition(V(0, 0, 0)), 0.55), 52, 'cut');
 shot(151.5, 154.6, null, null, null, null, 54, 'cut', { track: t => { const c = cPos(t).add(H1); return { p: mid(LP, c, 0.55).add(V(0.4, 0.45, 3.1)), q: mid(LP, c, 0.35 + 0.5 * ez(t, 151.6, 153.0)) }; } });

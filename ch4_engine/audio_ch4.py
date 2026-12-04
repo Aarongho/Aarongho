@@ -24,7 +24,7 @@ for m in re.finditer(r"shot\(([\d.]+),[^\n]*", src):
     if "'whip'" in m.group(0): place(sfx,whoosh(0.45,True,0.28),float(m.group(1))-0.25)
 ft=open('ch4_frame_a.js').read()
 IMP=[float(x) for x in re.search(r"const IMP = \[([^\]]*)\]",ft).group(1).split(',')]
-CL=[89.0,89.16,90.4,90.7,91.4,91.65,93.7,93.86,94.7,95.2,95.7,96.1,96.5,97.0,97.15,209.0,212.0,212.45,212.9,213.35,218.4,221.9,224.5,224.9,225.25,225.6,225.8,234.7,235.0,235.3,235.6,235.9,236.2,236.55,237.3,237.9,238.7]
+CL=[89.0,89.16,209.0,212.0,212.45,212.9,213.35,218.4,221.9,224.5,224.9,225.25,225.6,225.8,234.7,235.0,235.3,235.6,235.9,236.2,236.55,237.3,237.9,238.7]
 for c in CL: clang(c,0.26); place(sfx,whoosh(0.25,True,0.25),c-0.2)
 for c in IMP:
     if c not in CL: place(sfx,boom(0.45,1.2),c)
@@ -108,6 +108,20 @@ place(sfx,whoosh(0.5,True,0.35),236.55); place(sfx,glide(1400,500,0.9,0.05),236.
 for k in range(10): place(sfx,lpf(noise(0.15),600)*0.15*rng.random()*fenv(0.15,0.002,0.1),238.9+rng.random()*1.2)
 place(sfx,lpf(noise(4),400)*0.04*fenv(4,0.5,1),239.6)
 for s in np.arange(239.8,243.4,1.1): place(sfx,lpf(noise(0.45),900)*0.05*fenv(0.45,0.15,0.25),s)
+# ---- DUEL SKILLS (v4): one clash, then abilities
+place(sfx,whoosh(0.6,True,0.3),89.85); firebed(89.85,0.85,0.08); sandrush(89.95,0.8,0.1)
+for k in range(5): place(sfx,lpf(noise(0.12),900)*0.18*fenv(0.12,0.002,0.08),90.0+k*0.15)
+place(sfx,boom(0.6,1.4),90.7); crackle(90.7,0.9,0.1,50)
+place(sfx,whoosh(0.5,True,0.3),92.25); sandrush(92.3,0.8,0.12)
+for k in range(7): place(sfx,lpf(noise(0.12),900)*0.2*fenv(0.12,0.002,0.08),92.45+k*0.09)
+place(sfx,whoosh(0.6,True,0.33),92.95); place(sfx,whoosh(0.5,True,0.33),93.7); firebed(93.7,1.0,0.07)
+sandrush(94.2,0.5,0.14); place(sfx,boom(0.7,1.4),94.7); sandrush(95.0,0.6,0.08)
+for h in [95.2,95.7,96.1]: portal(h-0.2,0.14,0.4); place(sfx,whoosh(0.3,True,0.28),h); portal_close(h+0.36,0.12)
+place(sfx,boom(1.0,2.2),97.0); place(sfx,lpf(noise(1.2),300)*0.12*fenv(1.2,0.02,0.9),97.0)
+firebed(98.6,2.9,0.12); place(sfx,glide(150,500,2.6,0.05),98.7); hiss(98.9,2.3,0.06)
+for h in [99.4,100.0]: place(sfx,lpf(noise(0.25),500)*0.3*fenv(0.25,0.005,0.2),h)
+# ---- FLOOD from two big portals (120.15-124)
+portal(120.1,0.3,1.0); place(sfx,lpf(noise(3.8),900)*0.14*fenv(3.8,0.4,1.0),120.4); water(120.4,3.6,0.16)
 # ---- GOLDEN + RUSH 243.6-272.4: rising heroic
 for i,ch in enumerate([[62,66,69],[67,71,74],[64,67,71],[69,73,76]]*2):
     for m in ch: place(mus,pad(mt(m),3.4,0.035,0.4),243.8+i*3.3)

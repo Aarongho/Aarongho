@@ -64,7 +64,7 @@ function holdIn(c, obj, i, z = 0.3) { if (obj.parent !== c.arms[i].F) c.arms[i].
 const SWG = { grow: 0 };
 const DSW = { hand: 1 };
 // USER: sword clashes form an X. XCL = [time, C blade (0/1 katana, -1 spinner)]; blades aim at a shared cross point between the hands
-const XCL = [[89.0, 0], [89.16, 1], [90.4, 0], [90.7, 1], [91.4, 0], [91.65, 1], [93.7, 0], [93.86, 1], [94.7, 0], [95.2, 0], [95.7, 1], [96.1, 0], [96.5, 1], [97.0, 0], [97.15, 1]];
+const XCL = [[89.0, 0], [89.16, 1]];   // USER (v4): only ONE sword-vs-sword clash in the duel, the rest is skills
 function crossAt(t) { for (const [a, b] of (typeof XLOCK !== 'undefined' ? XLOCK : [])) if (t >= a - 0.1 && t < b) return { k: ez(t, a - 0.14, a - 0.02), i: -1, d: 0, h: a }; let best = null; for (const [h, i, dd] of XCL) { if (t < h - 0.16 || t > h + 0.3) continue; const k = ez(t, h - 0.14, h - 0.02) * (1 - ez(t, h + 0.1, h + 0.28)); if (!best || k > best.k) best = { k, i, d: dd || 0, h }; } return best && best.k > 0.01 ? best : null; }
 let XP = null;
 function weaponPost(t) {

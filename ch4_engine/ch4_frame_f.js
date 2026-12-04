@@ -52,7 +52,7 @@ function fightFX(t, cp, dp) {
     if (t > 214.9) spray[1].update(t, () => ({ p: shield, v: V(-toD * 0.5, 1.5, 0) }), { size: 0.25, spread: 0.6, life: 0.6 }); }
   // 2) fire crescent (215.7) explodes on Dune's sand wall (215.9 - 217.1)
   const wallP = dPos(215.9).add(V(-0.75, 0, 0)); sandWall.rotation.y = 0;
-  if (t > 215.8 && t < 217.2) { sandWall.visible = true; sandWall.position.copy(wallP).add(V(0, -1.75 * (1 - easeOut(seg(t, 215.85, 216.1))) - 1.8 * easeIn(seg(t, 216.55, 217.15)), 0)); sandWall.rotation.set(0, 0, Math.sin(t * 40) * 0.03 * bump(t, 216.42, 0.15)); }
+  if (t > 215.8 && t < 217.2) { sandWall.visible = true; sandWall.scale.setScalar(1); sandWall.position.copy(wallP).add(V(0, -1.75 * (1 - easeOut(seg(t, 215.85, 216.1))) - 1.8 * easeIn(seg(t, 216.55, 217.15)), 0)); sandWall.rotation.set(0, 0, Math.sin(t * 40) * 0.03 * bump(t, 216.42, 0.15)); }
   if (t > 215.7 && t < 216.5) { const u = seg(t, 215.72, 216.42); const p = cp.clone().add(V(0.4 * toD, 1.0, 0)).lerp(wallP.clone().add(V(-0.15, 1.0, 0)), easeIn(u)); setArc(7, p, -Math.PI / 2 * toD + Math.sin(t * 5) * 0.06, 0.6 + 0.7 * easeOut(Math.min(1, u * 2)), 1 - seg(t, 216.38, 216.48)); }
   if (t > 216.4 && t < 217.2) burstFire.update(t, tb => tb > 216.42 && tb < 216.75 ? { p: wallP.clone().add(V(-0.2, 0.4 + ((tb * 37) % 1) * 1.2, Math.sin(tb * 91) * 0.5)), v: V(-1.5, 1.6, Math.cos(tb * 53)) } : null, { size: 0.45, rise: 1.2, spread: 0.3, life: 0.6 });
   // 3) fire spin tornado (219.3 - 220.6) throws Dune
@@ -85,4 +85,36 @@ function fightFX(t, cp, dp) {
   flyStuck(t);
   // dust when landing / sliding
   if (t > 232.0 && t < 232.9) smokeQ.slice(0, 6).forEach((q, i) => { q.s.visible = true; const k = seg(t, 232.0, 232.9); q.s.position.copy(cp).add(V(Math.sin(i * 2.1) * 0.5 * (1 + k), 0.2 + k * 0.4, 0.2)); q.s.scale.setScalar(0.5 + k * 1.2); q.s.material.opacity = 0.45 * (1 - k); });
+}
+
+// ================= DUEL SKILLS (88.4 - 101.9) - USER: one sword clash only, then abilities =================
+// VO: CLANG(89.0) Fire against sand(90.2) Sparks everywhere(91.0) He swung low(92.2) I jumped(93.0) I slashed high(93.7) He blocked(94.6)
+//     Left Right Left(95.2/95.7/96.1) Every hit shook the palace(97.0) I pushed him back, one step two steps(98.6-101.4)
+function duelFX(t, cp, dp) {
+  const toD = Math.sign(dp.x - cp.x) || 1, Mm = h => mid(cPos(h), dPos(h)).add(V(0, 1.0, 0));
+  // a) fire crescent vs sand wave, they meet in the middle (90.7) -> sparks everywhere
+  if (t > 89.85 && t < 90.75) { const u = seg(t, 89.85, 90.7); setArc(7, cPos(89.85).add(V(0.4 * toD, 1.0, 0)).lerp(Mm(90.7), easeIn(u)), -Math.PI / 2 * toD, 0.5 + 0.6 * easeOut(Math.min(1, u * 2)), 1 - seg(t, 90.62, 90.72)); }
+  if (t > 89.9 && t < 91.0) { const a0 = dPos(89.9), a1 = Mm(90.7).setY(0); sandSpikes.forEach((m, k) => { if (k > 4) return; const h = bump(t, 90.0 + k * 0.15, 0.22); if (h < 0.02) return; m.visible = true; m.position.copy(a0.clone().lerp(a1, (k + 1) / 5)); m.position.y = -0.4 + 0.8 * h; m.scale.setScalar(0.8 + 0.3 * k / 4); }); }
+  if (t > 90.65 && t < 91.8) { const M = Mm(90.7); burstFire.update(t, tb => tb > 90.7 && tb < 91.0 ? { p: M.clone(), v: V(Math.sin(tb * 91) * 3, Math.cos(tb * 57) * 2 + 1.5, Math.sin(tb * 33) * 2) } : null, { size: 0.35, rise: 1.0, spread: 0.2, life: 0.55 });
+    sparks.update(t, tb => tb > 90.7 && tb < 91.5 ? { p: M.clone(), v: V(Math.sin(tb * 91) * 4, Math.cos(tb * 57) * 3 + 1.5, Math.sin(tb * 33) * 3) } : null, { size: 0.08, rise: -0.7, spread: 0.15, life: 0.45, drag: 1 }); }
+  // b) he swung low: sand spikes race along the floor to C (92.3), C jumps over them (93.0)
+  if (t > 92.25 && t < 93.6) { const u = seg(t, 92.3, 93.1); ripple.visible = u < 1; ripple.position.copy(dPos(92.3)).setY(0.05); ripple.scale.setScalar(0.3 + 2.4 * easeOut(u)); ripple.material.opacity = 0.7 * (1 - u);
+    const a0 = dPos(92.3), a1 = cPos(92.9).setY(0); sandSpikes.forEach((m, k) => { const h = bump(t, 92.45 + k * 0.09, 0.22); if (h < 0.02) return; m.visible = true; m.position.copy(a0.clone().lerp(a1, (k + 1) / 7.2)); m.position.y = -0.4 + 0.75 * h; m.scale.setScalar(0.8 + 0.4 * (k % 2)); }); }
+  // c) slashed high from the air -> Dune raises a sand wall, the crescent explodes on it (94.7)
+  const wallP = dPos(94.3).add(V(-0.6 * toD, 0, 0));
+  if (t > 93.7 && t < 94.75) { const u = seg(t, 93.7, 94.7); setArc(7, cPos(93.7).add(V(0.4 * toD, 1.1, 0)).lerp(wallP.clone().add(V(0, 1.1, 0)), easeIn(u)), -Math.PI / 2 * toD - 0.5 * toD, 0.6 + 0.6 * easeOut(Math.min(1, u * 2)), 1 - seg(t, 94.62, 94.72)); }
+  if (t > 94.2 && t < 95.6) { sandWall.visible = true; sandWall.scale.setScalar(0.8); sandWall.position.copy(wallP).add(V(0, -1.5 * (1 - easeOut(seg(t, 94.2, 94.45))) - 1.6 * easeIn(seg(t, 95.0, 95.55)), 0)); sandWall.rotation.set(0, 0, Math.sin(t * 40) * 0.03 * bump(t, 94.7, 0.15)); }
+  if (t > 94.65 && t < 95.4) burstFire.update(t, tb => tb > 94.7 && tb < 95.0 ? { p: wallP.clone().add(V(-0.2 * toD, 0.4 + ((tb * 37) % 1) * 1.0, Math.sin(tb * 91) * 0.4)), v: V(-1.5 * toD, 1.6, Math.cos(tb * 53)) } : null, { size: 0.4, rise: 1.2, spread: 0.3, life: 0.55 });
+  // d) left, right, left: three fire slashes, each swallowed by a portal Dune opens in front of him
+  [95.2, 95.7, 96.1].forEach((h, k) => { const pp = dPos(h).add(V(-0.75 * toD, k === 1 ? 0.55 : 1.45, k === 1 ? 0.25 : -0.1));
+    if (t > h - 0.25 && t < h + 0.6) setPortal(2 + (k % 2), pp, 0.5, seg(t, h - 0.2, h + 0.02) * (1 - seg(t, h + 0.38, h + 0.55)), t);
+    if (t > h && t < h + 0.36) { const u = seg(t, h, h + 0.34); setArc(6, cPos(h).add(V(0.4 * toD, k === 1 ? 0.7 : 1.3, 0)).lerp(pp, easeIn(u)), -Math.PI / 2 * toD + (k === 1 ? 0.6 : -0.6), 0.45 * (1 - 0.6 * seg(t, h + 0.26, h + 0.36)), 1 - seg(t, h + 0.28, h + 0.36)); } });
+  // e) every hit shook the whole palace: crossed swords slam, big shockwave (97.0)
+  if (t > 97.0 && t < 97.8) { const u = seg(t, 97.0, 97.7), cen = Mm(97.0).add(V(0, 0.15, 0)); [0, 1].forEach(i => { const m = boomRings[i]; m.visible = true; m.position.copy(cen); m.lookAt(camera.position); m.scale.setScalar(0.4 + (4 + i * 2.2) * easeOut(u)); m.material.opacity = 1 - u; });
+    ripple.visible = true; ripple.position.copy(cen).setY(0.05); ripple.scale.setScalar(0.5 + 4 * easeOut(u)); ripple.material.opacity = 0.7 * (1 - u); }
+  // f) I pushed him back: fire beam from both swords against Dune's sand shield, Dune slides one step, two steps
+  if (t > 98.6 && t < 101.6) { const g = ez(t, 98.65, 98.95) * (1 - ez(t, 101.2, 101.55)); const W = dp.clone().add(V(-0.55 * toD, 0, 0.1));
+    sandWall.visible = true; sandWall.scale.setScalar(0.62); sandWall.position.copy(W).add(V(0, -1.2 * (1 - easeOut(seg(t, 98.6, 98.85))) - 1.3 * easeIn(seg(t, 101.1, 101.6)), 0));
+    if (g > 0.02) { const a = cp.clone().add(V(0.45 * toD, 1.0, 0.05)), M = W.clone().add(V(-0.1 * toD, 0.95, 0)); const m = trailMs[0]; setBeam(m, a, a.clone().lerp(M, g)); m.material.opacity = 0.95; m.children[0].material.opacity = 0.4; m.scale.x = m.scale.z = 2.0 + 0.3 * Math.sin(t * 30);
+      sparks.update(t, tb => tb > 98.9 && tb < 101.2 ? { p: M.clone(), v: V(-toD * 2 + Math.sin(tb * 91), Math.cos(tb * 57) * 2 + 1, Math.sin(tb * 33) * 2) } : null, { size: 0.08, rise: -0.6, spread: 0.1, life: 0.35, drag: 1 }); } }
 }
