@@ -1,12 +1,39 @@
 # Earth Guardian — Chapter 4: "Fire vs Sand & Water" (script v1)
 
 Cast: C (narrator "I"), Dune (sand + stolen water power), Leviathan (water deity, a chained sea serpent seen through a portal), the rhino (Earth deity, trapped in the hourglass), Evil Shadow, the fifth guardian (black silhouette, white eyes), Hush. Mirra is absent from the final meeting.
-Estimated length is about 3:40: roughly 3:15 of VO plus about 25 s of wordless fight.
+Estimated length is about 4:30: roughly 4:05 of VO plus about 25 s of wordless fight.
 Fight camera follows `references/fight_camera.md`: wide establishing shot, eyes cut-in, tracking, orbit on clashes, impact frames + hit-stop + shake, smears, and the 180° rule (C left, Dune right).
 
 ## VO script (for ElevenLabs)
 
 ```
+Five minutes left.
+
+I dropped to one knee. My flames flickered. Both swords faded.
+[gasping] "No... not yet..."
+I hit the ground. My fire went out. The fire bird slipped out of me, barely glowing.
+
+A portal opened above me. A sandy hand reached for the bird.
+[laughs] "Too easy."
+Exactly what I wanted.
+[whispers] "Gotcha."
+I grabbed his wrist, yanked him out, and threw him. Dune flew across the quarry and crashed into the rocks. The fire bird shot back into me. We were one again.
+
+[shouting] "FIRE SLASH!"
+The rocks exploded. Smoke everywhere. Then Dune stepped out. His cloak was burning. And he wasn't smiling anymore.
+[angry] "You little—"
+He slammed the ground. The whole quarry turned to sand. A giant portal opened under my feet. No time to run.
+It swallowed me whole.
+
+I fell. And fell.
+Then I landed on a floor... on the ceiling.
+A sandstone palace. Stairs into walls. Doors onto the sky. Rooms turning like a puzzle box. Sand falling upward.
+And in the center, a giant hourglass. Inside, asleep, the rhino. The sand was burying him.
+
+[menacing] "Welcome to my home, little guardian. Every door here is mine. And when that hourglass runs out... so does your friend."
+
+Three minutes left.
+
 [menacing] "So... let's see if you can save your little rhino, guardian."
 The hourglass sank into a portal. Gone.
 
@@ -106,6 +133,20 @@ The camera NEVER stops. Fight beats use fight_camera.md. C is always on the LEFT
 
 | # | Line / beat | Set | Camera | Expressions |
 |---|---|---|---|---|
+| A1 | "Five minutes left." / drops to one knee, swords fade | Quarry (from Ch3, dusk, rocks, dozer) | Wide establishing shot (C left), then a slow push-in on C | C exhausted, straining |
+| A2 | "No... not yet..." / hits the ground, the fire bird slips out | Quarry | Low ground-level shot; the bird rises from C's chest, dim | C gasping, eyes half-closed |
+| A3 | Portal above, sandy hand reaches for the bird | Quarry | Tilt up to the portal (looking up from C), the hand comes down | Dune unseen, then laughing; C faking weakness |
+| A4 | "Too easy." / "Exactly what I wanted." / "Gotcha." | Quarry | Eyes cut-in on C: the eyes snap open, smirk | C sly smirk |
+| A5 | Grabs the wrist, yanks, throws; Dune crashes into the rocks | Quarry | Tracking with the throw, impact frame + shake on the crash, wide (C left, Dune right) | C fierce; Dune shocked |
+| A6 | Fire bird shoots back into C | Quarry | Orbit around C as the bird merges (visible bird → merge, like Ch3) | C determined, flames reignite |
+| A7 | "FIRE SLASH!" / rocks explode | Quarry | Foreshortened slash toward the lens, then wide on the explosion + shake | C shouting |
+| A8 | Dune steps out, cloak burning, not smiling | Quarry | Smoke clears, low angle push-in on Dune | Dune angry, cloak edges burning |
+| A9 | "You little—" / slams ground, quarry turns to sand | Quarry | Shake + high wide shot showing the ground turning to sand in a ripple | Dune rage; C alarmed |
+| A10 | Giant portal under C, swallowed whole | Quarry | Top-down: the portal opens under C, the camera drops in with him | C shocked, falling |
+| A11 | "I fell. And fell." | Void tunnel of falling sand | Camera falls with C, slow spin, sand streaks | C scared, flailing |
+| A12 | Lands on a floor on the ceiling; the palace reveal | Upside-down sandstone palace (Escher-like: stairs into walls, doors onto the sky, rotating rooms, sand falling upward) | Camera rolls 180° as C lands, then a big crane/orbit reveal of the impossible palace | C stunned, looking around |
+| A13 | Giant hourglass in the centre, rhino asleep, sand burying him | Palace centre | Push-in on the hourglass, then a close shot of the sleeping rhino | C worried; rhino asleep |
+| A14 | "Welcome to my home…" / "Three minutes left." | Palace | Dune appears in a doorway on a wall (sideways gravity), slow orbit; quick push on C at "Three minutes left" | Dune menacing smile; C determined |
 | 1 | "So... let's see if you can save…" | Sand palace throne hall (sandstone pillars, arches, doors, ceiling murals, torches, rugs) | Low push-in on Dune, the hourglass with the rhino beside him | Dune smug; C angry, determined |
 | 2 | Hourglass sinks into portal | Hall floor | Tilt down, following the hourglass into the floor portal | C shocked |
 | 3 | "Give him back!" / I charged | Hall | Eyes cut-in on C, then a tracking dash with background streaks | C furious, shouting |
