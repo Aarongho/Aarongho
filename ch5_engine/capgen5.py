@@ -13,7 +13,7 @@ for i,w in enumerate(WORDS):
 if cur: groups.append(cur)
 def group_at(t):
     for k,g in enumerate(groups):
-        end = WORDS[groups[k+1][0]]['s']-0.05 if k+1<len(groups) else WORDS[g[-1]]['e']+0.6
+        end = min(WORDS[groups[k+1][0]]['s']-0.05, WORDS[g[-1]]['e']+0.8) if k+1<len(groups) else WORDS[g[-1]]['e']+0.6   # v2: never linger through a fight
         if WORDS[g[0]]['s']-0.05 <= t < end: return g
     return None
 def render(t, fontname, upper=True):

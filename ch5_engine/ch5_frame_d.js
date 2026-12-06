@@ -136,6 +136,7 @@ function villageActors(t) {
     if (t > 170.85 && t < 172.9) { pose = PZ({ hip: [0.5, -0.4], knee: [-0.7, 0.5], dy: -0.1, sh: [-1.4, 1.4], el: [-0.3, 0.3], lean: -0.15 }); ex = t > 172.0 ? 'shock' : 'strain'; }
     if (t > 172.9 && t < 174.3) { pose = FALLP(t); ex = 'shock'; }
     if (t >= 174.3) { pose = blendP(KNEEL(), idlePose(t, 2), ez(t, 174.8, 175.3)); ex = 'angry'; if (t > 175.4) { pose.sh = [-2.0, 2.0]; pose.el = [-2.2, 2.2]; } if (t > 175.8) { pose.lean = -0.25 * ez(t, 175.8, 176.6); pose.sy = 1 + 0.06 * Math.sin(t * 25) * seg(t, 176, 177.6); ex = 'strain'; } }
+    pose = castH(pose, t);
     actor(hush, hp, t, { pose, look, ex, pitch }); hushFace(t, ex);
     if (t > 173.9 && t < 174.35) hush.root.visible = false;
     hushRingsOn(t, ez(t, 148.6, 148.9) * (1 - ez(t, 150.8, 151.1)));
@@ -173,6 +174,7 @@ function villageActors(t) {
       if (t > 236.4 && t < 238.2) pose = jumpPose(0.5, 1); if (t > 239.6 && t < 241) pose = PANT(t); if (t > 243.36 && t < 254.7) pose = STANCE(t); if (t > 248.8 && t < 254.7) { pose.sh[si.w] = sg(si.w) * 1.6; pose.el[si.w] = 0; pose.sh[si.o] = sg(si.o) * 1.5; pose.el[si.o] = 0; }
       if (t > 230.25 && t < 231.0) { pose = PZ({ hip: [0.6, -0.5], knee: [-0.9, 0.6], dy: -0.15, lean: -0.15 }); armPose(pose, si, 1.2, 1.2); }
       if (t > 256.5) { pose = idlePose(t, 1); look = yawFace(cp, f2(3.4)); } }
+    if (t > 148.9 && t < 246.3) pose = castC(pose, t, si);
     standing(C); actor(C, cp, ht(t), { pose, look, ex }); talk(C, 'ARGO', t); if (C === heroL) { heroL.legs.forEach(L => L.visible = false); heroL.tail.rotation.z = Math.sin(t * 3) * 0.08; } if (C === heroC) phone.visible = false;
     SUBJ = C; }
   // weapons
@@ -226,6 +228,7 @@ function villageActors(t) {
     if (t > 239.6 && t < 241) { o.jaw = 0.4 + 0.2 * Math.abs(Math.sin(t * 6)); o.crouch = 0.25; }
     if (t > 241 && t < 243.4) { o.headPitch = -0.35; o.jaw = 0.9; o.crouch = 0.2; }
     if (t > 246.2 && t < 254.7) { o.jaw = 0.95; o.crouch = 0.45; o.headPitch = 0.05; }
+    castW(o, t);
     wolfPose(wolf, ht(t), o); SUBJ = SUBJ || null; }
   const WM = () => wolfMouth(t), CH = () => cH(t).add(V(0, 0.2, 0));
   // wind bullets vs tidal shield (fight 2)

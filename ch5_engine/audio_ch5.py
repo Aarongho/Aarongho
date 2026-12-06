@@ -1,4 +1,4 @@
-import numpy as np, wave, re
+import json, numpy as np, wave, re
 exec(open('audio_example_gravity.py').read().split("mus=np.zeros(N)")[0].replace("DUR=70.4","DUR=262.3").replace("rd('vo44.wav')","rd('ch5/vo.wav')"))
 mus=np.zeros(N); sfx=np.zeros(N)
 def noise(d): return rng.standard_normal(int(d*SR))
@@ -88,7 +88,28 @@ def groove(t0,t1,amp=1.0,b8=beat):
         if k%4==0: place(mus,kick(0.34*amp),b)
         if k%4==2: place(mus,snare(0.17*amp),b)
         place(mus,hat(0.03*amp),b); k+=1; b=t0+k*b8/2
-groove(147.0,174.3,0.85); groove(187.0,208.3,1.0,60/150); groove(219.6,246.1,1.0,60/150); groove(246.1,254.6,1.2,60/165)
+
+# ---- v2 USER: fights sound like a WAR of skills: taiko + low strings ostinato + brass swells (no pop pluck groove)
+def taiko(a=0.5,f=70,d=0.7):
+    n=int(d*SR); x=np.arange(n)/SR; b=np.sin(2*np.pi*(f*1.6*np.exp(-x*9)+f)*x)*np.exp(-x*5.5); sk=lpf(rng.standard_normal(n),900)*np.exp(-x*30)*0.5; return a*(b+sk)
+def brass(f,d,a):
+    n=int(d*SR); x=np.arange(n)/SR; s=sum(np.sin(2*np.pi*f*k*x*(1+0.002*np.sin(5*x)))/k**0.9 for k in range(1,10)); e=np.minimum(1,x/0.25)*np.clip((d-x)/0.4,0,1); return a*lpf(s*e,1400)
+def strings(f,d,a):
+    n=int(d*SR); x=np.arange(n)/SR; s=sum(np.sin(2*np.pi*f*k*x)/k for k in range(1,12)); e=np.minimum(1,x/0.008)*np.exp(-x*6); return a*lpf(s,1800)*e
+BPROG=[[50,53,57],[46,50,53],[48,51,55],[45,49,52]]
+def battle(t0,t1,amp=1.0,bpm=150):
+    b8=60/bpm/2; k=0
+    while t0+k*b8<t1:
+        tb=t0+k*b8; bar=int(k/16)%4; ch=BPROG[bar]
+        place(mus,strings(mt(ch[0]-12+(12 if k%4==2 else 0)),b8*0.95,0.05*amp),tb)
+        if k%8 in (0,3,6): place(mus,taiko(0.42*amp,62),tb)
+        if k%16 in (4,12): place(mus,taiko(0.32*amp,95,0.5),tb)
+        if k%2==1: place(mus,taiko(0.07*amp,180,0.15),tb)
+        if k%16==0:
+            for m in ch: place(mus,brass(mt(m),b8*15,0.022*amp),tb)
+        k+=1
+battle(147.0,174.3,0.9,148); battle(187.0,208.3,1.0,152); battle(219.6,246.1,1.05,152); battle(246.1,254.6,1.25,164)
+
 for c in [149.2,149.75,150.3,223.2,223.75,224.25,238.9]: clang(c,0.25)
 wave_s(151.4,0.15); water(152.3,2.4,0.16); hiss(152.3,2.3,0.07); place(sfx,boom(0.7,1.4),154.6)
 wave_s(155.5,0.2); water(156.55,1.5,0.1); place(sfx,lpf(noise(0.4),900)*0.2*fenv(0.4,0.005,0.3),156.95)
@@ -137,6 +158,33 @@ place(sfx,glide(200,1800,3.8,0.06),250.8); place(sfx,boom(1.6,4.0),254.67); plac
 for k in range(4): chime(256.8+k*1.1,0.03)
 for i,ch in enumerate([[60,64,67],[65,69,72],[62,65,69],[67,71,74]]):
     for m in ch: place(mus,pad(mt(m),2.6,0.03,0.6),256.8+i*1.25)
+
+# ---- v2: SFX for every skill volley (ch5_barrage_data.js) + wolf roars instead of spoken skill names
+BAR=json.loads(open('ch5_barrage_data.js').read().split('=',1)[1].strip().rstrip(';'))
+def splash(t0,a): place(sfx,hpf(noise(0.45),1200)*a*fenv(0.45,0.003,0.38),t0); place(sfx,lpf(noise(0.25),400)*a*0.8*fenv(0.25,0.002,0.2),t0); place(sfx,glide(420,160,0.18,a*0.25),t0)
+def crunch(t0,a):
+    for k in range(5): place(sfx,lpf(noise(0.08),1500)*a*rng.uniform(0.4,1)*fenv(0.08,0.001,0.07),t0+k*0.025)
+    place(sfx,boom(a*0.9,0.6),t0)
+def windhit(t0,a): place(sfx,hpf(noise(0.06),2500)*a*1.2*fenv(0.06,0.001,0.05),t0); place(sfx,lpf(hpf(noise(0.35),500),3000)*a*fenv(0.35,0.005,0.3),t0)
+def wub(t0,a,d=0.32):
+    n=int(d*SR); x=np.arange(n)/SR; place(sfx,a*np.sin(2*np.pi*(95-40*x/d)*x)*(0.6+0.4*np.sin(2*np.pi*22*x))*fenv(d,0.01,0.15),t0); place(sfx,pluck(620,0.3,a*0.25,0.2),t0)
+for v in BAR:
+    t0,hit,k=v['t0'],v['t0']+v['d'],v['kind']; cl=v['mode']=='clash'; a=0.16
+    if k=='water': place(sfx,lpf(hpf(noise(v['d']+0.05),500),2600)*0.09*fenv(v['d']+0.05,0.01,0.1),t0); place(sfx,glide(300,520,0.12,0.05),t0)
+    elif k=='stone': place(sfx,lpf(noise(v['d']+0.05),700)*0.12*fenv(v['d']+0.05,0.02,0.1),t0)
+    elif k=='wind': place(sfx,whoosh(v['d']+0.08,True,0.16),t0)
+    else: wub(t0,0.12)
+    if cl and v['who']!='c': continue
+    if cl: place(sfx,boom(0.55,1.0),hit); place(sfx,hpf(noise(0.1),2000)*0.18*fenv(0.1,0.001,0.08),hit)
+    if k=='water': splash(hit,a)
+    elif k=='stone': crunch(hit,a)
+    elif k=='wind': windhit(hit,a)
+    else: place(sfx,boom(0.35,0.7),hit)
+def wroar(t0,d=1.4,amp=0.3):
+    n=int(d*SR); x=np.arange(n)/SR; f=150*np.exp(-x*0.6)*(1+0.03*np.sin(2*np.pi*6*x)); ph=2*np.pi*np.cumsum(f)/SR
+    s=sum(np.sin(k*ph)/k for k in range(1,14))*(0.7+0.3*np.sin(2*np.pi*31*x)); g=lpf(s,1100)+lpf(rng.standard_normal(n),700)*0.8
+    place(sfx,amp*g*fenv(d,0.06,0.5)/3,t0)
+for r in [187.65,194.64,201.14,225.81,232.63,246.19]: wroar(r,1.3,0.32)
 musr=reverb(mus,1.8,0.25); sfxr=reverb(sfx,1.0,0.15)
 venv=lpf(np.abs(vo),8)*3; venv=np.clip(venv/0.05,0,1)
 quiet=1-0.85*((t>122.9)&(t<128.4)) - 0.5*((t>255.0)&(t<256.8))

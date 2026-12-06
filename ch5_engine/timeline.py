@@ -23,7 +23,7 @@ def snap(k,s,e):
 def seg(n):
     x=L[n]
     if x['file'] is None:
-        w=x['text'].strip('"!.').lower(); a=load(f'ch5/hush/hush_{w}.wav'); return a,x
+        w=x['text'].strip('"!.').lower(); a0=load(f'ch5/hush/hush_{w}.wav'); a=load(f'ch5/hush2/hush_{w}.wav')[:len(a0)].copy(); f=int(0.06*SR); a[-f:]*=np.linspace(1,0,f); return a,x   # v2: deeper echoing whisper, same length
     s,e=snap(x['file'],x['s'],x['e']); a=AUD[x['file']][int(s*SR):int(e*SR)].copy()
     f=int(0.01*SR); a[:f]*=np.linspace(0,1,f); a[-f:]*=np.linspace(1,0,f); return a,x
 # sequence: ('L', line, gap_after, event) | ('B', seconds, event)
@@ -43,12 +43,15 @@ P2=[('L',26,.15,'gate'),('L',27,.9,'fall'),('L',28,.9,'break'),('L',29,.2,'hey')
     ('B',1.9,'noflinch'),('B',1.7,'axeclaw'),('L',54,.1,'tsunami'),('L',55,1.4,'bullet2'),('B',1.4,'kick'),('L',56,.1,'stonerain'),('L',57,1.4,'gale2'),
     ('B',1.8,'aircatch'),('L',58,1.8,'tidalaxe'),('B',2.4,'suck'),('B',2.8,'stance'),('L',59,.1,'burst'),('L',60,.2,'dragon'),
     ('B',4.0,'push'),('B',0.9,'boom'),('B',1.2,'silence'),('B',5.0,'sleep'),('B',0,'END')]
+DROP={35,37,38,40,42,45,46,47,48,49,50,51,54,55,56,57,58,59,60}
 T={}; words=[]; t=0.0; clips=[]
 def run(seq):
     global t
     for it in seq:
         if it[0]=='B': T[it[2]]=round(t,3); t+=it[1]; continue
-        _,n,gap,ev=it; a,x=seg(n); d=len(a)/SR; T[ev]=round(t,3); T[ev+'_e']=round(t+d,3); clips.append((t,a,x['who']))
+        _,n,gap,ev=it; a,x=seg(n); d=len(a)/SR; T[ev]=round(t,3); T[ev+'_e']=round(t+d,3)
+        if n in DROP: t+=d+gap; continue   # v2: skill names are not spoken (action + SFX only)
+        clips.append((t,a,x['who']))
         ws=re.findall(r"[A-Za-z0-9'\-]+[^\sA-Za-z0-9]*",x['text']); wt=[len(re.sub(r'[^A-Za-z]','',w))+1.5 for w in ws]; tot=sum(wt); c=t+0.03; span=d-0.08
         skill= x['text'].strip('"').rstrip('!').istitle() and len(ws)<=3 and n>=33 or x['text'].upper()==x['text']
         for w,k in zip(ws,wt): words.append({'w':w.strip(),'s':round(c,2),'e':round(c+span*k/tot,2),'line':n,'who':x['who'],'skill':bool(skill)}); c+=span*k/tot

@@ -38,12 +38,12 @@ function frame(t) { NOW = t; const sc = sceneOf(t), s = curShot(t), look = lookO
   camera.position.copy(cp); camera.position.x += Math.sin(t * 1.3) * 0.015; camera.position.y += Math.sin(t * 1.9) * 0.01;
   camera.fov = s.fov; camera.up.set(0, 1, 0); camera.updateProjectionMatrix();
   const th = ht(t);
-  if (sc === 'hall') hallActors(th); else if (sc === 'explain') explainActors(th); else if (sc === 'hill') hillActors(th); else if (sc === 'dojo') dojoActors(th); else if (sc === 'ruins') ruinsActors(th); else villageActors(th);
+  if (sc === 'hall') hallActors(th); else if (sc === 'explain') explainActors(th); else if (sc === 'hill') hillActors(th); else if (sc === 'dojo') dojoActors(th); else if (sc === 'ruins') ruinsActors(th); else { villageActors(th); barrageFX(th); }
   if (s.track) ct = s.track(t).q; else if (s.orbit) ct = s.orbit.look ? s.orbit.look() : s.orbit.c(); else ct = ev(s.q0, t).lerp(ev(s.q1, t), u);
   // village: hide houses/props between the camera and the action
   if (villageG.visible) { const fw = ct.clone().sub(camera.position), L = fw.length(); fw.normalize(); villageG.children.forEach(m => { if (m.userData.keep === undefined) { const g = m.geometry; m.userData.keep = !!(g && (['CircleGeometry', 'PlaneGeometry'].includes(g.type) || (g.parameters && (g.parameters.radius >= 10 || g.parameters.radiusBottom >= 10 || g.parameters.height >= 15)))) || m.isSprite; m.userData.big = !!houses.find(h => h.g === m) || m.children.length > 20; }
     if (m.userData.keep) return; const wp = m.getWorldPosition(V(0, 0, 0)); if (m.userData.big) wp.y += 1.5; const dv = wp.clone().sub(camera.position), dd = dv.dot(fw); const hz = dv.clone().setY(0).length(); m.visible = !((dd > -1.6 && dd < L - 0.8 && dv.clone().addScaledVector(fw, -dd).length() < (m.userData.big ? 2.8 : 1.4)) || hz < (m.userData.big ? 4.2 : 2.6)); });
-    villagers.forEach(c => { if (!c.root.visible) return; const dv = c.root.position.clone().add(V(0, 0.8, 0)).sub(camera.position), dd = dv.dot(fw); if (dd > -0.5 && dd < L - 1.2 && dv.clone().addScaledVector(fw, -dd).length() < 0.9 || dv.length() < 2.2) c.root.visible = false; }); }
+    villagers.forEach(c => { if (!c.root.visible) return; const dv = c.root.position.clone().add(V(0, 0.8, 0)).sub(camera.position), dd = dv.dot(fw); if (dd > -0.5 && dd < L - 1.2 && dv.clone().addScaledVector(fw, -dd).length() < 1.3 || dv.length() < 4.0) c.root.visible = false; }); }
   camera.lookAt(ct);
   const dutch = typeof s.dutch === 'function' ? s.dutch(t) : (s.dutch || 0); camera.rotateZ(dutch + Math.sin(t * 0.7) * 0.01);
   const shk = shakeAt(t); camera.rotateZ(Math.sin(t * 47) * 0.012 * shk); camera.rotateX(Math.sin(t * 39) * 0.01 * shk); camera.rotateY(Math.sin(t * 31) * 0.006 * shk);
@@ -70,3 +70,4 @@ function vStreaksSafe() { return typeof vStreaks !== 'undefined' ? vStreaks : []
 let LASTI = -9; window.renderFrame = (i) => { if (i !== LASTI + 1) frame(i / 30); frame(i / 30); LASTI = i; return renderer.domElement.toDataURL('image/jpeg', 0.93); };
 window.READY = true;
 window.__dbg = () => JSON.stringify({ cam: camera.position.toArray().map(v => +v.toFixed(1)), c: cPosV(NOW).toArray().map(v => +v.toFixed(1)), h: hushPosV(NOW).toArray().map(v => +v.toFixed(1)), w: wolfPos(NOW).toArray().map(v => +v.toFixed(1)), vis: [heroL.root.visible, hush.root.visible, wolf.visible, heroL.root.position.toArray().map(v => +v.toFixed(1))], sh: [curShot(NOW).t0, curShot(NOW).t1] });
+window.__eval = s => eval(s);

@@ -137,3 +137,6 @@ function tintSystem(n, life = 0.6, size = 0.2, col = [1, 1, 1], add = true) {
   return { update(t, emit, o = {}) { const L = o.life || life, S = o.size || size; sp.forEach(q => { const age = ((t - q.off) % L + L) % L, tb = t - age, e = emit(tb); if (!e) { q.m.visible = false; return; } q.m.visible = true; const u = age / L;
         q.m.position.copy(e.p).addScaledVector(e.v || V3n(0, 0, 0), age).addScaledVector(q.j, (o.spread ?? 0.5) * age * 2).add(V3n(0, (o.rise ?? 0) * age - (o.grav || 0) * age * age, 0)); q.m.material.opacity = (o.op ?? 0.9) * Math.pow(1 - u, 0.8) * Math.min(1, u * 10); q.m.scale.setScalar(S * (0.6 + u * (o.grow ?? 1.4))); if (o.col) q.m.material.color.setRGB(...o.col); }); },
     hide() { sp.forEach(q => q.m.visible = false); } }; }
+// v2 USER: Hush wears a HOODIE (not a robe) and has legs -> drop the ch3 robe panel, add a hoodie pocket + drawstrings
+{ const kids = hush.body.children; const robe = kids[kids.length - 1]; robe.visible = false; robe.userData.robe = true;
+  [-0.07, 0.07].forEach(x => hush.body.add(ip([V2(x - 0.012, 1.02), V2(x + 0.012, 1.02), V2(x + 0.012, 0.8), V2(x - 0.012, 0.8)], 0xd8f4ef, 0.03, hush, 0.004))); }
