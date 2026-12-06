@@ -1,112 +1,110 @@
-# Earth Guardian — Chapter 5: "Not a Sound" (script v1)
+# Earth Guardian — Chapter 5: "Hush" (the user's script, v2) — about 5:30, vertical 9:16
 
-Cast: C (narrator "I"), Hush (sound; hooded girl, eyes always closed, only ever whispers), Evil Shadow, Zephyr (the Wind Deity: a tiny cloud fox with a swirl tail, trapped in a glass jar), the rhino (Earth deity), the Fire Bird, Leviathan (water deity).
-Target: about 430 words of VO, so the video stays under 3:00.
+Replaces my draft v1 ("Not a Sound"). The story, lines and fights are the user's own. Follow the recorded voice exactly.
 
-## VO script (for ElevenLabs)
+## Cast and new designs
+- **ARGO** = C (MC + narrator), same voice (Mike).
+- **EVIL SHADOW** (Branok): on a throne in his dark castle.
+- **DUNE** (Edward): lost in Ch4, turned to stone here.
+- **MASTER** (Eldrin): new. An old teacher at a dojo in a village.
+- **HUSH**: Evil Shadow's strongest warrior and bodyguard; he almost never speaks.
+  - Design: long dark coat, silver hair, a mouth mask whose slit glows lavender.
+  - Power: his voice leaves his mouth as a visible lavender sound wave, and whatever he says happens to whatever it hits.
+  - The Ch4 tower shot showed Hush as a teal hooded kid; this design replaces it.
+- **PRIMORDIAL WOLF** (Dalton): a giant werewolf standing on two legs.
+  - Design: dark navy fur, cream mane, glowing red-orange lava veins, chains, black claws, red roaring mouth.
+  - It is really the Wind Deity, controlled by Evil Shadow's orb.
+  - At the end it becomes a tiny sleeping spirit wolf.
+- **LEVIATHAN FORM**: merman C with a teal fish tail, ear fins and scale armor, holding a water trident, floating on a water current.
+- **TIDE-STONE FORM** (Rhino + Leviathan unified): stone armor with water running through the cracks, a finned rhino-horn helmet, and a big stone axe with a spinning water blade.
 
-```
-Leviathan was too weak to fight. So I took him home. To the sea.
-He slid into the waves... then turned back.
-And he left a single glowing drop of water in my hand.
-One wave. Whenever I need it.
+## New sets
+- Evil Shadow's dark castle throne room.
+- The hill outside the town, with the big rock they hide behind.
+- The dojo: a wooden hall with a training yard.
+- The village (Part 2): a gate, watchtower, bridge, rooftops and a well, full of villagers who run and later watch.
 
-Far away, in the tower, Evil Shadow didn't even look up.
-[cold] "Dune failed. Mirra is... busy."
-"Hush. It's your turn."
-The hooded girl bowed. She never opened her eyes. She never spoke above a whisper.
-[cold] "And Hush... don't forget who's holding the wind."
-Behind him, in a glass jar, a tiny fox made of clouds scratched at the glass.
+## Captions and sound
+- Captions: max 3 words; the spoken word is yellow. Skill names pop up BIG and yellow.
+- The fights have no narration: only skill names, Hush's commands and SFX.
 
-The next morning, the city went quiet.
-Cars. Birds. People. Their mouths were moving... but there was no sound.
-I clapped my hands. Nothing. I shouted. Nothing.
-Then I heard it. The only sound in the whole city.
-A whisper. Right behind my ear.
-[whisper] "Found you."
-The street under my feet split in half.
+---
 
-[shouting] "Rhino! MERGE!"
-Stone armor. Rhino helmet. Hammer in my hand.
-She whispered one word.
-[whisper] "Break."
-And my armor shattered like glass.
-Sound. The one thing stone can't stand.
+## PART 1 — "The Silent Warrior" (about 2:20)
 
-[shouting] "Fire Bird!"
-Two burning swords. I swung with everything I had.
-She breathed out one soft note... and my flames went out. Like birthday candles.
-
-She floated closer. Eyes still closed.
-[whisper] "I'm sorry. I don't have a choice."
-Sorry?
-
-I couldn't hear her coming. But then... I felt it.
-Every time she whispered, the ground shook. Just a little.
-I pressed my hand on the street.
-Left. I dodged. Up. I dodged.
-
-And I remembered something from science class.
-Sound needs air to travel.
-No air... no sound.
-
-[shouting] "Fire Bird, one more time! FIRE RING!"
-A ring of flames closed around her. And it burned up all the air inside.
-She whispered. Nothing.
-She screamed. Nothing.
-For the first time... Hush was the one nobody could hear.
-
-I let the fire go. She fell to her knees, gasping.
-[firm] "Why are you working for him?"
-And for the first time... she opened her eyes.
-[whisper] "He has Zephyr. The Wind Deity. My best friend."
-[whisper] "If I lose... he keeps him. Forever."
-
-Then every shadow in the street started to move.
-Red eyes. In all of them.
-[cold] "You lost, Hush."
-A black hand rose from the ground and grabbed her.
-[whisper] "Please... save him."
-And she was gone.
-
-All at once, the sound of the city came back.
-Horns. Birds. People shouting.
-But all I could hear... was her last whisper.
-```
-
-## Shot table
-
-| # | Line | Location set | Camera | Expressions |
+| # | Line (voice) | Set | Camera | Expressions / action |
 |---|---|---|---|---|
-| 1 | "Leviathan was too weak… to the sea." | Beach at sunrise: rocks, waves, gulls, a pier | Wide drone from the sea toward C carrying the weak serpent, slow push-in | C gentle, sad; Leviathan weak |
-| 2 | "He slid into the waves… glowing drop" | Shoreline | Low angle at water level: the serpent turns back; insert on C's hand with the glowing drop | Leviathan grateful; C touched, then smiling |
-| 3 | "Far away, in the tower…" / "Dune failed…" | Evil Shadow's tower (purple clouds, long table, empty chairs of Kryo, Dune and Mirra) | Whip to the tower exterior, then a slow orbit around the table | ES cold; the silent guard watching |
-| 4 | "Hush. It's your turn." | Tower | Push in on Hush: hood, eyes closed, sound rings faintly around her | Hush calm, then a hidden flinch |
-| 5 | "don't forget who's holding the wind" / fox in the jar | Tower | Rack focus from ES's red eyes to the glass jar; close-up of Zephyr scratching the glass | ES smug; Zephyr scared; Hush's hands clenched |
-| 6 | "The next morning, the city went quiet." | Golden-hour city street (shops, cars, lamps, NPCs) | Slow truck along the street; all SFX cut, music only | NPCs confused, shouting with no sound |
-| 7 | "I clapped… I shouted. Nothing." | Street | Medium on C, quick push-ins on the clap and the shout | C confused, then worried |
-| 8 | "A whisper. Right behind my ear." / "Found you." | Street | Over-the-shoulder close: Hush appears behind C's ear, the only real audio | C shocked; Hush calm |
-| 9 | "The street… split in half." | Street | Top-down, then a whip to a wide as the crack races and cars tilt | C falling, shocked |
-| 10 | "Rhino! MERGE!" / stone armor | Street | Hero shot: low-angle orbit around the merge | C fierce |
-| 11 | "Break." / armor shatters | Street | Extreme close-up on Hush's lips, then a hard impact frame: the armor bursts into pieces, hit-stop | C shocked, in pain; Hush sad |
-| 12 | "Fire Bird!" / two swords | Street | Tracking side shot of C charging, flame streaks | C angry, determined |
-| 13 | "one soft note… flames went out" | Street | Wide: a visible sound ring hits; the swords blow out, smoke | C shocked; Hush calm |
-| 14 | "I'm sorry. I don't have a choice." | Street | Slow push on Hush floating, then a reverse on C | Hush sad; C confused |
-| 15 | "then… I felt it" / hand on the street | Street | Close on C's hand on the asphalt, small ripple rings in the ground; cuts to dodges (left, up) | C focused, then sly |
-| 16 | "science class… Sound needs air" | Street, with a classroom flash | Quick inset flash of a chalkboard drawing (air wiggles), then back to C's eyes | C realizing, smirking |
-| 17 | "FIRE RING!" | Street | Orbit as the fire ring closes, heat shimmer | C shouting; Hush surprised |
-| 18 | "She whispered. Nothing. She screamed. Nothing." | Inside the ring | Close on Hush, the sound rings collapse, total silence | Hush panicked |
-| 19 | "Why are you working for him?" / she opens her eyes | Street, fire fading | Two-shot, then a slow push on Hush's face as she opens her eyes for the first time | C firm, then soft; Hush crying |
-| 20 | "He has Zephyr…" | Street | Close on Hush, then a cut to the fox in the jar | Hush desperate |
-| 21 | "every shadow… started to move" / "You lost, Hush." | Street (the light drops) | Wide, then fast pans across shadows with red eyes | C alarmed; ES voice only |
-| 22 | "A black hand… grabbed her" / "Please… save him." | Street | Low angle: a shadow hand pulls Hush down, her hand reaching to C | Hush scared; C shouting with no sound |
-| 23 | "the sound of the city came back" | Street | Sound slams back in, a whip pull-out to a wide of the busy city | NPCs relieved |
-| 24 | "all I could hear… was her last whisper." | Street | Slow push on C standing alone, a tiny cloud swirl drifting past | C determined, sad |
+| 1 | ARGO: Evil Shadow's most dangerous warrior almost never speaks. Because every word he says… comes true. | Castle, dark | HOOK: slow push on Hush's glowing mask slit, lavender ring pulses on "comes true" | Hush calm, eyes cold |
+| 2 | ARGO: After I beat Dune, he used the last of his power to open one more portal. Straight into Evil Shadow's castle. | Castle throne room | Whip from a portal opening, Dune crawls out; wide of the throne | Dune weak, scared |
+| 3 | DUNE: "Master… the Guardian… he's stronger than we thought." | Throne room | Low angle past Dune up to the throne | Dune pleading |
+| 4 | ARGO: Shadow didn't even stand up. / ES: "Dune. You disappointed me." | Throne room | Slow push on ES's red eyes | ES cold |
+| 5 | ARGO: One red flash. Dune's scream froze halfway. Stone. | Throne room | Red flash impact frame, Dune turns to stone mid-scream, camera shakes and settles | Dune screaming → stone |
+| 6 | ES: "Hush. Attack the Guardian while he's out of energy." | Throne room | Pan to Hush standing in the shadow by the throne | ES smug; Hush still |
+| 7 | ARGO: Shadow tore Dune's portal back open. Hush didn't say a word. He just nodded. | Throne room | Portal rips open; close on Hush's small nod | Hush silent |
+| 8 | ES: "Wait. Before you go, take this orb. And don't disappoint me." | Throne room | Insert: a magenta orb tossed and caught | ES threatening; Hush unreadable |
+| 9 | ARGO: Hush stepped into the portal. | Throne room | Hush walks into the portal, the coat trails | — |
+| 10 | ARGO: Here's the thing about Hush. When he opens his mouth, his voice comes out as a sound wave. And whatever he says happens to anything it touches. He says "break," the wall breaks. He says "fall," you fall. | Explainer cutaway (any stone street) | Diagram-like shots: a lavender wave hits a wall that cracks on "break"; a guard dummy drops on "fall" | Hush calm |
+| 11 | ARGO: Back on the hill, I was still catching my breath, when the air ripped open. | Hill at golden hour | Wide of C sitting exhausted with Rhino and Leviathan; the air tears open behind | C tired → shocked |
+| 12 | ARGO: "Oh no. It's Hush. Evil Shadow's bodyguard. We gotta hide, guys. We can't let him see us." | Hill | Quick push on C, then a whip as they dive behind the rock | C panicked whisper |
+| 13 | ARGO: The rhino, Leviathan and I dove behind a rock. Hush looked around… and walked toward the town below. | Hill | Over-the-rock shot from behind C: Hush scans, then walks downhill | C holding breath; Hush cold |
+| 14 | ARGO: Then my phone rang. / "Yes, master?" | Hill | Close on the phone buzzing, C fumbling | C startled |
+| 15 | MASTER: "Come back. Have you got Leviathan?" | Hill / dojo split | Split-screen with Master at the dojo | Master serious |
+| 16 | ARGO: Back at the dojo, Master didn't waste a second. | Dojo | Whip to the dojo, slow truck as Master walks | — |
+| 17 | MASTER: "You might be the only one who can merge with all five deities. The only one who can beat Evil Shadow. But you're too weak. Hush already destroyed our neighbour village. So I'll teach you something new. Not merging. Unifying. Combine one deity with another. But careful. Too much can make your body unstable." | Dojo | Slow orbit around Master and C; insert of a burned village on "destroyed"; Rhino + Leviathan glow on "Unifying" | Master stern → worried; C determined |
+| 18 | ARGO: Hush fights with sound. And sound can't break through water. So, Rhino plus Leviathan. | Dojo yard | Push on C with the two deities on either side | C sly, thinking |
+| 19 | ARGO: Fail. | Dojo yard | Splash of water in C's face, quick zoom | C soaked, annoyed |
+| 20 | ARGO: Again. Boom. | Dojo yard | Explosion, C thrown across the yard, the camera follows | C dizzy |
+| 21 | ARGO: Again. Fizzle. | Dojo yard | The light flickers and dies | C frustrated |
+| 22 | MASTER: "We don't have much time. Hush is already coming to this village. Get yourself ready." | Dojo yard | Two-shot, Master looks at the gate | Master urgent; C worried |
+| 23 | ARGO: And for the first time ever… the whole village went silent. | Village | Wide that slowly pulls up; all ambience cuts out | Villagers freeze |
 
-## Assumptions (tell me if wrong)
-- Hush is a girl, always hooded, with eyes always closed (a design choice, not a squint), until she opens them at the end.
-- The Wind Deity is called **Zephyr**: a tiny cloud fox, kept by Evil Shadow in a glass jar as a hostage.
-- Leviathan goes home to the sea and gives C one glowing drop: "one wave, whenever I need it" (for a later chapter).
-- Mirra is "busy": still a mystery for later.
-- C wins with science: his earth sense feels the vibrations in the ground, then the fire ring burns the air so her sound cannot travel.
-- Ending: Hush is taken by Evil Shadow, which sets up Chapter 6 (save Hush and Zephyr).
+## PART 2 — "Hush vs Guardian" (about 3:10)
+
+| # | Line (voice) | Set | Camera | Expressions / action |
+|---|---|---|---|---|
+| 24 | ARGO: He didn't knock. He didn't shout. He just walked through the gate… and whispered. | Village gate | Low angle as Hush walks through the gate | Hush calm |
+| 25 | HUSH: "Fall." | Gate | A lavender wave, the watchtower collapses | Villagers screaming |
+| 26 | HUSH: "Break." | Bridge | The bridge snaps, villagers run | Panic |
+| 27 | ARGO: "Hey! Over here!" | Square | C lands in front of the villagers | C fierce |
+| 28 | HUSH: "Kneel." | Square | The wave hits; C slammed to his knees, the ground cracks, hit-stop | C in pain |
+| 29 | ARGO: "Rhino, Leviathan, unify!" | Square | The light flickers… fails | C straining |
+| 30 | ARGO: "Still can't… Fine. Leviathan! MERGE!" / "Leviathan Form." | Square | Hero transformation orbit: water spiral, merman form, trident | C determined → fierce |
+| 31 | FIGHT 1 (no VO): standoff → trident vs Hush's sound-ring arms (CLANG) | Square | Wide standoff, then a tracking melee; X-shaped clashes, camera pulled back | C fierce; Hush cold |
+| 32 | HUSH: "Smash!" vs ARGO: "Wave Crash!" | Square | Beam clash in the middle (wave vs sound wave), blade lock, Hush knocked back | C straining → grin |
+| 33 | HUSH: "Obey!" vs ARGO: "Tidal Shield!" | Square | The shield takes the wave, ripple shock | C strain |
+| 34 | (C throws the trident; it flies back to his hand) / ARGO: "Water Whip!" vs HUSH: "Shatter!" | Rooftops | Follow the trident, then the rooftops explode | C cocky; Hush irritated |
+| 35 | (water needles surround Hush) ARGO: "Whirlpool Trap!" → HUSH: "Die!" | Rooftops | Overhead swirl; the whirlpool bursts, C pushed back | C surprised |
+| 36 | (C grins, spins the trident; a rooftop chase; C rides a water pillar up from the well) | Village roofs, well | Fast tracking along the roofs, then a low angle as the pillar rises | C grin |
+| 37 | ARGO: "Hydro Cannon!" | Square | Clash, C wins, Hush blasted through a wall (BOOM) | C fierce |
+| 38 | TRANSFORMATION (no VO): Hush rises and presses the orb to his chest; magenta light, spinning wind; he becomes the PRIMORDIAL WOLF (heartbeat, wind, ROAR) | Square | Slow low orbit, debris lifting, impact frame on the roar | Hush in pain → wolf rage |
+| 39 | ARGO: Hush was never guarding the Wind Deity. Hush IS the Wind Deity. / "The Wind Deity? How can Evil Shadow control him?" | Square | Push on C looking up at the giant wolf | C shocked |
+| 40 | FIGHT 2 — WOLF: "Wind Bullet!" vs ARGO: "Tidal Shield!" | Square | The wolf charges, beam clash | C strain |
+| 41 | (the wolf jumps; claw vs trident lock; trading blows in the air) | Air | Orbit mid-air | Both fierce |
+| 42 | ARGO: "Wave Crash!" vs WOLF: "Gale Slash!" | Square | The wind claw splits the wave | C shocked |
+| 43 | (C dives to stab; the wolf swats; C flies) | Square | Follow C flying, crash | C in pain |
+| 44 | ARGO: "Hydro Cannon!" vs WOLF: "Cyclone Fang!" | Square | Beam clash, even | Both strain |
+| 45 | (the wolf bites the trident in half: CRACK) | Square | Extreme close-up on the bite, hit-stop | C horrified |
+| 46 | WOLF: "Storm Howl!" | Square | C blown away; the merge breaks, Rhino and Leviathan thrown out | C hurt |
+| 47 | (C lying on the ground, slow motion, muffled sound) | Square | Slow push on C lying (full body, normal lying pose) | C weak |
+| 48 | ARGO: "Come on… please… just this once. Rhino! Leviathan! UNIFY!" | Square | Stone + water spiral, it finally fuses (THOOM) | C pleading → fierce |
+| 49 | ARGO: Tide-Stone Form. | Square | Hero reveal orbit: the axe with the spinning water blade | C confident |
+| 50 | FIGHT 3: the wolf's claw hits C, he doesn't move an inch, he smiles | Square | Close on the claw on the armor, then on C's smile | C smug; wolf shocked |
+| 51 | (axe vs claw combo) | Square | Tracking melee | — |
+| 52 | ARGO: "Mud Tsunami!" vs WOLF: "Wind Bullet!" | Square | The wind bullets sink into the mud | C grin |
+| 53 | (the wolf kicks; C blocks and slides back) | Square | Low tracking slide | C strain |
+| 54 | ARGO: "Stone Rain!" vs WOLF: "Gale Slash!" | Square | Rocks falling vs wind slashes | — |
+| 55 | (axe vs claw duel in the air; C catches the claw with the axe) | Air | Orbit | — |
+| 56 | ARGO: "Tidal Axe!" vs claw | Square | Clash, both slide back, even | Both panting |
+| 57 | FINAL: the wolf roars and sucks wind into its mouth and grows bigger / C takes a water kung-fu stance: a drop rolls along his arm and circles him, growing into a giant current | Square | Wide two-shot, slow push; villagers watching | Wolf rage; C calm focus |
+| 58 | WOLF: "WIND BURST!" vs ARGO: "MUD WATER DRAGON!" | Square | Dragon vs beam push-of-war (villagers watching), then the dragon breaks through: BOOM → white flash → silence | C shout |
+| 59 | (smoke clears: the small Wind Deity spirit wolf asleep on the ground, the cracked orb beside it; wind chimes) | Square | Slow push down to the tiny wolf | C relieved, gentle |
+
+---
+
+## Recording sheet (one file per voice; send the mp3s)
+- **ARGO (Mike)**: every narration line and every C line, including the skill names: Leviathan! MERGE!, Wave Crash, Tidal Shield, Water Whip, Whirlpool Trap, Hydro Cannon, UNIFY, Mud Tsunami, Stone Rain, Tidal Axe, MUD WATER DRAGON.
+- **EVIL SHADOW (Branok)**: lines 4, 6, 8.
+- **DUNE (Edward)**: line 3.
+- **MASTER (Eldrin)**: lines 15, 17, 22.
+- **WOLF (Dalton)**: Wind Bullet ×2, Gale Slash ×2, Cyclone Fang, Storm Howl, WIND BURST.
+- **HUSH**: Fall, Break, Kneel, Smash, Obey, Shatter, Die. **Not recorded yet.**
