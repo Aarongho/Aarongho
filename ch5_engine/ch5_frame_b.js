@@ -45,7 +45,7 @@ const roofPt = (h, k = 0) => { const g = h.g; g.updateMatrixWorld(true); return 
 const WELL = atV(wellP.x, 0, wellP.z);
 const WALLP = blastWall.g.localToWorld(V(0, 0, 0));
 const HUSH_WALL = WALLP.clone().add(V(0.9, 0, 1.4));
-function hushPosV(t) {
+function hushPosV0(t) {
   if (t < 133.4) return kf(t, [[T.gate - 0.2, atV(0, 0, 22.5)], [133.2, atV(0, 0, 9.0), x => x]]);
   if (t < 136.0) return kf(t, [[133.4, atV(0, 0, 9.0)], [136.0, f1(4.5), x => x]]);
   if (t < 148.9) return kf(t, [[136.0, f1(4.5)], [137.8, f1(2.8)]]);
@@ -62,7 +62,7 @@ function hushPosV(t) {
 const C2 = atV(2.2, 0, 1.6), W2 = atV(-3.4, 0, -4.0), M2 = mid(C2, W2), AX2 = W2.clone().sub(C2).normalize(), N2 = V(AX2.z, 0, -AX2.x);
 const f2 = (a, s = 0, y = 0) => M2.clone().addScaledVector(AX2, a).addScaledVector(N2, s).add(V(0, y, 0));
 const WD = 3.3;   // wolf centre -> its muzzle distance (along its facing)
-function cPosV(t) {
+function cPosV0(t) {
   if (t < T.hey) return atV(-1.0, 0, -12.0);
   if (t < 137.0) { const a = roofPt(houses[0], 0); return kf(t, [[T.hey, a], [137.0, f1(-2.2), x => x]]).add(V(0, arc(t, T.hey, 137.0, 1.2), 0)); }
   if (t < 148.9) return f1(-2.2);
@@ -83,12 +83,26 @@ function cFight2(t) {
   const a = kn(t, K) * 0.62; let y = arc(t, 191.56, 193.6, 2.2) + arc(t, 198.3, 198.75, 0.8) + arc(t, 199.0, 199.6, 0.9) + arc(t, 206.9, 208.3, 2.0) + arc(t, 236.4, 238.2, 2.4) + arc(t, 167, 168, 0);
   const s = 0.2 * Math.sin(t * 0.7) * (t > 221 ? 1 : 0);
   return f2(a, s, y); }
-function wolfPos(t) {   // wolf centre (body) position
+function wolfPos0(t) {   // wolf centre (body) position (base path; choreography added in wolfPos)
   const K = [[178.0, 0.8], [187.1, 1.4], [187.6, -0.3, easeIn], [188.0, 0.6], [191.56, 1.0], [191.9, 2.2], [193.4, 2.4], [193.8, 3.2], [198.3, 3.0], [198.9, 2.4], [199.6, 2.8], [204.8, 2.8], [205.15, 1.0, easeIn], [205.9, 2.2], [210, 2.6], [220.8, 2.2], [221.3, 0.6, easeIn], [222.0, 1.0], [222.9, 1.2], [224.4, 1.4], [224.7, 2.6], [226.5, 3.2], [229.9, 2.2], [230.25, 1.0, easeIn], [230.8, 2.0], [236.4, 2.6], [236.9, 2.0], [238.2, 2.0], [238.9, 2.2], [239.6, 4.0, easeOut], [243.3, 4.2], [254.6, 4.4]];
   const a = kn(t, K) * 0.75; const y = arc(t, 191.56, 193.6, 2.4) + arc(t, 236.4, 238.2, 2.6);
   if (t < 178.0) return HUSH_WALL.clone();
   return f2(a + WD, 0, y); }
-const wolfYaw = t => { const w = wolfPos(t), c = t < 175 ? C2 : cFight2(Math.max(t, 187.1)); return Math.atan2(c.x - w.x, c.z - w.z); };
+const wolfYaw = t => { const w = wolfPos(t), c = t < 175 ? C2 : cPosV(Math.max(t, 187.1)); return Math.atan2(c.x - w.x, c.z - w.z); };
+// ---- v3 USER "kaku, ga kayak Dune vs MC": choreography on top of the base paths (dash in, weave, jump, knock back); data from gen_barrage.py
+const cosI = (t, K, j) => { if (t <= K[0][0]) return K[0][j]; for (let i = 1; i < K.length; i++) if (t < K[i][0]) { const u = seg(t, K[i - 1][0], K[i][0]); return lerp(K[i - 1][j], K[i][j], 0.5 - 0.5 * Math.cos(Math.PI * u)); } return K[K.length - 1][j]; };
+const FIGHTS = [[148.9, 174.0], [187.1, 207.0], [219.6, 254.6]];
+function choreo(t) { const z = { c: V(0, 0, 0), e: V(0, 0, 0) }; const F = FIGHTS.find(([a, b]) => t > a && t < b); if (!F) return z;
+  const ph1 = t < 177.9; const c0 = cPosV0(t), e0 = ph1 ? hushPosV0(t) : wolfPos0(t); const ax = e0.clone().sub(c0).setY(0); const dist = ax.length(); ax.normalize(); const n = V(ax.z, 0, -ax.x);
+  const env = Math.min(seg(t, F[0], F[0] + 0.8), 1 - seg(t, F[1] - 0.8, F[1]));
+  let m = 0, cn = 0.35 * Math.sin(t * 2.3) * env, en = 0.35 * Math.sin(t * 2.3 + 0.9) * env, cy = 0, ey = 0;
+  for (const w of CHO) if (t >= w.a && t < w.b) { m = cosI(t, w.K, 1); cn += cosI(t, w.K, 2); en += cosI(t, w.K, 3); cy = Math.max(0, cosI(t, w.K, 4)); ey = Math.max(0, cosI(t, w.K, 5)); }
+  const G = ph1 ? 1.25 : 4.2, shift = m * Math.max(0.6, dist - G), kc = ph1 ? 0.6 : 0.72;
+  z.c.addScaledVector(ax, shift * kc).addScaledVector(n, cn).add(V(0, cy, 0)); z.e.addScaledVector(ax, -shift * (1 - kc)).addScaledVector(n, en).add(V(0, ey, 0)); return z; }
+const cPosV = t => { const p = cPosV0(t); if (t < 148.9 || (t > 167.5 && t < 187.1)) return p; return p.add(choreo(t).c); };
+const hushPosV = t => { const p = hushPosV0(t); if (t < 148.9 || (t > 159.2 && t < 163.1) || t > 167.5) return p; return p.add(choreo(t).e); };
+const wolfPos = t => { const p = wolfPos0(t); if (t < 187.1) return p; return p.add(choreo(t).e); };
+const inMel = t => CHO.some(w => w.ty === 'm' && t > w.a && t < w.b);
 const wolfMouth = t => { const w = wolfPos(t), d = V(Math.sin(wolfYaw(t)), 0, Math.cos(wolfYaw(t))); return w.clone().addScaledVector(d, 3.0 * wolf.scale.x).add(V(0, 3.1 * wolf.scale.x, 0)); };
 const H1 = V(0, 1.0, 0);
 const cH = t => cPosV(t).add(H1), hH = t => hushPosV(t).add(H1);
@@ -164,16 +178,16 @@ fol(T.merge, 144.4, () => hd(heroC), V(1.2, 0.05, -1.4), V(0.9, 0.02, -0.9), V(0
 shot(144.4, T.levform, null, null, null, null, 50, 'cut', { orbit: { c: () => f1(-2.2, 0, 1.0), a0: 0.6, a1: 3.4, r0: 3.4, r1: 2.6, y0: 0.6, y1: 1.4 } });
 shot(T.levform, T.f1_melee, null, null, null, null, 48, 'cut', { orbit: { c: () => f1(-2.2, 0, 1.0), a0: 3.4, a1: 4.4, r0: 2.6, r1: 2.3, y0: 1.4, y1: 1.1 } });
 const cA1 = t => cPosV(t), hA1 = t => hushPosV(t), N1F = V(-1, 0, 0);   // F1 camera on the west side (the well sits east)   // fight 1 fcam: th 0.7, fov 58
-fcam(T.f1_melee, T.smash, cA1, hA1, N1F, { cut: 'whip', th: 0.7, fov: 58 });
+fcam(T.f1_melee, T.smash, cA1, hA1, N1F, { cut: 'whip', th: 0.28, fov: 56, pad: 2.2 });
 hushCut(T.smash, T.smash + 0.7);
-fcam(T.smash + 0.7, T.obey, cA1, hA1, N1F, { cut: 'cut', ph: 1, th: 0.7, fov: 58 });
+fcam(T.smash + 0.7, T.obey, cA1, hA1, N1F, { cut: 'cut', ph: 1, th: 0.28, fov: 56, pad: 2.2 });
 hushCut(T.obey, T.obey + 0.6);
-fcam(T.obey + 0.6, 159.4, cA1, hA1, N1F, { cut: 'cut', ph: 2, th: 0.7, fov: 58 });
+fcam(T.obey + 0.6, 159.4, cA1, hA1, N1F, { cut: 'cut', ph: 2, th: 0.28, fov: 56, pad: 2.2 });
 shot(159.4, T.shatter, null, null, null, null, 56, 'whip', { track: t => { const c = cH(t), h = hH(t); const d = c.clone().sub(h).setY(0).normalize(); return { p: c.clone().addScaledVector(d, 3.6).add(V(-1.0, 0.7, 0)), q: mid(c, h).add(V(0, 0.6, 0)) }; } });   // low angle up at Hush on the roof
 hushCut(T.shatter, T.shatter + 0.6);
-fcam(T.shatter + 0.6, T.die, cA1, hA1, N1F, { cut: 'cut', ph: 3, th: 0.7, fov: 58 });
+fcam(T.shatter + 0.6, T.die, cA1, hA1, N1F, { cut: 'cut', ph: 3, th: 0.28, fov: 56, pad: 2.2 });
 hushCut(T.die, T.die + 0.6);
-fcam(T.die + 0.6, T.chase, cA1, hA1, N1F, { cut: 'cut', ph: 4, th: 0.7, fov: 58 });
+fcam(T.die + 0.6, T.chase, cA1, hA1, N1F, { cut: 'cut', ph: 4, th: 0.28, fov: 56, pad: 2.2 });
 fol(T.chase, 168.2, () => hd(heroL), V(1.0, 0.0, -1.2), V(0.7, 0.0, -0.9), V(0, -0.1, 0), 44, 'cut', { closeup: true });
 fol(168.2, 170.0, () => cPosV(NOW), V(-1.8, 1.6, 2.6), V(-2.4, 1.2, 1.8), V(0, 0.8, 0), 58, 'whip', { dutch: 0.12 });
 shot(170.0, T.cannon1, atV(4.2, 0.4, 0.6), atV(4.4, 0.35, 0.4), () => cH(NOW), () => cH(NOW), 56, 'cut');
@@ -185,17 +199,17 @@ shot(T.is_wind, T.how, null, null, null, null, 56, 'cut', { track: t => { const 
 fol(T.how, T.charge, () => hd(heroL), V(1.3, -0.1, 0.8), V(1.0, -0.1, 0.5), V(0, 0.05, 0), 46, 'cut', { closeup: true, lookOff: 0 });
 // fights 2/3: side two-shots on N2, overheads, air orbits
 const cA = t => cPosV(t), wA = t => wolfMouth(t).setY(0).lerp(wolfPos(t), 0.3);
-fcam(T.charge, T.bite, cA, wA, N2, { pad: 2.0, qy: 1.6, cut: 'whip', th: 0.95, fov: 60, h: 1.6, bias: 0.4 });
+fcam(T.charge, T.bite, cA, wA, N2, { pad: 2.4, qy: 1.6, cut: 'whip', th: 0.38, fov: 58, h: 1.4, bias: 0.45, dmax: 10 });
 shot(T.bite, T.howl, null, null, null, null, 46, 'cut', { track: t => { const c = cH(t); return { p: c.clone().addScaledVector(N2, 2.2).addScaledVector(AX2, 0.8).add(V(0, 0.9, 0)), q: c.clone().addScaledVector(AX2, 1.0).add(V(0, 0.8, 0)) }; } });
-fcam(T.howl, T.down, cA, wA, N2, { pad: 3.4, qy: 1.5, cut: 'cut', ph: 2, th: 0.95, fov: 60, h: 1.6, bias: 0.35 });
+fcam(T.howl, T.down, cA, wA, N2, { pad: 3.0, qy: 1.5, cut: 'cut', ph: 2, th: 0.38, fov: 58, h: 1.4, bias: 0.4, dmax: 10 });
 fol(T.down, T.unify2, () => hd(heroC).setY(0), V(2.2, 3.4, 3.8), V(1.7, 2.7, 3.0), V(0, 0.2, 0), 50, 'cut');
 fol(T.unify2, 216.0, () => hd(heroC), V(1.3, -0.1, 1.0), V(1.0, -0.05, 0.7), V(0, -0.05, 0), 44, 'cut', { closeup: true });
 shot(216.0, T.tideform, null, null, null, null, 52, 'cut', { orbit: { c: () => cPosV(NOW).add(V(0, 1.0, 0)), a0: -0.6, a1: 1.6, r0: 3.6, r1: 2.8, y0: 0.5, y1: 1.2 } });
 shot(T.tideform, T.noflinch, null, null, null, null, 46, 'cut', { orbit: { c: () => cPosV(NOW).add(V(0, 1.0, 0)), a0: 1.6, a1: 2.6, r0: 2.6, r1: 2.3, y0: 0.6, y1: 0.9 } });
-shot(T.noflinch, T.axeclaw, null, null, null, null, 48, 'cut', { track: t => { const c = cH(t); return { p: c.clone().addScaledVector(N2, 3.0).addScaledVector(AX2, -1.0).add(V(0, 0.3 - 0.1 * seg(t, T.noflinch, T.axeclaw), 0)), q: c.clone().addScaledVector(AX2, 0.5).add(V(0, 0.3, 0)) }; } });
-fcam(T.axeclaw, T.stance, cA, wA, N2, { pad: 2.0, qy: 1.6, cut: 'whip', ph: 1, th: 0.95, fov: 60, h: 1.6, bias: 0.4 });
+shot(T.noflinch, 221.6, null, null, null, null, 48, 'cut', { track: t => { const c = cH(t); return { p: c.clone().addScaledVector(N2, 3.0).addScaledVector(AX2, -1.0).add(V(0, 0.3 - 0.1 * seg(t, T.noflinch, T.axeclaw), 0)), q: c.clone().addScaledVector(AX2, 0.5).add(V(0, 0.3, 0)) }; } });
+fcam(221.6, T.stance, cA, wA, N2, { pad: 2.4, qy: 1.6, cut: 'whip', ph: 1, th: 0.38, fov: 58, h: 1.4, bias: 0.45, dmax: 10 });
 fol(T.stance, T.burst, () => cPosV(NOW), V(2.6, 1.2, 3.0), V(3.6, 2.0, 3.9), V(0, 1.0, 0), 54, 'cut', { look: null });
-fcam(T.burst, 252.6, cA, wA, N2, { pad: 2.6, qy: 1.9, cut: 'whip', th: 0.9, fov: 62, h: 1.8, bias: 0.45, dmax: 9.5 });
+fcam(T.burst, 252.6, cA, wA, N2, { pad: 2.8, qy: 1.9, cut: 'whip', th: 0.45, fov: 60, h: 1.6, bias: 0.45, dmax: 10.5 });
 shot(252.6, T.boom, null, null, null, null, 60, 'cut', { orbit: { c: () => f2(0.5, 0, 2.0), a0: 1.9, a1: 2.4, r0: 9.5, r1: 10.5, y0: 1.2, y1: 2.0 } });
 shot(T.boom, T.sleep, f2(0, 7.0, 3.0), f2(0, 8.0, 3.6), f2(0, 0, 1.5), f2(0, 0, 1.5), 64, 'cut');
 shot(T.sleep, T.END + 1, null, null, null, null, 48, 'cut', { track: t => { const u = easeQ(seg(t, T.sleep, T.END)); const p = f2(3.4, 0, 0); return { p: p.clone().addScaledVector(N2, 2.6 - 1.2 * u).addScaledVector(AX2, -1.6 + 0.6 * u).add(V(0, 1.6 - 0.8 * u, 0)), q: p.clone().addScaledVector(AX2, -0.8 * (1 - u)).add(V(0, 0.4 - 0.2 * u, 0)) }; } });

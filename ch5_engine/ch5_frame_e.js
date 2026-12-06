@@ -38,7 +38,7 @@ function frame(t) { NOW = t; const sc = sceneOf(t), s = curShot(t), look = lookO
   camera.position.copy(cp); camera.position.x += Math.sin(t * 1.3) * 0.015; camera.position.y += Math.sin(t * 1.9) * 0.01;
   camera.fov = s.fov; camera.up.set(0, 1, 0); camera.updateProjectionMatrix();
   const th = ht(t);
-  if (sc === 'hall') hallActors(th); else if (sc === 'explain') explainActors(th); else if (sc === 'hill') hillActors(th); else if (sc === 'dojo') dojoActors(th); else if (sc === 'ruins') ruinsActors(th); else { villageActors(th); barrageFX(th); }
+  if (sc === 'hall') hallActors(th); else if (sc === 'explain') explainActors(th); else if (sc === 'hill') hillActors(th); else if (sc === 'dojo') dojoActors(th); else if (sc === 'ruins') ruinsActors(th); else { villageActors(th); barrageFX(th); meleeFX(th); }
   if (s.track) ct = s.track(t).q; else if (s.orbit) ct = s.orbit.look ? s.orbit.look() : s.orbit.c(); else ct = ev(s.q0, t).lerp(ev(s.q1, t), u);
   // village: hide houses/props between the camera and the action
   if (villageG.visible) { const fw = ct.clone().sub(camera.position), L = fw.length(); fw.normalize(); villageG.children.forEach(m => { if (m.userData.keep === undefined) { const g = m.geometry; m.userData.keep = !!(g && (['CircleGeometry', 'PlaneGeometry'].includes(g.type) || (g.parameters && (g.parameters.radius >= 10 || g.parameters.radiusBottom >= 10 || g.parameters.height >= 15)))) || m.isSprite; m.userData.big = !!houses.find(h => h.g === m) || m.children.length > 20; }

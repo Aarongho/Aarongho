@@ -36,6 +36,24 @@ function barrageFX(t) { if (t < 148.9 || t > 246.3) { bSplash.hide(); bWind.hide
         b.halo.material.color.setRGB(...col); b.tr.material.color.setRGB(...col); b.tr.scale.set(1, 1 + 0.6 * Math.sin(t * 40 + v.i), 1); }
       if (v.kind === 'stone' && ri < brocks.length) { const r = brocks[ri++]; r.visible = true; r.position.copy(P); r.rotation.set(t * 9 + v.i, t * 7, 0); } }
     else { const w = (t - v.hitT) / 0.35; if (w < 1 && ui < bursts.length) { const s = bursts[ui++]; s.visible = true; s.position.copy(B); s.scale.setScalar((v.mode === 'clash' ? 2.2 : 1.4) * Math.sin(Math.PI * Math.min(1, w * 1.6)) + 0.01); s.material.color.setRGB(col[0] * 1.2, col[1] * 1.2, col[2] * 1.2); }
-      shock(B, t, v.hitT, 0.35, v.mode === 'clash' ? 1.3 : 0.8, col, null, 1); } }
+      shock(B, t, v.hitT, 0.35, v.mode === 'clash' ? 1.0 : 0.6, col, camera.position.clone().sub(B).normalize(), 1); } }
   const hits = kind => tb => { for (const v of BAR) if (v.kind === kind && tb >= v.hitT && tb < v.hitT + 0.09) return { p: vTarget(v), v: V(0, 0.8, 0) }; return null; };
   bSplash.update(t, hits('water'), { size: 0.2, spread: 0.9 }); bWind.update(t, hits('wind'), { size: 0.22, spread: 1.4 }); bSound.update(t, hits('sound'), { size: 0.2, spread: 1.2 }); bDust.update(t, hits('stone'), { size: 0.5, spread: 1.0, rise: 0.3, op: 0.8 }); }
+// ================= v3: CLOSE COMBAT (MEL clashes from gen_barrage.py) =================
+MEL.forEach(m => { if (m.big) { IMP.push(m.t); HSTOP.push(m.t); } });
+CHO.forEach(w => { if (w.ty === 'm') SPEED.push([w.a, w.a + 0.35]); });
+const melAt = t => { let best = null; for (const m of MEL) { const d = t - m.t; if (d > -0.22 && d < 0.24 && (!best || Math.abs(d) < Math.abs(t - best.t))) best = m; } return best; };
+// contact point between C's weapon and the enemy (Hush's sound palm / the wolf's claw)
+function melP(t) { const c = cH(t); if (t < 177.9) { const h = hH(t); return c.clone().lerp(h, 0.5).add(V(0, 0.35, 0)); } const w = wolfMouth(t); const d = w.clone().sub(c).setY(0).normalize(); return c.clone().addScaledVector(d, 1.0).add(V(0, 0.6, 0)); }
+function meleeC(pose, t, si) { const m = melAt(t); if (!m) return pose; const wind = t < m.t ? ez(t, m.t - 0.22, m.t - 0.07) : 0, hit = t < m.t ? ez(t, m.t - 0.07, m.t) : 1 - ez(t, m.t + 0.06, m.t + 0.24);
+  const a = m.k % 2 ? si.w : si.w; pose.sh[a] = sg(a) * (lerp(1.3, 2.8, wind) * (1 - hit) + 1.05 * hit); pose.el[a] = sg(a) * lerp(0.4, 0.0, hit); pose.lean = (pose.lean || 0) + leanTo(si, 0.28 * hit - 0.12 * wind);
+  pose.hip = [0.45 * hit, -0.35 * hit]; pose.knee = [-0.6 * hit, 0.4 * hit]; pose.dy = (pose.dy || 0) - 0.08 * hit; return pose; }
+function meleeH(pose, t) { const m = melAt(t); if (!m) return pose; const k = 1 - Math.min(1, Math.abs(t - m.t) / 0.22); const a = m.k % 2; pose.sh[a] = sg(a) * lerp(0.6, 1.5, k); pose.el[a] = sg(a) * 0.05; pose.sh[1 - a] = sg(1 - a) * 0.9; pose.el[1 - a] = sg(1 - a) * 1.2; pose.lean = -0.1 * k; return pose; }
+function meleeW(o, t) { const m = melAt(t); if (!m) return o; o.swipe = Math.max(o.swipe || 0, t < m.t ? ez(t, m.t - 0.2, m.t) : 1 - ez(t, m.t, m.t + 0.24)); o.jaw = Math.max(o.jaw || 0, 0.5); o.crouch = Math.max(o.crouch || 0, 0.3); return o; }
+// moving fast on the ground -> run legs + lean (no more sliding statues)
+function moveP(pose, posFn, t, si) { const v = posFn(t + 0.034).sub(posFn(t - 0.034)).divideScalar(0.068); const sp = v.clone().setY(0).length(); if (posFn(t).y > 0.25) return blendP(pose, jumpPose(0.5, 1), Math.min(1, posFn(t).y)); if (sp < 1.6) { pose.dy = (pose.dy || 0) - 0.05 + 0.025 * Math.sin(t * 9); return pose; } const r = RUNP(t, 6 + sp * 2); r.sh = pose.sh; r.el = pose.el; r.lean = (pose.lean || 0) + (si ? leanTo(si, 0.25 * Math.min(1, sp / 6) * Math.sign(v.dot(si.fw || V(0, 0, 0)) || 1)) : 0); return blendP(pose, r, Math.min(1, (sp - 1.6) / 2)); }
+const melSp = tintSystem(60, 0.35, 0.18, [2.2, 2.1, 1.6]); PARTS5.push(melSp);
+function meleeFX(t) { let any = false;
+  for (const m of MEL) { const d = t - m.t; if (d < -0.02 || d > 0.4) continue; any = true; const P = melP(m.t), col = m.ph === 'f3' ? [2.2, 1.7, 1.1] : m.ph === 'f1' ? [1.2, 2.2, 2.0] : [1.6, 2.0, 2.4];
+    setFlare(P, (m.big ? 2.6 : 1.4) * Math.max(0, 1 - d / 0.25), t, col, flare2); shock(P, t, m.t, m.big ? 0.45 : 0.28, m.big ? 1.4 : 0.6, col, camera.position.clone().sub(P).normalize(), m.big ? 2 : 1); }
+  if (any || t < 255) melSp.update(t, tb => { for (const m of MEL) if (tb >= m.t && tb < m.t + 0.05) return { p: melP(m.t), v: V(0, 1.5, 0) }; return null; }, { size: 0.16, spread: 2.2 }); }

@@ -136,10 +136,10 @@ function villageActors(t) {
     if (t > 170.85 && t < 172.9) { pose = PZ({ hip: [0.5, -0.4], knee: [-0.7, 0.5], dy: -0.1, sh: [-1.4, 1.4], el: [-0.3, 0.3], lean: -0.15 }); ex = t > 172.0 ? 'shock' : 'strain'; }
     if (t > 172.9 && t < 174.3) { pose = FALLP(t); ex = 'shock'; }
     if (t >= 174.3) { pose = blendP(KNEEL(), idlePose(t, 2), ez(t, 174.8, 175.3)); ex = 'angry'; if (t > 175.4) { pose.sh = [-2.0, 2.0]; pose.el = [-2.2, 2.2]; } if (t > 175.8) { pose.lean = -0.25 * ez(t, 175.8, 176.6); pose.sy = 1 + 0.06 * Math.sin(t * 25) * seg(t, 176, 177.6); ex = 'strain'; } }
-    pose = castH(pose, t);
+    pose = castH(pose, t); if (t > 148.9 && t < 174) { if (inMel(t)) { pose = meleeH(pose, t); hushRingsOn(t, 1); } if (!(t > 159.2 && t < 163.1) && t < 167.5) pose = moveP(pose, hushPosV, t, null); }
     actor(hush, hp, t, { pose, look, ex, pitch }); hushFace(t, ex);
     if (t > 173.9 && t < 174.35) hush.root.visible = false;
-    hushRingsOn(t, ez(t, 148.6, 148.9) * (1 - ez(t, 150.8, 151.1)));
+    hushRingsOn(t, Math.max(ez(t, 148.6, 148.9) * (1 - ez(t, 150.8, 151.1)), inMel(t) ? 1 : 0));
     if (t > 175.2) { orb.visible = true; orb.position.copy(hd(hush).add(V(0, -0.55, 0.0)).addScaledVector(camera.position.clone().sub(hp).setY(0).normalize(), 0.25)); orb.userData.gl.scale.setScalar(1 + 2 * seg(t, 175.6, 177.8)); }
     else if (t > T.gate && t < 175.2) orb.visible = false; }
   // ----- Hush commands as waves
@@ -174,13 +174,13 @@ function villageActors(t) {
       if (t > 236.4 && t < 238.2) pose = jumpPose(0.5, 1); if (t > 239.6 && t < 241) pose = PANT(t); if (t > 243.36 && t < 254.7) pose = STANCE(t); if (t > 248.8 && t < 254.7) { pose.sh[si.w] = sg(si.w) * 1.6; pose.el[si.w] = 0; pose.sh[si.o] = sg(si.o) * 1.5; pose.el[si.o] = 0; }
       if (t > 230.25 && t < 231.0) { pose = PZ({ hip: [0.6, -0.5], knee: [-0.9, 0.6], dy: -0.15, lean: -0.15 }); armPose(pose, si, 1.2, 1.2); }
       if (t > 256.5) { pose = idlePose(t, 1); look = yawFace(cp, f2(3.4)); } }
-    if (t > 148.9 && t < 246.3) pose = castC(pose, t, si);
+    if (t > 148.9 && t < 246.3) { pose = castC(pose, t, si); if (inMel(t)) pose = meleeC(pose, t, si); if (C !== heroL && !(t > 167.5 && t < 175.2) && !(t > 207 && t < 219.6)) pose = moveP(pose, cPosV, t, null); }
     standing(C); actor(C, cp, ht(t), { pose, look, ex }); talk(C, 'ARGO', t); if (C === heroL) { heroL.legs.forEach(L => L.visible = false); heroL.tail.rotation.z = Math.sin(t * 3) * 0.08; } if (C === heroC) phone.visible = false;
     SUBJ = C; }
   // weapons
   if (heroL.root.visible) { holdIn(heroL, trident, si.w); trident.visible = !(t > 158.95 && t < 160.15); trident.scale.setScalar(t > T.bite + 0.15 ? 0.5 : 1.0);
-    aimLater(trident, () => { if (t > 148.9 && t < 151 || t > 222 && t < 225) { const P = mid(hd(heroL), hd(hush)).add(V(0, 0.55, 0)); return P.sub(trident.getWorldPosition(V(0, 0, 0))).normalize(); } return scrDir(si.s * (t > 151 && t < 154.7 || t > 170.85 && t < 173.9 || t > 199.8 && t < 204.6 ? 1.45 : 0.55)); }); }
-  if (heroT.root.visible) { holdIn(heroT, axe, si.w); axe.userData.ring.rotation.z = t * 22; axe.userData.ring.scale.setScalar(1 + 0.6 * (bump(t, 238.9, 0.4) + bump(t, 224.9, 0.3))); aimLater(axe, () => scrDir(si.s * (t > 224.6 && t < 225.2 ? 2.4 : t > 238.4 && t < 239.0 ? 1.8 : 0.7))); }
+    aimLater(trident, () => { if (inMel(t)) { const P = melP(t); return P.sub(trident.getWorldPosition(V(0, 0, 0))).normalize(); } return scrDir(si.s * (t > 151 && t < 154.7 || t > 170.85 && t < 173.9 || t > 199.8 && t < 204.6 ? 1.45 : 0.55)); }); }
+  if (heroT.root.visible) { holdIn(heroT, axe, si.w); axe.userData.ring.rotation.z = t * 22; axe.userData.ring.scale.setScalar(1 + 0.6 * (bump(t, 238.9, 0.4) + bump(t, 224.9, 0.3))); aimLater(axe, () => inMel(t) ? melP(t).sub(axe.getWorldPosition(V(0, 0, 0))).normalize() : scrDir(si.s * (t > 224.6 && t < 225.2 ? 2.4 : t > 238.4 && t < 239.0 ? 1.8 : 0.7))); }
   // ----- deities with C (part 2)
   if (t > T.unify1 - 0.8 && t < 145.4) { const k = ez(t, 144.6, 145.4); rhinoAt(kf(t, [[139.0, f1(-2.8, -2.6)], [139.7, f1(-2.6, -1.3)]]), t, null, { s: 0.6, aura: t > 139.8 && t < 141.8 ? 0.4 + 0.3 * Math.sin(t * 30) : 0.15 });
     leviAt(kf(t, [[139.0, f1(-3.2, 2.6, 1.6)], [139.7, f1(-2.6, 1.3, 1.0)], [144.6, f1(-2.6, 1.3, 1.0)], [145.4, f1(-2.2, 0, 1.0)]]), t, { s: 0.28 * (1 - k * 0.8), glow: 0.3 + k }); }
@@ -228,7 +228,7 @@ function villageActors(t) {
     if (t > 239.6 && t < 241) { o.jaw = 0.4 + 0.2 * Math.abs(Math.sin(t * 6)); o.crouch = 0.25; }
     if (t > 241 && t < 243.4) { o.headPitch = -0.35; o.jaw = 0.9; o.crouch = 0.2; }
     if (t > 246.2 && t < 254.7) { o.jaw = 0.95; o.crouch = 0.45; o.headPitch = 0.05; }
-    castW(o, t);
+    castW(o, t); if (inMel(t)) meleeW(o, t); { const v = wolfPos(t + 0.034).sub(wolfPos(t - 0.034)).setY(0).length() / 0.068; if (v > 1.8 && o.run == null) { o.run = t * 9; o.amp = Math.min(1, v / 5); } }
     wolfPose(wolf, ht(t), o); SUBJ = SUBJ || null; }
   const WM = () => wolfMouth(t), CH = () => cH(t).add(V(0, 0.2, 0));
   // wind bullets vs tidal shield (fight 2)

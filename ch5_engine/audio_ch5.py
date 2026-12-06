@@ -160,7 +160,7 @@ for i,ch in enumerate([[60,64,67],[65,69,72],[62,65,69],[67,71,74]]):
     for m in ch: place(mus,pad(mt(m),2.6,0.03,0.6),256.8+i*1.25)
 
 # ---- v2: SFX for every skill volley (ch5_barrage_data.js) + wolf roars instead of spoken skill names
-BAR=json.loads(open('ch5_barrage_data.js').read().split('=',1)[1].strip().rstrip(';'))
+BAR=json.loads(open('ch5_barrage_data.js').read().split('const BAR = ')[1].split(';')[0])
 def splash(t0,a): place(sfx,hpf(noise(0.45),1200)*a*fenv(0.45,0.003,0.38),t0); place(sfx,lpf(noise(0.25),400)*a*0.8*fenv(0.25,0.002,0.2),t0); place(sfx,glide(420,160,0.18,a*0.25),t0)
 def crunch(t0,a):
     for k in range(5): place(sfx,lpf(noise(0.08),1500)*a*rng.uniform(0.4,1)*fenv(0.08,0.001,0.07),t0+k*0.025)
@@ -185,6 +185,18 @@ def wroar(t0,d=1.4,amp=0.3):
     s=sum(np.sin(k*ph)/k for k in range(1,14))*(0.7+0.3*np.sin(2*np.pi*31*x)); g=lpf(s,1100)+lpf(rng.standard_normal(n),700)*0.8
     place(sfx,amp*g*fenv(d,0.06,0.5)/3,t0)
 for r in [187.65,194.64,201.14,225.81,232.63,246.19]: wroar(r,1.3,0.32)
+# v3: close-combat clashes + dash whooshes (MEL/CHO from ch5_barrage_data.js)
+_d=open('ch5_barrage_data.js').read()
+MEL=json.loads(_d.split('const MEL = ')[1].split(';')[0]); CHO=json.loads(_d.split('const CHO = ')[1].split(';')[0])
+for m in MEL:
+    place(sfx,whoosh(0.18,True,0.14),m['t']-0.16)
+    if m['ph']=='f1': place(sfx,pluck(900,0.35,0.05,0.2),m['t']); place(sfx,boom(0.3,0.5),m['t']); place(sfx,hpf(noise(0.07),2500)*0.15*fenv(0.07,0.001,0.06),m['t'])
+    else: clang(m['t'],0.2 if not m['big'] else 0.3)
+    if m['big']: place(sfx,boom(0.8,1.6),m['t'])
+for w in CHO:
+    if w['ty']=='m': place(sfx,whoosh(0.35,True,0.25),w['a'])
+    for k in w['K']:
+        if k[4]>0.8: place(sfx,whoosh(0.3,True,0.12),k[0]-0.2)
 musr=reverb(mus,1.8,0.25); sfxr=reverb(sfx,1.0,0.15)
 venv=lpf(np.abs(vo),8)*3; venv=np.clip(venv/0.05,0,1)
 quiet=1-0.85*((t>122.9)&(t<128.4)) - 0.5*((t>255.0)&(t<256.8))
