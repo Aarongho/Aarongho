@@ -1,0 +1,10 @@
+import { createRequire } from 'module'; const { chromium } = createRequire(import.meta.url)('playwright');
+import { spawn } from 'child_process';
+const srv = spawn('python3', ['-m', 'http.server', '8790'], { cwd: new URL('.', import.meta.url).pathname, stdio: 'ignore' });
+await new Promise(r => setTimeout(r, 800));
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const p = await b.newPage({ viewport: { width: 270, height: 480 } });
+p.on('pageerror', e => console.log('ERR', e.message));
+await p.goto('http://localhost:8790/ch5.html?w=270&h=480&opt=41&world=genre&nocap=1'); await p.waitForFunction('window.READY', null, { timeout: 120000 });
+for (const f of process.env.FR.split(',').map(Number)) console.log(f/30, await p.evaluate(i => { window.renderFrame(i); return window.__dbg(); }, f));
+await b.close(); srv.kill();
