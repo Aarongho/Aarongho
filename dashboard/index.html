@@ -152,6 +152,70 @@
   .colpick input{accent-color:var(--blue)}
   .colpick .ec{color:#b5c0d3;font-size:11px}
   .loading{position:fixed;inset:0;background:rgba(255,255,255,.7);z-index:60;display:grid;place-items:center;font-weight:600;color:var(--navy)}
+
+  /* ---------- analisa ---------- */
+  .nav{overflow-x:auto}
+  .nav button{white-space:nowrap;padding:0 12px}
+  .nav .sep{width:1px;background:rgba(255,255,255,.2);margin:14px 4px}
+  .ana-head{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+  .period-box{display:flex;gap:0;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .period-box div{padding:8px 14px;border-right:1px solid var(--line-2);display:flex;flex-direction:column}
+  .period-box div:last-child{border-right:0}
+  .period-box span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+  .period-box b{color:var(--navy);font-size:14px}
+  .slicers{display:flex;flex-wrap:wrap;gap:10px;padding:12px 14px;margin-bottom:14px;align-items:flex-end}
+  .slicer{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;font-weight:600}
+  .slicer select{font-size:13px;text-transform:none;letter-spacing:0;font-weight:400;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:5px 8px;background:#fff;max-width:220px}
+  .slicer.on select{border-color:var(--blue);background:var(--blue-50);color:var(--navy);font-weight:600}
+  .slicer-tools{margin-left:auto;display:flex;gap:10px;align-items:center}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
+  .kpi{padding:14px 16px}
+  .kpi .k{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+  .kpi .v{font-size:24px;font-weight:700;color:var(--navy);margin:4px 0 2px}
+  .kpi .s{font-size:12.5px;color:var(--muted)}
+  .up{color:#c62f3d;font-weight:600} .down{color:#1f8a5b;font-weight:600}
+  .panel{padding:16px 18px;margin-bottom:14px}
+  .panel-h{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .panel-h h2{margin:0}
+  .panel .tabs{margin-bottom:0}
+  .sm-input{padding:4px 8px;font-size:12.5px;max-width:200px}
+  .fld{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;font-weight:600;margin-right:10px}
+  .fld .input{text-transform:none;letter-spacing:0;font-weight:400}
+  .fld .tabs{text-transform:none;letter-spacing:0}
+  .dimchips{display:flex;flex-wrap:wrap;gap:6px}
+  .dimchips label{border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:12.5px;cursor:pointer;display:flex;gap:6px;align-items:center;background:#fff}
+  .dimchips label.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .dimchips input{display:none}
+  .pt-wrap{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:8px}
+  .pt-wrap.tall{max-height:640px}
+  table.pt{border-collapse:separate;border-spacing:0;font-size:12.5px;width:100%;font-variant-numeric:tabular-nums}
+  .pt th{position:sticky;top:0;background:var(--navy);color:#fff;font-weight:600;padding:7px 10px;text-align:right;white-space:nowrap;border-right:1px solid rgba(255,255,255,.12);z-index:1}
+  .pt thead tr:nth-child(2) th{top:31px;background:#163f82}
+  .pt th.grp{text-align:center;background:#0d3677}
+  .pt th small{display:block;font-weight:400;opacity:.6;font-size:10px}
+  .pt th.lbl,.pt td.lbl{text-align:left}
+  .pt td{padding:6px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line-2);border-right:1px solid var(--line-2)}
+  .pt td.lbl{max-width:340px;overflow:hidden;text-overflow:ellipsis}
+  .pt td.dx{max-width:240px}
+  .pt tbody tr:hover td{background:var(--blue-50)}
+  .pt tr.exp{cursor:pointer} .pt tr.exp td.lbl{font-weight:600;color:var(--navy)}
+  .pt tr.kid td.lbl{padding-left:30px;color:var(--text)}
+  .pt tr.kid td{background:#fbfcff}
+  .pt .tw{display:inline-block;width:16px;color:var(--blue)}
+  .pt tr.total td{background:#e7eefb;font-weight:700;color:var(--navy);border-top:2px solid var(--navy)}
+  .pt tr.sub td{background:#f6f8fc;font-size:12px}
+  .pt tr.oth td{background:#f3f5f9;font-style:italic}
+  .pt td.rk{color:var(--muted);text-align:center;width:36px}
+  .pt a{color:var(--blue);text-decoration:none} .pt a:hover{text-decoration:underline}
+  .pt tr.pick{cursor:pointer} .pt tr.sel td{background:#dbe7fa!important;font-weight:600}
+  .pt tr.same td{background:#eef8f1}
+  .legend-cf{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:12px;align-items:center}
+  .legend-cf i,.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+  .charts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .chart{width:100%;height:auto;display:block}
+  .chart .gl{stroke:#e6ecf5} .chart .ax{font-size:11px;fill:#5b6b86} .chart .dl{font-size:11px;font-weight:700}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;margin-top:6px;justify-content:center}
+  @media (max-width:1000px){.charts{grid-template-columns:1fr}}
   @media (max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.fb{grid-template-columns:1fr}}
 </style>
 </head>
@@ -162,6 +226,13 @@
   <nav class="nav hidden" id="nav">
     <button data-view="home">Home</button>
     <button data-view="data">Semua Data</button>
+    <i class="sep"></i>
+    <button data-view="summary">Ringkasan</button>
+    <button data-view="trend">Tren</button>
+    <button data-view="topn">Top-N</button>
+    <button data-view="contrib">Top Contributor</button>
+    <button data-view="status">Status IP/OP</button>
+    <button data-view="shift">Pergeseran Provider</button>
   </nav>
   <div class="ds-pill hidden" id="dsPill"><i class="dot"></i><span id="dsPillText"></span></div>
 </header>
@@ -171,7 +242,7 @@
   <section id="view-home" class="home">
     <div class="card hero">
       <h1>Pilih data yang ingin dianalisa</h1>
-      <p>Unggah file klaim (TSV / CSV / TXT / XLSX) atau tempel data dari Excel. File hanya dibaca di browser ini dan tidak dikirim ke mana pun.</p>
+      <p>Unggah file klaim (Parquet / TSV / CSV / TXT / XLSX) atau tempel data dari Excel. File hanya dibaca di browser ini dan tidak dikirim ke mana pun.</p>
     </div>
 
     <div class="home-grid">
@@ -187,7 +258,7 @@
               <button class="btn" id="demoBtn">Coba data contoh</button>
             </span>
           </div>
-          <input type="file" id="fileInput" accept=".tsv,.csv,.txt,.xlsx,.xls" multiple class="hidden">
+          <input type="file" id="fileInput" accept=".parquet,.tsv,.csv,.txt,.xlsx,.xls" multiple class="hidden">
         </div>
         <details style="margin-top:14px">
           <summary class="muted" style="cursor:pointer">Tempel data langsung (copy dari Excel, baris pertama = nama kolom)</summary>
@@ -245,6 +316,9 @@
       </div>
     </div>
   </section>
+
+  <!-- ================= ANALISA ================= -->
+  <section id="view-ana" class="hidden"></section>
 </main>
 
 <!-- filter modal -->
@@ -302,6 +376,9 @@
 
 <div class="loading hidden" id="loading">Memuat data…</div>
 
+<!-- hyparquet (MIT, github.com/hyparam/hyparquet) – pembaca file .parquet di browser -->
+<script>(()=>{var Ne=["BOOLEAN","INT32","INT64","INT96","FLOAT","DOUBLE","BYTE_ARRAY","FIXED_LEN_BYTE_ARRAY"],D=["PLAIN","GROUP_VAR_INT","PLAIN_DICTIONARY","RLE","BIT_PACKED","DELTA_BINARY_PACKED","DELTA_LENGTH_BYTE_ARRAY","DELTA_BYTE_ARRAY","RLE_DICTIONARY","BYTE_STREAM_SPLIT","ALP"],ft=["REQUIRED","OPTIONAL","REPEATED"],at=["UTF8","MAP","MAP_KEY_VALUE","LIST","ENUM","DECIMAL","DATE","TIME_MILLIS","TIME_MICROS","TIMESTAMP_MILLIS","TIMESTAMP_MICROS","UINT_8","UINT_16","UINT_32","UINT_64","INT_8","INT_16","INT_32","INT_64","JSON","BSON","INTERVAL"],lt=["UNCOMPRESSED","SNAPPY","GZIP","LZO","BROTLI","LZ4","ZSTD","LZ4_RAW"],_e=["DATA_PAGE","INDEX_PAGE","DICTIONARY_PAGE","DATA_PAGE_V2"],ct=["UNORDERED","ASCENDING","DESCENDING"],ut=["SPHERICAL","VINCENTY","THOMAS","ANDOYER","KARNEY"];function we(e){let t=ye(e);if(t.type===1)return{type:"Point",coordinates:Ue(e,t)};if(t.type===2)return{type:"LineString",coordinates:Me(e,t)};if(t.type===3)return{type:"Polygon",coordinates:dt(e,t)};if(t.type===4){let n=[];for(let r=0;r<t.count;r++)n.push(Ue(e,ye(e)));return{type:"MultiPoint",coordinates:n}}else if(t.type===5){let n=[];for(let r=0;r<t.count;r++)n.push(Me(e,ye(e)));return{type:"MultiLineString",coordinates:n}}else if(t.type===6){let n=[];for(let r=0;r<t.count;r++)n.push(dt(e,ye(e)));return{type:"MultiPolygon",coordinates:n}}else if(t.type===7){let n=[];for(let r=0;r<t.count;r++)n.push(we(e));return{type:"GeometryCollection",geometries:n}}else throw new Error(`Unsupported geometry type: ${t.type}`)}function ye(e){let{view:t}=e,n=t.getUint8(e.offset++)===1,r=t.getUint32(e.offset,n);e.offset+=4;let i=r%1e3,o=Math.floor(r/1e3),s=0;i>1&&i<=7&&(s=t.getUint32(e.offset,n),e.offset+=4);let f=2;return o&&f++,o===3&&f++,{littleEndian:n,type:i,dim:f,count:s}}function Ue(e,t){let n=[];for(let r=0;r<t.dim;r++){let i=e.view.getFloat64(e.offset,t.littleEndian);e.offset+=8,n.push(i)}return n}function Me(e,t){let n=[];for(let r=0;r<t.count;r++)n.push(Ue(e,t));return n}function dt(e,t){let{view:n}=e,r=[];for(let i=0;i<t.count;i++){let o=n.getUint32(e.offset,t.littleEndian);e.offset+=4,r.push(Me(e,{...t,count:o}))}return r}var gn=new TextDecoder("utf-8",{ignoreBOM:!0}),hn=new TextDecoder;function pt(e,t){let n=e/t;return e%t<0n?n-1n:n}var C={timestampFromMilliseconds(e){return new Date(Number(e))},timestampFromMicroseconds(e){return new Date(Number(pt(e,1000n)))},timestampFromNanoseconds(e){return new Date(Number(pt(e,1000000n)))},dateFromDays(e){return new Date(e*864e5)},stringFromBytes(e){return e&&gn.decode(e)},jsonFromBytes(e){return e&&JSON.parse(hn.decode(e))},geometryFromBytes(e){return e&&we({view:new DataView(e.buffer,e.byteOffset,e.byteLength),offset:0})},geographyFromBytes(e){return e&&we({view:new DataView(e.buffer,e.byteOffset,e.byteLength),offset:0})},uuidFromBytes(e){if(!e)return;let t=Array.from(e,n=>n.toString(16).padStart(2,"0")).join("");return t.slice(0,8)+"-"+t.slice(8,12)+"-"+t.slice(12,16)+"-"+t.slice(16,20)+"-"+t.slice(20,32)}};function De(e,t,n,r){if(t&&n.endsWith("_DICTIONARY")){let i=e;e instanceof Uint8Array&&!(t instanceof Uint8Array)&&(i=new t.constructor(e.length));for(let o=0;o<e.length;o++)i[o]=t[e[o]];return i}else return Ce(e,r)}function Ce(e,t){let{element:n,parsers:r,utf8:i=!0,schemaPath:o}=t,{type:s,converted_type:f,logical_type:c}=n,l=n.repetition_type!=="REQUIRED";if(s==="BYTE_ARRAY"&&n.name==="inline"&&o?.at(-2)?.element.logical_type?.type==="FILE"||o?.some(a=>a.element.logical_type?.type==="VARIANT")&&s==="BYTE_ARRAY"&&f!=="UTF8"&&c?.type!=="STRING")return e;if(f==="DECIMAL"){let a=n.scale||0,d=10**a,p=new Array(e.length);for(let m=0;m<p.length;m++)e[m]instanceof Uint8Array?p[m]=a>308?ae(e[m])*10**-a:ae(e[m])/d:p[m]=Number(e[m])/d;return p}if(!f&&s==="INT96")return Array.from(e).map(a=>r.timestampFromNanoseconds(_n(a)));if(f==="DATE")return Array.from(e).map(a=>r.dateFromDays(a));if(f==="TIMESTAMP_MILLIS")return Array.from(e).map(a=>r.timestampFromMilliseconds(a));if(f==="TIMESTAMP_MICROS")return Array.from(e).map(a=>r.timestampFromMicroseconds(a));if(f==="JSON")return e.map(a=>r.jsonFromBytes(a));if(f==="BSON")throw new Error("parquet bson not supported");if(f==="INTERVAL")throw new Error("parquet interval not supported");if(c?.type==="GEOMETRY")return e.map(a=>r.geometryFromBytes(a));if(c?.type==="GEOGRAPHY")return e.map(a=>r.geographyFromBytes(a));if(c?.type==="UUID")return e.map(a=>r.uuidFromBytes(a));if(f==="UTF8"||c?.type==="STRING"||i&&s==="BYTE_ARRAY")return e.map(a=>r.stringFromBytes(a));if(f==="UINT_64"||c?.type==="INTEGER"&&c.bitWidth===64&&!c.isSigned){if(e instanceof BigInt64Array)return new BigUint64Array(e.buffer,e.byteOffset,e.length);let a=l?new Array(e.length):new BigUint64Array(e.length);for(let d=0;d<a.length;d++)a[d]=e[d];return a}if(f==="UINT_32"||c?.type==="INTEGER"&&c.bitWidth===32&&!c.isSigned){if(e instanceof Int32Array)return new Uint32Array(e.buffer,e.byteOffset,e.length);let a=l?new Array(e.length):new Uint32Array(e.length);for(let d=0;d<a.length;d++)a[d]=e[d]<0?4294967296+e[d]:e[d];return a}if(c?.type==="FLOAT16")return Array.from(e).map(Fe);if(c?.type==="TIMESTAMP"){let{unit:a}=c,d=r.timestampFromMilliseconds;a==="MICROS"&&(d=r.timestampFromMicroseconds),a==="NANOS"&&(d=r.timestampFromNanoseconds);let p=new Array(e.length);for(let m=0;m<p.length;m++)p[m]=d(e[m]);return p}return e}function ae(e){if(!e.length)return 0;let t=0n;for(let r of e)t=t*256n+BigInt(r);let n=e.length*8;return t>=2n**BigInt(n-1)&&(t-=2n**BigInt(n)),Number(t)}function _n(e){let t=(e>>64n)-2440588n,n=e&0xffffffffffffffffn;return t*86400000000000n+n}function Fe(e){if(!e)return;let t=e[1]<<8|e[0],n=t>>15?-1:1,r=t>>10&31,i=t&1023;return r===0?n*2**-14*(i/1024):r===31?i?NaN:n*(1/0):n*2**(r-15)*(1+i/1024)}function mt(e,t,n){let r=e[t],i=[],o=1;if(r.num_children)for(;i.length<r.num_children;){let s=e[t+o],f=mt(e,t+o,[...n,s.name]);o+=f.count,i.push(f)}return{count:o,element:r,children:i,path:n}}function gt(e,t){return $e(mt(e,0,[]),t)}function $e(e,t){let n=[e];for(let r of t){let i=e.children.find(o=>o.element.name===r);if(!i)throw new Error(`parquet schema element not found: ${t}`);n.push(i),e=i}return n}function Ae(e){let t=[];function n(r){if(r.children.length)for(let i of r.children)n(i);else t.push(r.path.join("."))}return n(e),t}function qe(e){let t=0;for(let{element:n}of e)n.repetition_type==="REPEATED"&&t++;return t}function J(e){let t=0;for(let{element:n}of e.slice(1))n.repetition_type!=="REQUIRED"&&t++;return t}function ht(e){if(!e||e.element.converted_type!=="LIST"||e.children.length>1)return!1;let t=e.children[0];return!(t.children.length>1||t.element.repetition_type!=="REPEATED")}function _t(e){if(!e||e.element.converted_type!=="MAP"||e.children.length>1)return!1;let t=e.children[0];return!(t.children.length!==2||t.element.repetition_type!=="REPEATED"||t.children.find(i=>i.element.name==="key")?.element.repetition_type==="REPEATED"||t.children.find(i=>i.element.name==="value")?.element.repetition_type==="REPEATED")}function q(e){if(e.length!==2)return!1;let[,t]=e;return!(t.element.repetition_type==="REPEATED"||t.children.length)}var yt=[];for(let e=0;e<32;e++)yt.push(`field_${e}`);function U(e){let t={},n=0;for(;;){if(e.offset>=e.view.byteLength)throw new Error("thrift struct ended without STOP");let r=e.view.getUint8(e.offset++),i=r&15;if(i===0)break;let o=r>>4;n=o?n+o:wt(e),t[yt[n]??`field_${n}`]=ke(e,i)}return t}function ke(e,t){switch(t){case 1:return!0;case 2:return!1;case 3:return e.view.getInt8(e.offset++);case 4:case 5:return wt(e);case 6:return Ee(e);case 7:{let n=e.view.getFloat64(e.offset,!0);return e.offset+=8,n}case 8:{let n=S(e);if(e.offset+n>e.view.byteLength)throw new Error(`thrift binary length ${n} exceeds remaining ${e.view.byteLength-e.offset} bytes`);let r=new Uint8Array(e.view.buffer,e.view.byteOffset+e.offset,n);return e.offset+=n,r}case 9:{let n=e.view.getUint8(e.offset++),r=n&15,i=n>>4;i===15&&(i=S(e));let o=r===1||r===2,s=new Array(i);for(let f=0;f<i;f++)s[f]=o?ke(e,3)===1:ke(e,r);return s}case 12:return U(e);default:throw new Error(`thrift unhandled type: ${t}`)}}function S(e){let t=0,n=0;for(;;){let r=e.view.getUint8(e.offset++);if(t|=(r&127)<<n,!(r&128))return t;n+=7}}function wt(e){let t=S(e);return t>>>1^-(t&1)}function Ee(e){let{view:t}=e,n=0,r=0;for(;r<28;){let s=t.getUint8(e.offset++);if(n|=(s&127)<<r,!(s&128))return BigInt(n>>>1^-(n&1));r+=7}let i=BigInt(n),o=28n;for(;;){let s=t.getUint8(e.offset++);if(i|=BigInt(s&127)<<o,!(s&128))break;o+=7n}return i>>1n^-(i&1n)}function At(e,t){let n=new Map,r=t?.find(({key:o})=>o==="geo")?.value,i=(r&&JSON.parse(r)?.columns)??{};for(let[o,s]of Object.entries(i)){if(s.encoding!=="WKB")continue;let f=s.edges==="spherical"?"GEOGRAPHY":"GEOMETRY",c=s.crs?.id??s.crs?.ids?.[0],l=c?`${c.authority}:${c.code.toString()}`:void 0;n.set(o,{type:f,crs:l})}for(let o=1;o<e.length;o++){let{logical_type:s,name:f,num_children:c,type:l}=e[o];if(c){o+=c;continue}l==="BYTE_ARRAY"&&!s&&(e[o].logical_type=n.get(f))}}var yn=1<<19,wn=new TextDecoder("utf-8",{ignoreBOM:!0});function M(e){return e&&wn.decode(e)}async function V(e,{parsers:t,initialFetchSize:n=yn,geoparquet:r=!0}={}){if(!e||!(e.byteLength>=0))throw new Error("parquet expected AsyncBuffer");let i=Math.max(0,e.byteLength-n),o=await e.slice(i,e.byteLength),s=new DataView(o);if(s.getUint32(o.byteLength-4,!0)!==827474256)throw new Error("parquet file invalid (footer != PAR1)");let f=s.getUint32(o.byteLength-8,!0);if(f>e.byteLength-8)throw new Error(`parquet metadata length ${f} exceeds available buffer ${e.byteLength-8}`);if(f+8>n){let c=e.byteLength-f-8,l=await e.slice(c,i),u=new ArrayBuffer(f+8),a=new Uint8Array(u);return a.set(new Uint8Array(l)),a.set(new Uint8Array(o),i-c),Ye(u,{parsers:t,geoparquet:r})}else return Ye(o,{parsers:t,geoparquet:r})}function Ye(e,{parsers:t,geoparquet:n=!0}={}){let r;if(e instanceof ArrayBuffer)r=new DataView(e);else if(e instanceof Uint8Array)r=new DataView(e.buffer,e.byteOffset,e.byteLength);else throw new Error("parquet expected ArrayBuffer or Uint8Array");let i={...C,...t};if(r.byteLength<8)throw new Error("parquet file is too short");if(r.getUint32(r.byteLength-4,!0)!==827474256)throw new Error("parquet file invalid (footer != PAR1)");let o=r.byteLength-8,s=r.getUint32(o,!0);if(s>r.byteLength-8)throw new Error(`parquet metadata length ${s} exceeds available buffer ${r.byteLength-8}`);let f=o-s,l=U({view:r,offset:f}),u=l.field_1,a=l.field_2.map(g=>({type:Ne[g.field_1],type_length:g.field_2,repetition_type:ft[g.field_3],name:M(g.field_4),num_children:g.field_5,converted_type:at[g.field_6],scale:g.field_7,precision:g.field_8,field_id:g.field_9,logical_type:An(g.field_10)})),d=a.filter(g=>g.type),p=l.field_3,m=l.field_4.map(g=>({columns:g.field_1.map((h,w)=>({file_path:M(h.field_1),file_offset:h.field_2,meta_data:h.field_3&&{type:Ne[h.field_3.field_1],encodings:h.field_3.field_2?.map(A=>D[A]),path_in_schema:h.field_3.field_3.map(M),codec:lt[h.field_3.field_4],num_values:h.field_3.field_5,total_uncompressed_size:h.field_3.field_6,total_compressed_size:h.field_3.field_7,key_value_metadata:h.field_3.field_8?.map(A=>({key:M(A.field_1),value:M(A.field_2)})),data_page_offset:h.field_3.field_9,index_page_offset:h.field_3.field_10,dictionary_page_offset:h.field_3.field_11,statistics:En(h.field_3.field_12,d[w],i),encoding_stats:h.field_3.field_13?.map(A=>({page_type:_e[A.field_1],encoding:D[A.field_2],count:A.field_3})),bloom_filter_offset:h.field_3.field_14,bloom_filter_length:h.field_3.field_15,size_statistics:h.field_3.field_16&&{unencoded_byte_array_data_bytes:h.field_3.field_16.field_1,repetition_level_histogram:h.field_3.field_16.field_2,definition_level_histogram:h.field_3.field_16.field_3},geospatial_statistics:h.field_3.field_17&&{bbox:h.field_3.field_17.field_1&&{xmin:h.field_3.field_17.field_1.field_1,xmax:h.field_3.field_17.field_1.field_2,ymin:h.field_3.field_17.field_1.field_3,ymax:h.field_3.field_17.field_1.field_4,zmin:h.field_3.field_17.field_1.field_5,zmax:h.field_3.field_17.field_1.field_6,mmin:h.field_3.field_17.field_1.field_7,mmax:h.field_3.field_17.field_1.field_8},geospatial_types:h.field_3.field_17.field_2}},offset_index_offset:h.field_4,offset_index_length:h.field_5,column_index_offset:h.field_6,column_index_length:h.field_7,crypto_metadata:h.field_8,encrypted_column_metadata:h.field_9})),total_byte_size:g.field_2,num_rows:g.field_3,sorting_columns:g.field_4?.map(h=>({column_idx:h.field_1,descending:h.field_2,nulls_first:h.field_3})),file_offset:g.field_5,total_compressed_size:g.field_6,ordinal:g.field_7})),_=l.field_5?.map(g=>({key:M(g.field_1),value:M(g.field_2)})),y=M(l.field_6);return n&&At(a,_),{version:u,schema:a,num_rows:p,row_groups:m,key_value_metadata:_,created_by:y,metadata_length:s}}function N({schema:e}){return gt(e,[])[0]}function An(e){return e?.field_1?{type:"STRING"}:e?.field_2?{type:"MAP"}:e?.field_3?{type:"LIST"}:e?.field_4?{type:"ENUM"}:e?.field_5?{type:"DECIMAL",scale:e.field_5.field_1,precision:e.field_5.field_2}:e?.field_6?{type:"DATE"}:e?.field_7?{type:"TIME",isAdjustedToUTC:e.field_7.field_1,unit:Et(e.field_7.field_2)}:e?.field_8?{type:"TIMESTAMP",isAdjustedToUTC:e.field_8.field_1,unit:Et(e.field_8.field_2)}:e?.field_10?{type:"INTEGER",bitWidth:e.field_10.field_1,isSigned:e.field_10.field_2}:e?.field_11?{type:"NULL"}:e?.field_12?{type:"JSON"}:e?.field_13?{type:"BSON"}:e?.field_14?{type:"UUID"}:e?.field_15?{type:"FLOAT16"}:e?.field_16?{type:"VARIANT",specification_version:e.field_16.field_1}:e?.field_17?{type:"GEOMETRY",crs:M(e.field_17.field_1)}:e?.field_18?{type:"GEOGRAPHY",crs:M(e.field_18.field_1),algorithm:ut[e.field_18.field_2]}:e?.field_19?{type:"FILE"}:e}function Et(e){if(e.field_1)return"MILLIS";if(e.field_2)return"MICROS";if(e.field_3)return"NANOS";throw new Error("parquet time unit required")}function En(e,t,n){return e&&{max:j(e.field_1,t,n),min:j(e.field_2,t,n),null_count:e.field_3,distinct_count:e.field_4,max_value:j(e.field_5,t,n),min_value:j(e.field_6,t,n),is_max_value_exact:e.field_7,is_min_value_exact:e.field_8}}function j(e,t,n){let{type:r,converted_type:i,logical_type:o}=t;if(e===void 0)return e;if(r==="BOOLEAN")return e[0]===1;if(r==="BYTE_ARRAY")return n.stringFromBytes(e);let s=new DataView(e.buffer,e.byteOffset,e.byteLength);if(r==="FLOAT"&&s.byteLength===4)return s.getFloat32(0,!0);if(r==="DOUBLE"&&s.byteLength===8)return s.getFloat64(0,!0);if(r==="INT32"&&i==="DECIMAL"&&s.byteLength===4)return s.getInt32(0,!0)/10**(t.scale||0);if(r==="INT64"&&i==="DECIMAL"&&s.byteLength===8)return Number(s.getBigInt64(0,!0))/10**(t.scale||0);if(r==="INT32"&&i==="DATE")return n.dateFromDays(s.getInt32(0,!0));if(r==="INT64"&&i==="TIMESTAMP_MILLIS")return n.timestampFromMilliseconds(s.getBigInt64(0,!0));if(r==="INT64"&&i==="TIMESTAMP_MICROS")return n.timestampFromMicroseconds(s.getBigInt64(0,!0));if(r==="INT64"&&o?.type==="TIMESTAMP"&&o?.unit==="NANOS")return n.timestampFromNanoseconds(s.getBigInt64(0,!0));if(r==="INT64"&&o?.type==="TIMESTAMP"&&o?.unit==="MICROS")return n.timestampFromMicroseconds(s.getBigInt64(0,!0));if(r==="INT64"&&o?.type==="TIMESTAMP")return n.timestampFromMilliseconds(s.getBigInt64(0,!0));let f=i?.startsWith("UINT_")||o?.type==="INTEGER"&&!o.isSigned;if(r==="INT32"&&f&&s.byteLength===4)return s.getUint32(0,!0);if(r==="INT64"&&f&&s.byteLength===8)return s.getBigUint64(0,!0);if(r==="INT32"&&s.byteLength===4)return s.getInt32(0,!0);if(r==="INT64"&&s.byteLength===8)return s.getBigInt64(0,!0);if(i==="DECIMAL"){let c=t.scale||0;return c>308?ae(e)*10**-c:ae(e)/10**c}return o?.type==="FLOAT16"?Fe(e):o?.type==="UUID"?n.uuidFromBytes(e):e}function It(e,t,n=void 0){let r={...C,...n},i=U(e);return{null_pages:i.field_1,min_values:i.field_2.map(o=>j(o,t,r)),max_values:i.field_3.map(o=>j(o,t,r)),boundary_order:ct[i.field_4],null_counts:i.field_5,repetition_level_histograms:i.field_6,definition_level_histograms:i.field_7}}function le(e){let t=U(e);return{page_locations:t.field_1.map(n=>({offset:n.field_1,compressed_page_size:n.field_2,first_row_index:n.field_3})),unencoded_byte_array_data_bytes:t.field_2}}var L=0xffffffffffffffffn,z=0x9e3779b185ebca87n,ce=0xc2b2ae3d27d4eb4fn,vt=0x165667b19e3779f9n,bt=0x85ebca77c2b2ae63n,xt=0x27d4eb2f165667c5n;function k(e,t){return(e<<t|e>>64n-t)&L}function X(e,t){return e=e+t*ce&L,e=k(e,31n),e*z&L}function Ie(e,t){return e^=X(0n,t),e*z+bt&L}function F(e,t=0n){let n=new DataView(e.buffer,e.byteOffset,e.byteLength),r=e.byteLength,i=0,o;if(r>=32){let s=t+z+ce&L,f=t+ce&L,c=t,l=t-z&L;for(;i+32<=r;)s=X(s,n.getBigUint64(i,!0)),i+=8,f=X(f,n.getBigUint64(i,!0)),i+=8,c=X(c,n.getBigUint64(i,!0)),i+=8,l=X(l,n.getBigUint64(i,!0)),i+=8;o=k(s,1n)+k(f,7n)+k(c,12n)+k(l,18n)&L,o=Ie(o,s),o=Ie(o,f),o=Ie(o,c),o=Ie(o,l)}else o=t+xt&L;for(o=o+BigInt(r)&L;i+8<=r;)o^=X(0n,n.getBigUint64(i,!0)),o=k(o,27n)*z+bt&L,i+=8;for(i+4<=r&&(o^=BigInt(n.getUint32(i,!0))*z&L,o=k(o,23n)*ce+vt&L,i+=4);i<r;)o^=BigInt(n.getUint8(i))*xt&L,o=k(o,11n)*z&L,i+=1;return o^=o>>33n,o=o*ce&L,o^=o>>29n,o=o*vt&L,o^=o>>32n,o}var In=new TextEncoder,vn=new Uint32Array([1203114875,1150766481,2284105051,2729912477,1884591559,770785867,2667333959,1550580529]);function xn(e,t){return Number((e>>32n)*BigInt(t)>>32n)}function bn(e){let t=new Uint32Array(8),n=Number(e&0xffffffffn)|0;for(let r=0;r<8;r++)t[r]=1<<(Math.imul(n,vn[r])>>>27);return t}function je(e,t){let n=xn(t,e.length>>3)<<3,r=bn(t);for(let i=0;i<8;i++)if((e[n+i]&r[i])===0)return!1;return!0}function Lt(e){let t=U(e),n=t.field_1;if(typeof n!="number"||n<=0||n%32!==0||!t.field_2?.field_1||!t.field_3?.field_1||!t.field_4?.field_1)return;let{view:r,offset:i}=e;if(i+n>r.byteLength)throw new Error(`parquet bloom filter truncated: need ${n} bytes, have ${r.byteLength-i}`);let o=new Uint32Array(n>>2);for(let s=0;s<o.length;s++)o[s]=r.getUint32(i+s*4,!0);return e.offset=i+n,{numBytes:n,blocks:o}}function Ve(e,t){if(e==null)return;let{type:n,converted_type:r,logical_type:i}=t;if(n==="BOOLEAN")return typeof e!="boolean"?void 0:F(new Uint8Array([e?1:0]));if(n==="FLOAT"){if(typeof e!="number")return;let o=new ArrayBuffer(4);return new DataView(o).setFloat32(0,e,!0),F(new Uint8Array(o))}if(n==="DOUBLE"){if(typeof e!="number")return;let o=new ArrayBuffer(8);return new DataView(o).setFloat64(0,e,!0),F(new Uint8Array(o))}if(n==="INT32"){if(r==="DATE"||r==="DECIMAL"||r==="TIME_MILLIS"||i?.type==="DATE"||i?.type==="TIME"||i?.type==="DECIMAL"||typeof e!="number"||!Number.isInteger(e))return;let o=new ArrayBuffer(4);return new DataView(o).setInt32(0,e|0,!0),F(new Uint8Array(o))}if(n==="INT64"){if(r==="TIMESTAMP_MILLIS"||r==="TIMESTAMP_MICROS"||r==="TIME_MICROS"||r==="DECIMAL"||i?.type==="TIMESTAMP"||i?.type==="TIME"||i?.type==="DECIMAL")return;let o;if(typeof e=="bigint")o=e;else if(typeof e=="number"&&Number.isSafeInteger(e))o=BigInt(e);else return;let s=new ArrayBuffer(8);return new DataView(s).setBigUint64(0,BigInt.asUintN(64,o),!0),F(new Uint8Array(s))}if(n==="BYTE_ARRAY")return r==="JSON"||r==="BSON"||r==="DECIMAL"||i?.type==="JSON"||i?.type==="BSON"||i?.type==="VARIANT"||i?.type==="GEOMETRY"||i?.type==="GEOGRAPHY"?void 0:typeof e=="string"?F(In.encode(e)):e instanceof Uint8Array?F(e):void 0;if(n==="FIXED_LEN_BYTE_ARRAY")return r==="DECIMAL"||r==="INTERVAL"||i?.type==="DECIMAL"||i?.type==="UUID"||i?.type==="FLOAT16"||i?.type==="GEOMETRY"||i?.type==="GEOGRAPHY"?void 0:e instanceof Uint8Array?F(e):void 0}function Bt(e){let t=new Set;return Ge(e,t),t}function Ge(e,t){if(e){if("$and"in e&&Array.isArray(e.$and)){for(let n of e.$and)Ge(n,t);return}if("$or"in e&&Array.isArray(e.$or)){for(let n of e.$or)Ge(n,t);return}if(!("$nor"in e))for(let[n,r]of Object.entries(e))n.startsWith("$")||(typeof r=="object"&&r!==null&&!Array.isArray(r)?("$eq"in r||"$in"in r)&&t.add(n):t.add(n))}}function Tt(e,t){for(let r=0;r<t.length;r+=1e4)e.push(...t.slice(r,r+1e4))}function O(e,t,n=!0){if(n?e===t:e==t)return!0;if(!e||!t||typeof e!="object"||typeof t!="object")return!1;if(e instanceof Uint8Array&&t instanceof Uint8Array){if(e.length!==t.length)return!1;for(let i=0;i<e.length;i++)if(e[i]!==t[i])return!1;return!0}if(e instanceof Date||t instanceof Date)return e instanceof Date&&t instanceof Date&&e.getTime()===t.getTime();if(Array.isArray(e)&&Array.isArray(t)){if(e.length!==t.length)return!1;for(let i=0;i<e.length;i++)if(!O(e[i],t[i],n))return!1;return!0}let r=Object.keys(e);if(r.length!==Object.keys(t).length)return!1;for(let i of r)if(!O(e[i],t[i],n))return!1;return!0}var Rt=new TextEncoder;function ee(e){if(!e)return[];let t=[];return"$and"in e&&Array.isArray(e.$and)?t.push(...e.$and.flatMap(ee)):"$or"in e&&Array.isArray(e.$or)?t.push(...e.$or.flatMap(ee)):"$nor"in e&&Array.isArray(e.$nor)?t.push(...e.$nor.flatMap(ee)):t.push(...Object.keys(e)),[...new Set(t)]}function xe(e){return[...new Set(ee(e).map(t=>t.split(".")[0]))]}function Y(e,t,n=!0){return"$and"in t&&Array.isArray(t.$and)?t.$and.every(r=>Y(e,r,n)):"$or"in t&&Array.isArray(t.$or)?t.$or.some(r=>Y(e,r,n)):"$nor"in t&&Array.isArray(t.$nor)?!t.$nor.some(r=>Y(e,r,n)):Object.entries(t).every(([r,i])=>{let o=Tn(e,r);return typeof i!="object"||i===null||Array.isArray(i)?O(o,i,n):Object.entries(i||{}).every(([s,f])=>s==="$gt"?o!=null&&o>f:s==="$gte"?o!=null&&o>=f:s==="$lt"?o!=null&&o<f:s==="$lte"?o!=null&&o<=f:s==="$eq"?O(o,f,n):s==="$ne"?!O(o,f,n):s==="$in"?Array.isArray(f)&&St(o,f,n):s==="$nin"?Array.isArray(f)&&!St(o,f,n):s==="$not"?!Y({value:o},{value:f},n):!0)})}function St(e,t,n){return t.some(r=>O(e,r,n)||Array.isArray(e)&&e.some(i=>O(i,r,n)))}function te({rowGroup:e,physicalColumns:t,filter:n,strict:r=!0,bloomFilters:i,schemaElements:o}){if(!n)return!1;if("$and"in n&&Array.isArray(n.$and))return n.$and.some(s=>te({rowGroup:e,physicalColumns:t,filter:s,strict:r,bloomFilters:i,schemaElements:o}));if("$or"in n&&Array.isArray(n.$or))return n.$or.every(s=>te({rowGroup:e,physicalColumns:t,filter:s,strict:r,bloomFilters:i,schemaElements:o}));if("$nor"in n&&Array.isArray(n.$nor))return!1;for(let[s,f]of Object.entries(n)){let c=t.indexOf(s);if(c===-1)continue;let l=e.columns[c].meta_data?.statistics,{min:u,max:a,min_value:d,max_value:p,null_count:m}=l||{},_=d!==void 0?d:u,y=p!==void 0?p:a,g=_!==void 0&&y!==void 0,h=i?.[s],w=o?.[s],A=Y({value:null},{value:f},r)&&(m===void 0||m>0);if(g&&!A&&Ut(f,_,y,r,w))return!0;for(let[I,E]of Object.entries(f||{}))if(h&&w&&(I==="$eq"&&Ot(h,w,E)||I==="$in"&&Array.isArray(E)&&E.length>0&&E.every(v=>Ot(h,w,v))))return!0}return!1}function Ot(e,t,n){let r=Ve(n,t);if(r===void 0||je(e.blocks,r))return!1;if(n===0&&(t.type==="FLOAT"||t.type==="DOUBLE")){let i=Ve(Object.is(n,-0)?0:-0,t);return i!==void 0&&!je(e.blocks,i)}return!0}function Ut(e,t,n,r,i){if(t===void 0||n===void 0)return!1;let o=i?.type==="FLOAT"||i?.type==="DOUBLE"||i?.logical_type?.type==="FLOAT16";for(let[s,f]of Object.entries(e||{})){let c=Q(t,f,r,i),l=Q(n,f,r,i),a=!(t instanceof Uint8Array||n instanceof Uint8Array)&&(i?.type!=="BYTE_ARRAY"||typeof f=="string"&&[...f].every(d=>d.charCodeAt(0)<=127));if(s==="$gt"&&a&&l!==void 0&&l<=0||s==="$gte"&&a&&l!==void 0&&l<0||s==="$lt"&&a&&c!==void 0&&c>=0||s==="$lte"&&a&&c!==void 0&&c>0)return!0;if(s==="$eq"){let d=Q(f,t,r,i),p=Q(f,n,r,i);if(d!==void 0&&d<0||p!==void 0&&p>0)return!0}if(s==="$ne"&&!o&&O(t,n,r)&&O(t,f,r)||s==="$in"&&Array.isArray(f)&&f.every(d=>{let p=Q(d,t,r,i),m=Q(d,n,r,i);return p!==void 0&&p<0||m!==void 0&&m>0})||s==="$nin"&&!o&&Array.isArray(f)&&O(t,n,r)&&f.some(d=>O(t,d,r)))return!0}return!1}function Q(e,t,n,r){if(r?.type==="BYTE_ARRAY")return typeof e!="string"||typeof t!="string"?void 0:Pt(Rt.encode(e),Rt.encode(t));if(e instanceof Uint8Array||t instanceof Uint8Array)return!(e instanceof Uint8Array)||!(t instanceof Uint8Array)?void 0:Pt(e,t);if(e<t)return-1;if(e>t)return 1;if(O(e,t,n))return 0}function Pt(e,t){let n=Math.min(e.length,t.length);for(let r=0;r<n;r++){if(e[r]<t[r])return-1;if(e[r]>t[r])return 1}return e.length<t.length?-1:e.length>t.length?1:0}function Ln(e,t){return Y({value:null},{value:e},t)}function ve(e,t,n,r=!0){if(!e)return;if("$and"in e&&Array.isArray(e.$and)){let o;for(let s of e.$and)o=Nt(o,ve(s,t,n,r));return o}if("$or"in e&&Array.isArray(e.$or)){let o=[];for(let s of e.$or){let f=ve(s,t,n,r);if(!f)return;o=Bn(o,f)}return o}if("$nor"in e&&Array.isArray(e.$nor))return;let i;for(let[o,s]of Object.entries(e)){let f=t[o];if(!f)continue;let c=Ln(s,r),l=[];for(let u=0;u<f.pageStarts.length;u++){let a=f.pageStarts[u],d=u+1<f.pageStarts.length?f.pageStarts[u+1]:n,p=f.nullCounts?.[u],m=c&&(p===void 0||p>0);if(!(!f.nullPages[u]&&!m&&Ut(s,f.minValues[u],f.maxValues[u],r,f.element))){let y=l[l.length-1];y&&y[1]===a?y[1]=d:l.push([a,d])}}i=Nt(i,l)}return i}function Nt(e,t){if(!e)return t;if(!t)return e;let n=[],r=0,i=0;for(;r<e.length&&i<t.length;){let o=Math.max(e[r][0],t[i][0]),s=Math.min(e[r][1],t[i][1]);o<s&&n.push([o,s]),e[r][1]<t[i][1]?r++:i++}return n}function Bn(e,t){let n=[],r=0,i=0;for(;r<e.length||i<t.length;){let o=i>=t.length||r<e.length&&e[r][0]<=t[i][0]?e[r++]:t[i++],s=n[n.length-1];s&&o[0]<=s[1]?s[1]=Math.max(s[1],o[1]):n.push([o[0],o[1]])}return n}function Tn(e,t){let n=e;for(let r of t.split("."))n=n?.[r];return n}var ne=1<<21,Rn=8192;function Dt(e){let{metadata:t,rowStart:n=0,columns:r,useOffsetIndex:i=!1}=e;if(!t)throw new Error("parquetPlan requires metadata");let o=[],s=[],f=[],c=N(t),l=Ct(e);for(let u of l.groups){let a=Ft({...u,schemaTree:c,columns:r,useOffsetIndex:i});o.push(...a.groups),s.push(...a.fetches),f.push(...a.indexes)}return s.push(...re(f,0,ne)),{metadata:t,rowStart:n,rowEnd:l.rowEnd,columns:r,fetches:s,groups:o}}function Ct({metadata:e,rowStart:t=0,rowEnd:n=1/0,columns:r,filter:i,filterStrict:o=!0,bloomFiltersByGroup:s,schemaElements:f,pageRangesByGroup:c,pageLocationsByGroup:l}){if(!e)throw new Error("parquetPlan requires metadata");let u=N(e),a=Ae(u),d=i?{...kt(u),...f}:f,p=[],m=0;for(let _=0;_<e.row_groups.length;_++){let y=e.row_groups[_],g=Number(y.num_rows),h=m+g;if(g>0&&h>t&&m<n&&!te({rowGroup:y,physicalColumns:a,filter:i,strict:o,bloomFilters:s?.[_],schemaElements:d})){let w=Math.max(t-m,0),A=Math.min(n-m,g),I=c?.[_],E=l?.[_],v=I?I.map(([x,b])=>[Math.max(x,w),Math.min(b,A)]).filter(([x,b])=>x<b):[[w,A]];v.length>1&&(v=y.columns.every(b=>{let T=b.meta_data?.path_in_schema[0],R=b.meta_data?.path_in_schema.join(".");return r&&T&&!r.includes(T)?!0:!!(b.offset_index_offset&&b.offset_index_length)||!!(R&&E?.[R])})?Sn(v,y,r,E):[[v[0][0],v[v.length-1][1]]]),v.length&&p.push({rowGroup:y,groupIndex:_,groupStart:m,groupRows:g,ranges:v,pageRanges:I,pageLocations:E})}m=h}return{groups:p,rowEnd:isFinite(n)?n:m}}function Ft({rowGroup:e,schemaTree:t,groupStart:n,groupRows:r,ranges:i,columns:o,useOffsetIndex:s=!1,pageRanges:f,pageLocations:c}){let l=[],u=[],a=[],d=i.length>1||i[0][0]>0||i[0][1]<r;for(let y of e.columns){let g=y.meta_data;if(y.file_path)throw new Error("parquet file_path not supported");if(!g)throw new Error("parquet column metadata is undefined");if(o&&!o.includes(g.path_in_schema[0]))continue;let h=$e(t,g.path_in_schema),w=g.dictionary_page_offset||g.data_page_offset,A=Number(w),I=Number(w+g.total_compressed_size),E=c?.[g.path_in_schema.join(".")];if(E&&d)l.push({columnMetadata:g,schemaPath:h,pageLocations:E,range:{startByte:A,endByte:I}});else if((s||f)&&y.offset_index_offset&&y.offset_index_length&&d){let v=Number(y.offset_index_offset);l.push({columnMetadata:g,schemaPath:h,offsetIndex:{startByte:v,endByte:v+y.offset_index_length},range:{startByte:Number(w),endByte:I}})}else l.push({columnMetadata:g,schemaPath:h,range:{startByte:A,endByte:I}})}let p=[],m;for(let y of l)"pageLocations"in y||("offsetIndex"in y?a.push(y.offsetIndex):o?p.push(y.range):m&&y.range.endByte-m.startByte<=ne?m.endByte=y.range.endByte:(m&&u.push(m),m={...y.range}));return m&&u.push(m),u.push(...re(p,Rn,ne)),{groups:i.map(([y,g])=>({chunks:l,rowGroup:e,groupStart:n,groupRows:r,selectStart:y,selectEnd:g})),fetches:u,indexes:a}}function Sn(e,t,n,r){let i=t.columns.filter(s=>!n||n.includes(s.meta_data?.path_in_schema[0]||"")).map(s=>r?.[s.meta_data?.path_in_schema.join(".")||""]),o=[];for(let s of e){let f=o[o.length-1],c=f&&i.some(l=>{if(!l)return!0;let u=Mt(f,l,Number(t.num_rows)),a=Mt(s,l,Number(t.num_rows));return u[0]<=a[1]&&a[0]<=u[1]});f&&c?f[1]=s[1]:o.push([...s])}return o}function Mt([e,t],n,r){let i=1/0,o=-1/0;for(let s=0;s<n.length;s++){let f=Number(n[s].first_row_index);(s+1<n.length?Number(n[s+1].first_row_index):r)>e&&f<t&&(i=Math.min(i,s),o=s)}return[i,o]}async function $t({file:e,metadata:t,filter:n,filterStrict:r=!0,rowStart:i=0,rowEnd:o=1/0}){let s=t.row_groups.map(()=>({})),f=Bt(n);if(f.size===0)return s;let c=Ae(N(t)),l=[],u=0;if(t.row_groups.forEach((a,d)=>{let p=Number(a.num_rows),m=u+p,_=p>0&&m>i&&u<o;if(u=m,!!_&&!te({rowGroup:a,physicalColumns:c,filter:n,strict:r}))for(let y of f){let g=c.indexOf(y);if(g===-1)continue;let h=a.columns[g]?.meta_data;if(!h?.bloom_filter_offset||!h.bloom_filter_length)continue;let w=Number(h.bloom_filter_offset),A=w+h.bloom_filter_length;l.push({rgIdx:d,colName:y,startByte:w,endByte:A})}}),l.length){let a=ie(e,{fetches:re(l,0,ne)});await Promise.all(l.map(async({rgIdx:d,colName:p,startByte:m,endByte:_})=>{let y=await a.slice(m,_),g=Lt({view:new DataView(y),offset:0});g&&(s[d][p]=g)}))}return s}async function qt({file:e,metadata:t,filter:n,filterStrict:r=!0,rowStart:i=0,rowEnd:o=1/0,columns:s,bloomFiltersByGroup:f,schemaElements:c,parsers:l}){let u=t.row_groups.map(()=>{}),a=t.row_groups.map(()=>({}));if(n&&"$nor"in n&&Array.isArray(n.$nor))return{pageRangesByGroup:u,pageLocationsByGroup:a};let d=ee(n);if(!d.length)return{pageRangesByGroup:u,pageLocationsByGroup:a};let p=N(t),m=Ae(p),_={...kt(p),...c},y=[],g=[],h=[],w=0;if(t.row_groups.forEach((A,I)=>{let E=Number(A.num_rows),v=w+E,x=E>0&&v>i&&w<o;if(w=v,!x||te({rowGroup:A,physicalColumns:m,filter:n,strict:r,bloomFilters:f?.[I],schemaElements:_}))return;let b={},T=0,R=new Set,W=!1;for(let B of d){let Z=m.indexOf(B);if(Z===-1)continue;let P=A.columns[Z];if(!P?.meta_data||!P.column_index_offset||!P.column_index_length||!P.offset_index_offset||!P.offset_index_length)continue;let G=_[B];if(!G)continue;W=!0,R.add(B);let K=Number(P.column_index_offset),fe=Number(P.offset_index_offset),me=K+P.column_index_length,ge=fe+P.offset_index_length;y.push({startByte:K,endByte:me},{startByte:fe,endByte:ge}),T++,g.push(async ot=>{let[dn,pn]=await Promise.all([ot.slice(K,me),ot.slice(fe,ge)]),he=It({view:new DataView(dn),offset:0},G,l),st=le({view:new DataView(pn),offset:0});a[I][B]=st.page_locations,b[B]={minValues:he.min_values,maxValues:he.max_values,nullPages:he.null_pages,nullCounts:he.null_counts,pageStarts:st.page_locations.map(mn=>Number(mn.first_row_index)),element:G}})}if(W)for(let B of A.columns){let Z=B.meta_data;if(!Z)continue;let P=Z.path_in_schema[0],pe=Z.path_in_schema.join(".");if(s&&!s.includes(P)||R.has(pe)||!B.offset_index_offset||!B.offset_index_length)continue;R.add(pe);let G=Number(B.offset_index_offset),K=G+B.offset_index_length;y.push({startByte:G,endByte:K}),T++,g.push(async fe=>{let me=await fe.slice(G,K),ge=le({view:new DataView(me),offset:0});a[I][pe]=ge.page_locations})}T&&h.push({rgIdx:I,groupRows:E,columnPages:b})}),g.length){let A=ie(e,{fetches:re(y)});await Promise.all(g.map(I=>I(A)));for(let{rgIdx:I,groupRows:E,columnPages:v}of h)u[I]=ve(n,v,E,r)}return{pageRangesByGroup:u,pageLocationsByGroup:a}}function re(e,t=0,n=1/0){let r=e.map(o=>({...o})).sort((o,s)=>o.startByte-s.startByte||o.endByte-s.endByte),i=[];for(let o of r){let s=i[i.length-1];s&&o.startByte<=s.endByte+t&&Math.max(s.endByte,o.endByte)-s.startByte<=n?s.endByte=Math.max(s.endByte,o.endByte):i.push(o)}return i}function kt(e){let t={};function n(r){if(r.children.length)for(let i of r.children)n(i);else t[r.path.join(".")]=r.element}return n(e),t}function ie(e,{fetches:t}){let n=t.map(({startByte:r,endByte:i})=>{try{return e.slice(r,i)}catch(o){return Promise.reject(o)}});return{byteLength:e.byteLength,slice(r,i=e.byteLength){let o=t.findIndex(({startByte:s,endByte:f})=>s<=r&&i<=f);if(o<0)return e.slice(r,i);if(t[o].startByte!==r||t[o].endByte!==i){let s=r-t[o].startByte,f=i-t[o].startByte;return n[o]instanceof Promise?n[o].then(c=>c.slice(s,f)):n[o].slice(s,f)}else return n[o]}}}var He=new TextDecoder("utf-8",{ignoreBOM:!0}),Yt=new WeakMap;function We(e,t=C){if(Array.isArray(e))return e.map(n=>We(n,t));if(typeof e!="object")return e;if("metadata"in e){let n=On(e.metadata),r=e.typed_value&&be(e.typed_value,n,t),i=e.value&&ue(Le(e.value),n,t);return r&&i?{...i,...r}:r??i}return e}function be(e,t,n){if(e instanceof Date)return e;if(e&&typeof e=="object"&&!Array.isArray(e)&&!(e instanceof Uint8Array)){if("typed_value"in e&&e.typed_value!==null&&e.typed_value!==void 0)return be(e.typed_value,t,n);if("value"in e&&e.value instanceof Uint8Array)return ue(Le(e.value),t,n);if("typed_value"in e||"value"in e)return null;let r={};for(let[i,o]of Object.entries(e))t.dictionary.includes(i)&&(r[i]=be(o,t,n));return r}return e instanceof Uint8Array?ue(Le(e),t,n):Array.isArray(e)?e.map(r=>be(r,t,n)):e}function Le(e){return{view:new DataView(e.buffer,e.byteOffset,e.byteLength),offset:0}}function On(e){let t=Yt.get(e);if(t)return t;let n=Le(e),r=n.view.getUint8(n.offset++),i=r&15;if(i!==1)throw new Error(`parquet unsupported variant metadata version: ${i}`);let o=(r>>4&1)===1,s=(r>>6&3)+1,f=H(n,s),c=new Array(f+1);for(let d=0;d<c.length;d++)c[d]=H(n,s);let l=n.offset,u=new Array(f);for(let d=0;d<f;d++){let p=c[d],m=c[d+1],_=new Uint8Array(e.buffer,e.byteOffset+l+p,m-p);u[d]=He.decode(_)}let a={dictionary:u,sorted:o};return Yt.set(e,a),a}function H(e,t){let n=0;for(let r=0;r<t;r++)n|=e.view.getUint8(e.offset+r)<<r*8;return e.offset+=t,n}function ue(e,t,n){let r=e.view.getUint8(e.offset++),i=r&3,o=r>>2;if(i===0)return Pn(e,o,n);if(i===2)return Nn(e,o,t,n);if(i===3)return Un(e,o,t,n);let s=new Uint8Array(e.view.buffer,e.view.byteOffset+e.offset,o);return e.offset+=o,He.decode(s)}function Pn(e,t,n){switch(t){case 0:return null;case 1:return!0;case 2:return!1;case 3:{let r=e.view.getInt8(e.offset);return e.offset+=1,r}case 4:{let r=e.view.getInt16(e.offset,!0);return e.offset+=2,r}case 5:{let r=e.view.getInt32(e.offset,!0);return e.offset+=4,r}case 6:{let r=e.view.getBigInt64(e.offset,!0);return e.offset+=8,r}case 7:{let r=e.view.getFloat64(e.offset,!0);return e.offset+=8,r}case 8:return ze(e,4);case 9:return ze(e,8);case 10:return ze(e,16);case 11:{let r=e.view.getInt32(e.offset,!0);return e.offset+=4,n.dateFromDays(r)}case 12:case 13:{let r=e.view.getBigInt64(e.offset,!0);return e.offset+=8,n.timestampFromMicroseconds(r)}case 14:{let r=e.view.getFloat32(e.offset,!0);return e.offset+=4,r}case 15:return Gt(e);case 16:{let r=Gt(e);return He.decode(r)}case 17:{let r=e.view.getBigInt64(e.offset,!0);return e.offset+=8,r}case 18:case 19:{let r=e.view.getBigInt64(e.offset,!0);return e.offset+=8,n.timestampFromNanoseconds(r)}case 20:{let r=new Uint8Array(e.view.buffer,e.view.byteOffset+e.offset,16);e.offset+=16;let i=Array.from(r,o=>o.toString(16).padStart(2,"0")).join("");return`${i.slice(0,8)}-${i.slice(8,12)}-${i.slice(12,16)}-${i.slice(16,20)}-${i.slice(20)}`}default:throw new Error(`parquet unsupported variant primitive type: ${t}`)}}function Nn(e,t,n,r){let i=(t&3)+1,o=(t>>2&3)+1,f=t>>4&1?H(e,4):e.view.getUint8(e.offset++),c=new Array(f);for(let a=0;a<f;a++)c[a]=H(e,o);let l=new Array(f+1);for(let a=0;a<l.length;a++)l[a]=H(e,i);let u={};for(let a=0;a<f;a++){let d=n.dictionary[c[a]],p={view:e.view,offset:e.offset+l[a]};u[d]=ue(p,n,r)}return e.offset+=l[l.length-1],u}function Un(e,t,n,r){let i=t&3,o=t>>2&1,s=i+1,f=H(e,o?4:1),c=new Array(f+1);for(let a=0;a<c.length;a++)c[a]=H(e,s);let l=e.offset,u=new Array(f);for(let a=0;a<f;a++){let d={view:e.view,offset:l+c[a]};u[a]=ue(d,n,r)}return e.offset=l+c[c.length-1],u}function ze(e,t){let n=e.view.getUint8(e.offset);e.offset+=1;let r;if(t===4)r=BigInt(e.view.getInt32(e.offset,!0)),e.offset+=4;else if(t===8)r=e.view.getBigInt64(e.offset,!0),e.offset+=8;else{let i=e.view.getBigUint64(e.offset,!0);r=e.view.getBigInt64(e.offset+8,!0)<<64n|i,e.offset+=16}return Number(r)/10**n}function Gt(e){let t=e.view.getUint32(e.offset,!0);e.offset+=4;let n=new Uint8Array(e.view.buffer,e.view.byteOffset+e.offset,t);return e.offset+=t,n}function Be(e,t,n,r,i,o){let s=[],f=oe(e,0,0,{columns:t,parsers:n,leaves:s,schemaPath:o});for(let l of s)Dn(l,r-l.skipped);let c=new Array(Math.max(i-r,0));for(let l=0;l<c.length;l++)c[l]=f();return c}function oe(e,t,n,r,i){let{repetition_type:o}=e.element;o!=="REQUIRED"&&t++,o==="REPEATED"&&n++;let s=r.leaves.length,f=Mn(e,t,n,r,i),c=r.leaves.slice(s),[l]=c;if(o==="REPEATED")return()=>{if(l.definitionLevels[l.i]<t)return Ze(c,[]);let{repetitionLevels:u}=l,a=1;for(let p=l.i+1;u[p]>=n;p++)u[p]===n&&a++;let d=new Array(a);for(let p=0;p<a;p++)d[p]=f();return d};if(o==="OPTIONAL"){if(!e.children.length){let{definitionLevels:u}=l;return()=>u[l.i++]===t?jt(l):null}return()=>l.definitionLevels[l.i]<t?Ze(c,null):f()}return f}function Mn(e,t,n,r,i){let{children:o}=e;if(!o.length){let l=r.columns.get(e.path.join("."));if(!l?.definitionLevels||!l.repetitionLevels)throw new Error(`parquet column missing levels: ${e.path.join(".")}`);let{skipped:u,data:a,definitionLevels:d,repetitionLevels:p}=l,m={skipped:u,definitionLevels:d,repetitionLevels:p,data:a,values:a[0]??[],maxDefinitionLevel:t,i:0,v:0,page:0};return r.leaves.push(m),()=>(m.i++,jt(m))}if(r.schemaPath)return oe(r.schemaPath[e.path.length+1],t,n,r);if(i&&o.length===1)return oe(o[0],t,n,r);if(ht(e))return oe(o[0],t,n,r,!0);if(_t(e)){let l=r.leaves.length;t++,n++;let[u,a]=o[0].children.map(m=>oe(m,t,n,r)),d=r.leaves.slice(l),[p]=d;return()=>{let m={};if(p.definitionLevels[p.i]<t)return Ze(d,m);do{let _=u();m[_]=a()}while(p.repetitionLevels[p.i]===n);return m}}let s=o.map(l=>l.element.name),f=o.map(l=>oe(l,t,n,r)),c=e.element.logical_type?.type==="VARIANT";return()=>{let l={};for(let u=0;u<f.length;u++)l[s[u]]=f[u]();return c?We(l,r.parsers):l}}function jt(e){for(;e.v>=e.values.length;)e.v-=e.values.length,e.values=e.data[++e.page];return e.values[e.v++]}function Ze(e,t){for(let n=0;n<e.length;n++)e[n].i++;return t}function Dn(e,t){let{definitionLevels:n,repetitionLevels:r,maxDefinitionLevel:i}=e,{i:o,v:s}=e;for(;t>0;t--)do n[o]<i||s++,o++;while(r[o]);e.i=o,e.v=s}var Vt=[1,10,100,1e3,1e4,1e5,1e6,1e7,1e8,1e9,1e10,1e11,1e12,1e13,1e14,1e15,1e16,1e17,1e18],zt=[1,.1,.01,.001,1e-4,1e-5,1e-6,1e-7,1e-8,1e-9,1e-10,1e-11,1e-12,1e-13,1e-14,1e-15,1e-16,1e-17,1e-18],Cn=Vt.slice(0,11).map(Math.fround),Fn=zt.slice(0,11).map(Math.fround);function Ke(e,t,n){if(n==="FLOAT")return $n(e,t);if(n==="DOUBLE")return qn(e,t);throw new Error(`ALP encoding unsupported type: ${n}`)}function Ht(e){let{view:t}=e,n=t.getUint8(e.offset++);if(n!==0)throw new Error(`ALP unsupported compression mode: ${n}`);let r=t.getUint8(e.offset++);if(r!==0)throw new Error(`ALP unsupported integer encoding: ${r}`);let i=t.getUint8(e.offset++);if(i<3||i>15)throw new Error(`ALP invalid log_vector_size: ${i}`);let o=1<<i,s=t.getInt32(e.offset,!0);e.offset+=4;let f=Math.ceil(s/o),c=e.offset;return e.offset+=f*4,{vectorSize:o,numElements:s,numVectors:f,offsetArrayStart:c}}function $n(e,t){let{view:n}=e,{vectorSize:r,numElements:i,numVectors:o,offsetArrayStart:s}=Ht(e);if(i!==t)throw new Error(`ALP num_elements ${i} does not match expected ${t}`);let f=new Float32Array(t),c=new Uint8Array(f.buffer);for(let l=0;l<o;l++){e.offset=s+n.getUint32(s+l*4,!0);let u=l*r,a=Math.min(r,i-u),d=n.getUint8(e.offset++),p=n.getUint8(e.offset++),m=n.getUint16(e.offset,!0);e.offset+=2;let _=n.getInt32(e.offset,!0);e.offset+=4;let y=n.getUint8(e.offset++),g=Zt(e,a,y),h=Cn[p],w=Fn[d];for(let A=0;A<a;A++){let I=g[A]+_|0;f[u+A]=Math.fround(Math.fround(I)*h)*w}Wt(e,m,4,c,u)}return f}function qn(e,t){let{view:n}=e,{vectorSize:r,numElements:i,numVectors:o,offsetArrayStart:s}=Ht(e);if(i!==t)throw new Error(`ALP num_elements ${i} does not match expected ${t}`);let f=new Float64Array(t),c=new Uint8Array(f.buffer);for(let l=0;l<o;l++){e.offset=s+n.getUint32(s+l*4,!0);let u=l*r,a=Math.min(r,i-u),d=n.getUint8(e.offset++),p=n.getUint8(e.offset++),m=n.getUint16(e.offset,!0);e.offset+=2;let _=n.getBigInt64(e.offset,!0);e.offset+=8;let y=n.getUint8(e.offset++),g=Vt[p],h=zt[d],w=Number(_);if(y<=32&&Number.isSafeInteger(w)){let A=Zt(e,a,y);for(let I=0;I<a;I++)f[u+I]=(A[I]+w)*g*h}else{let A=kn(e,a,y);for(let I=0;I<a;I++){let E=BigInt.asIntN(64,A[I]+_);f[u+I]=Number(E)*g*h}}Wt(e,m,8,c,u)}return f}function Wt(e,t,n,r,i){if(!t)return;let{view:o}=e,s=e.offset,f=s+t*2,c=new Uint8Array(o.buffer,o.byteOffset+f,t*n);for(let l=0;l<t;l++){let u=o.getUint16(s+l*2,!0),a=(i+u)*n;r.set(c.subarray(l*n,(l+1)*n),a)}e.offset=f+t*n}function Zt(e,t,n){let r=new Uint32Array(t);if(!n)return r;let{view:i}=e,o=e.offset,s=2**n,f=0;for(let c=0;c<t;c++){let l=o+(f>>>3),u=f&7,a=i.getUint8(l++)>>>u,d=8-u;for(;d<n;)a+=i.getUint8(l++)*2**d,d+=8;r[c]=a%s,f+=n}return e.offset=o+Math.ceil(t*n/8),r}function kn(e,t,n){let r=new BigUint64Array(t);if(!n)return r;let{view:i}=e,o=e.offset,s=(1n<<BigInt(n))-1n,f=0n,c=0,l=o;for(let u=0;u<t;u++){for(;c<n;)f|=BigInt(i.getUint8(l++))<<BigInt(c),c+=8;r[u]=f&s,f>>=BigInt(n),c-=n}return e.offset=o+Math.ceil(t*n/8),r}function se(e,t,n){if(n instanceof Int32Array){Yn(e,t,n);return}let r=S(e),i=S(e);S(e);let o=Ee(e),s=0;n[s++]=o;let f=r/i;for(;s<t;){let c=Ee(e),l=new Uint8Array(i);for(let u=0;u<i;u++)l[u]=e.view.getUint8(e.offset++);for(let u=0;u<i&&s<t;u++){let a=l[u];if(a){let d=0,p=f,m=(1n<<BigInt(a))-1n;for(;p&&s<t;){let _=BigInt(e.view.getUint32(e.offset,!0)>>>d)&m;for(d+=a;d>=32;)d-=32,e.offset+=4,d&&(_|=BigInt(e.view.getUint32(e.offset,!0))<<BigInt(a-d)&m);let y=c+_;o+=y,n[s++]=o,p--}p&&(e.offset+=Math.ceil((p*a+d)/8))}else for(let d=0;d<f&&s<t;d++)o+=c,n[s++]=o}}}function Yn(e,t,n){let r=S(e),i=S(e);S(e);let o=Kt(e),s=0;n[s++]=o;let f=r/i,{view:c}=e;for(;s<t;){let l=Kt(e),u=e.offset,a=u+i;for(let d=0;d<i&&s<t;d++){let p=c.getUint8(u+d),m=a+f*p/8,_=0;for(let y=0;y<f&&s<t;y++){let g=0,h=0;for(;h<p;){let w=Math.min(8-_,p-h);h<32&&(g|=(c.getUint8(a)>>>_&(1<<w)-1)<<h),h+=w,_+=w,_===8&&(_=0,a++)}o=o+l+g|0,n[s++]=o}a=m}e.offset=a}}function Kt(e){let t=e.offset,n=S(e),r=e.offset-t===5?e.view.getUint8(t+4)>>>4&1:0;return(n>>>1|r<<31)^-(n&1)}function Je(e,t,n){let r=new Int32Array(t);se(e,t,r);for(let i=0;i<t;i++)n[i]=new Uint8Array(e.view.buffer,e.view.byteOffset+e.offset,r[i]),e.offset+=r[i]}var Jt=32;function Xe(e,t,n){let r=new Int32Array(t);se(e,t,r);let i=new Int32Array(t);se(e,t,i);let o=0;for(let u=0;u<t;u++){let a=r[u];a&&(o+=a+i[u])}let s=new Uint8Array(o),f=new Uint8Array(e.view.buffer,e.view.byteOffset,e.view.byteLength),c=0,{offset:l}=e;for(let u=0;u<t;u++){let a=r[u],d=i[u];if(a){let p=n[u-1],m=s.subarray(c,c+a+d);if(a<Jt)for(let _=0;_<a;_++)m[_]=p[_];else m.set(p.subarray(0,a));if(d<Jt)for(let _=0;_<d;_++)m[a+_]=f[l+_];else m.set(f.subarray(l,l+d),a);n[u]=m,c+=a+d}else n[u]=f.subarray(l,l+d);l+=d}e.offset=l}function $(e,t,n,r){r===void 0&&(r=e.view.getUint32(e.offset,!0),e.offset+=4);let i=e.offset,o=0;for(;o<n.length;){let s=S(e);if(s&1)o=jn(e,s,t,n,o);else{let f=s>>>1;Gn(e,f,t,n,o),o+=f}}e.offset=i+r}function Gn(e,t,n,r,i){let o=n+7>>3,s=0;for(let f=0;f<o;f++)s|=e.view.getUint8(e.offset++)<<(f<<3);for(let f=0;f<t;f++)r[i+f]=s}function jn(e,t,n,r,i){let o=t>>1<<3,s=(1<<n)-1,f=0;if(e.offset<e.view.byteLength)f=e.view.getUint8(e.offset++);else if(s)throw new Error(`parquet bitpack offset ${e.offset} out of range`);let c=8,l=0;for(;o;)l>8?(l-=8,c-=8,f>>>=8):c-l<n?(f|=e.view.getUint8(e.offset)<<c,e.offset++,c+=8):(i<r.length&&(r[i++]=f>>l&s),o--,l+=n);return i}function Qe(e,t,n,r){let i=Vn(n,r),o=new Uint8Array(t*i);for(let s=0;s<i;s++)for(let f=0;f<t;f++)o[f*i+s]=e.view.getUint8(e.offset++);if(n==="FLOAT")return new Float32Array(o.buffer);if(n==="DOUBLE")return new Float64Array(o.buffer);if(n==="INT32")return new Int32Array(o.buffer);if(n==="INT64")return new BigInt64Array(o.buffer);if(n==="FIXED_LEN_BYTE_ARRAY"){let s=new Array(t);for(let f=0;f<t;f++)s[f]=o.subarray(f*i,(f+1)*i);return s}throw new Error(`parquet byte_stream_split unsupported type: ${n}`)}function Vn(e,t){switch(e){case"INT32":case"FLOAT":return 4;case"INT64":case"DOUBLE":return 8;case"FIXED_LEN_BYTE_ARRAY":if(!t)throw new Error("parquet byteWidth missing type_length");return t;default:throw new Error(`parquet unsupported type: ${e}`)}}function de(e,t,n,r){if(n===0)return[];if(t==="BOOLEAN")return zn(e,n);if(t==="INT32")return Hn(e,n);if(t==="INT64")return Wn(e,n);if(t==="INT96")return Zn(e,n);if(t==="FLOAT")return Kn(e,n);if(t==="DOUBLE")return Jn(e,n);if(t==="BYTE_ARRAY")return Xn(e,n);if(t==="FIXED_LEN_BYTE_ARRAY"){if(!r)throw new Error("parquet missing fixed length");return Qn(e,n,r)}else throw new Error(`parquet unhandled type: ${t}`)}function zn(e,t){let n=new Array(t);for(let r=0;r<t;r++){let i=e.offset+(r/8|0),o=r%8,s=e.view.getUint8(i);n[r]=(s&1<<o)!==0}return e.offset+=Math.ceil(t/8),n}function Hn(e,t){let n=(e.view.byteOffset+e.offset)%4?new Int32Array(Te(e.view.buffer,e.view.byteOffset+e.offset,t*4)):new Int32Array(e.view.buffer,e.view.byteOffset+e.offset,t);return e.offset+=t*4,n}function Wn(e,t){let n=(e.view.byteOffset+e.offset)%8?new BigInt64Array(Te(e.view.buffer,e.view.byteOffset+e.offset,t*8)):new BigInt64Array(e.view.buffer,e.view.byteOffset+e.offset,t);return e.offset+=t*8,n}function Zn(e,t){let n=new Array(t);for(let r=0;r<t;r++){let i=e.view.getBigInt64(e.offset+r*12,!0),o=e.view.getInt32(e.offset+r*12+8,!0);n[r]=BigInt(o)<<64n|i}return e.offset+=t*12,n}function Kn(e,t){let n=(e.view.byteOffset+e.offset)%4?new Float32Array(Te(e.view.buffer,e.view.byteOffset+e.offset,t*4)):new Float32Array(e.view.buffer,e.view.byteOffset+e.offset,t);return e.offset+=t*4,n}function Jn(e,t){let n=(e.view.byteOffset+e.offset)%8?new Float64Array(Te(e.view.buffer,e.view.byteOffset+e.offset,t*8)):new Float64Array(e.view.buffer,e.view.byteOffset+e.offset,t);return e.offset+=t*8,n}function Xn(e,t){let n=new Array(t);for(let r=0;r<t;r++){let i=e.view.getUint32(e.offset,!0);e.offset+=4,n[r]=new Uint8Array(e.view.buffer,e.view.byteOffset+e.offset,i),e.offset+=i}return n}function Qn(e,t,n){let r=new Array(t);for(let i=0;i<t;i++)r[i]=new Uint8Array(e.view.buffer,e.view.byteOffset+e.offset,n),e.offset+=n;return r}function Te(e,t,n){let r=new ArrayBuffer(n);return new Uint8Array(r).set(new Uint8Array(e,t,n)),r}var er=[0,255,65535,16777215,4294967295];function Xt(e,t,n,r,i){for(let o=0;o<i;o++)n[r+o]=e[t+o]}function Qt(e,t){let n=e.byteLength,r=t.byteLength,i=0,o=0;for(;i<n;){let s=e[i];if(i++,s<128)break}if(r&&i>=n)throw new Error("invalid snappy length header");for(;i<n;){let s=e[i],f=0;if(i++,i>=n)throw new Error("missing eof marker");if((s&3)===0){let c=(s>>>2)+1;if(c>60){if(i+3>=n)throw new Error("snappy error literal pos + 3 >= inputLength");let l=c-60;c=e[i]+(e[i+1]<<8)+(e[i+2]<<16)+(e[i+3]<<24),c=(c&er[l])+1,i+=l}if(i+c>n)throw new Error("snappy error literal exceeds input length");Xt(e,i,t,o,c),i+=c,o+=c}else{let c=0;switch(s&3){case 1:f=(s>>>2&7)+4,c=e[i]+(s>>>5<<8),i++;break;case 2:if(n<=i+1)throw new Error("snappy error end of input");f=(s>>>2)+1,c=e[i]+(e[i+1]<<8),i+=2;break;case 3:if(n<=i+3)throw new Error("snappy error end of input");f=(s>>>2)+1,c=e[i]+(e[i+1]<<8)+(e[i+2]<<16)+(e[i+3]<<24),i+=4;break;default:break}if(c===0||isNaN(c))throw new Error(`invalid offset ${c} pos ${i} inputLength ${n}`);if(c>o)throw new Error("cannot copy from before start of buffer");Xt(t,o-c,t,o,f),o+=f}}if(o!==r)throw new Error("premature end of input")}function en(e,t,{type:n,element:r,schemaPath:i}){let o=new DataView(e.buffer,e.byteOffset,e.byteLength),s={view:o,offset:0},f,c=tr(s,t,i),{definitionLevels:l,numNulls:u}=nr(s,t,i),a=t.num_values-u;if(t.encoding==="PLAIN")f=de(s,n,a,r.type_length);else if(t.encoding==="PLAIN_DICTIONARY"||t.encoding==="RLE_DICTIONARY"||t.encoding==="RLE"){let d=n==="BOOLEAN"?1:o.getUint8(s.offset++);d?(f=new Array(a),n==="BOOLEAN"?($(s,d,f),f=f.map(p=>!!p)):$(s,d,f,o.byteLength-s.offset)):f=new Uint8Array(a)}else if(t.encoding==="BYTE_STREAM_SPLIT")f=Qe(s,a,n,r.type_length);else if(t.encoding==="ALP")f=Ke(s,a,n);else if(t.encoding==="DELTA_BINARY_PACKED")f=n==="INT32"?new Int32Array(a):new BigInt64Array(a),se(s,a,f);else if(t.encoding==="DELTA_LENGTH_BYTE_ARRAY")f=new Array(a),Je(s,a,f);else if(t.encoding==="DELTA_BYTE_ARRAY")f=new Array(a),Xe(s,a,f);else throw new Error(`parquet unsupported encoding: ${t.encoding}`);return{definitionLevels:l,repetitionLevels:c,dataPage:f}}function tr(e,t,n){let r=qe(n),i=Oe(r,t.num_values);return r&&$(e,Se(r),i),i}function nr(e,t,n){let r=J(n);if(!r)return{definitionLevels:new Uint8Array(0),numNulls:0};let i=Oe(r,t.num_values);$(e,Se(r),i);let o=t.num_values;for(let s=0;s<i.length;s++)i[s]===r&&o--;return{definitionLevels:i,numNulls:o}}function Re(e,t,n,r){let i,o=r?.[n];if(n==="UNCOMPRESSED")i=e;else if(o)i=o(e,t);else if(n==="SNAPPY")i=new Uint8Array(t),Qt(e,i);else throw new Error(`parquet unsupported compression codec: ${n}`);if(i?.length!==t)throw new Error(`parquet decompressed page length ${i?.length} does not match header ${t}`);return i}function tn(e,t,n){let i={view:new DataView(e.buffer,e.byteOffset,e.byteLength),offset:0},{type:o,element:s,schemaPath:f,codec:c,compressors:l}=n,u=t.data_page_header_v2;if(!u)throw new Error("parquet data page header v2 is undefined");let a=rr(i,u,f);i.offset=u.repetition_levels_byte_length;let d=ir(i,u,f),p=t.uncompressed_page_size-u.definition_levels_byte_length-u.repetition_levels_byte_length,m=e.subarray(i.offset);u.is_compressed!==!1&&p&&(m=Re(m,p,c,l));let _=new DataView(m.buffer,m.byteOffset,m.byteLength),y={view:_,offset:0},g,h=u.num_values-u.num_nulls;if(d.length&&!q(f)){let w=J(f);h=0;for(let A=0;A<d.length;A++)d[A]===w&&h++}if(u.encoding==="PLAIN")g=de(y,o,h,s.type_length);else if(u.encoding==="RLE")g=new Array(h),$(y,1,g),g=g.map(w=>!!w);else if(u.encoding==="PLAIN_DICTIONARY"||u.encoding==="RLE_DICTIONARY"){let w=_.getUint8(y.offset++);g=new Array(h),$(y,w,g,p-1)}else if(u.encoding==="DELTA_BINARY_PACKED")g=o==="INT32"?new Int32Array(h):new BigInt64Array(h),se(y,h,g);else if(u.encoding==="DELTA_LENGTH_BYTE_ARRAY")g=new Array(h),Je(y,h,g);else if(u.encoding==="DELTA_BYTE_ARRAY")g=new Array(h),Xe(y,h,g);else if(u.encoding==="BYTE_STREAM_SPLIT")g=Qe(y,h,o,s.type_length);else if(u.encoding==="ALP")g=Ke(y,h,o);else throw new Error(`parquet unsupported encoding: ${u.encoding}`);return{definitionLevels:d,repetitionLevels:a,dataPage:g}}function rr(e,t,n){let r=qe(n),i=Oe(r,t.num_values);return r&&$(e,Se(r),i,t.repetition_levels_byte_length),i}function ir(e,t,n){let r=J(n),i=Oe(r,t.num_values);return r&&$(e,Se(r),i,t.definition_levels_byte_length),i}function Se(e){return 32-Math.clz32(e)}function Oe(e,t){return e>255?new Uint32Array(t):new Uint8Array(e?t:0)}function et(e,{groupStart:t,selectStart:n,selectEnd:r},i,o){let{pathInSchema:s,schemaPath:f}=i,c=q(f),l=[],u=[],a=[],d=o&&J(f),p=[],m=[],_=[],y=0;function g(I){if(!o||I===y)return;let E={data:p,skipped:y,definitionLevels:Pe(m),repetitionLevels:Pe(_)},v=new Map([[s.join("."),E]]),x=Be(f[1],v,i.parsers,y,I,f);o({pathInSchema:s,columnData:x,rowStart:t+y,rowEnd:t+I}),y=I,p=[],m=[],_=[]}let h,w=0,A=0;for(;(c?w<r:e.offset<e.view.byteLength-1)&&!(e.offset>=e.view.byteLength-1);){let I=or(e);if(I.type==="DICTIONARY_PAGE"){let{data:v}=nn(e,I,i,h,0);v&&(h=Ce(v,i));continue}let E=nn(e,I,i,h,n-w);if(E.skipped)l.length||(A+=E.skipped,y=A),w+=E.skipped;else if(c&&E.data?.length)l.push(E.data),w+=E.data.length,o?.({pathInSchema:s,columnData:E.data,rowStart:t+w-E.data.length,rowEnd:t+w});else if(E.data&&E.definitionLevels&&E.repetitionLevels){l.push(E.data),u.push(E.definitionLevels),a.push(E.repetitionLevels);let v=E.repetitionLevels.length?0:E.definitionLevels.length||E.data.length;for(let x=0;x<E.repetitionLevels.length;x++)E.repetitionLevels[x]||v++;if(w+=v,o){let{data:x,definitionLevels:b,repetitionLevels:T}=E,R=I.type==="DATA_PAGE"&&e.offset<e.view.byteLength-1?T.lastIndexOf(0):-1;if(R>=0){let W=x.length;for(let B=R;B<b.length;B++)b[B]===d&&W--;p.push(x.slice(0,W)),m.push(b.subarray(0,R)),_.push(T.subarray(0,R)),g(w-1),p.push(x.slice(W)),m.push(b.subarray(R)),_.push(T.subarray(R))}else p.push(x),m.push(b),_.push(T),(!T.length||I.type==="DATA_PAGE_V2")&&g(w)}}}return c?{data:l,skipped:A}:(g(w),{data:l,skipped:A,numRows:w-A,definitionLevels:Pe(u),repetitionLevels:Pe(a)})}function Pe(e){if(e.length===1)return e[0];let t=0;for(let i of e)t+=i.length;let n=e[0]instanceof Uint32Array?new Uint32Array(t):new Uint8Array(t),r=0;for(let i of e)n.set(i,r),r+=i.length;return n}function nn(e,t,n,r,i){let{type:o,element:s,schemaPath:f,codec:c,compressors:l}=n,u=new Uint8Array(e.view.buffer,e.view.byteOffset+e.offset,t.compressed_page_size);if(e.offset+=t.compressed_page_size,t.type==="DATA_PAGE"){let a=t.data_page_header;if(!a)throw new Error("parquet data page header is undefined");if(i>a.num_values&&q(f))return{skipped:a.num_values};let d=Re(u,Number(t.uncompressed_page_size),c,l),{definitionLevels:p,repetitionLevels:m,dataPage:_}=en(d,a,n),y=De(_,r,a.encoding,n);return rn(y,p,m,f)}else if(t.type==="DATA_PAGE_V2"){let a=t.data_page_header_v2;if(!a)throw new Error("parquet data page header v2 is undefined");if(i>a.num_rows)return{skipped:a.num_rows};let{definitionLevels:d,repetitionLevels:p,dataPage:m}=tn(u,t,n),_=De(m,r,a.encoding,n);return rn(_,d,p,f)}else if(t.type==="DICTIONARY_PAGE"){let a=t.dictionary_page_header;if(!a)throw new Error("parquet dictionary page header is undefined");let d=Re(u,Number(t.uncompressed_page_size),c,l),p={view:new DataView(d.buffer,d.byteOffset,d.byteLength),offset:0};return{skipped:0,data:de(p,o,a.num_values,s.type_length)}}else throw new Error(`parquet unsupported page type: ${t.type}`)}function rn(e,t,n,r){if(!q(r))return{skipped:0,data:e,definitionLevels:t,repetitionLevels:n};if(e.length===t.length||!t.length)return{skipped:0,data:e};let i=new Array(t.length),o=0;for(let s=0;s<i.length;s++)i[s]=t[s]?e[o++]:null;return{skipped:0,data:i}}function or(e){let t=U(e),n=_e[t.field_1],r=t.field_2,i=t.field_3,o=t.field_4,s=t.field_5&&{num_values:t.field_5.field_1,encoding:D[t.field_5.field_2],definition_level_encoding:D[t.field_5.field_3],repetition_level_encoding:D[t.field_5.field_4],statistics:on(t.field_5.field_5)},f=t.field_6,c=t.field_7&&{num_values:t.field_7.field_1,encoding:D[t.field_7.field_2],is_sorted:t.field_7.field_3},l=t.field_8&&{num_values:t.field_8.field_1,num_nulls:t.field_8.field_2,num_rows:t.field_8.field_3,encoding:D[t.field_8.field_4],definition_levels_byte_length:t.field_8.field_5,repetition_levels_byte_length:t.field_8.field_6,is_compressed:t.field_8.field_7===void 0?!0:t.field_8.field_7,statistics:on(t.field_8.field_8)};return{type:n,uncompressed_page_size:r,compressed_page_size:i,crc:o,data_page_header:s,index_page_header:f,dictionary_page_header:c,data_page_header_v2:l}}function on(e){return e&&{max:e.field_1,min:e.field_2,null_count:e.field_3,distinct_count:e.field_4,max_value:e.field_5,min_value:e.field_6,is_max_value_exact:e.field_7,is_min_value_exact:e.field_8}}function fn(e,t){let n=[],r=t.chunks.filter(s=>"pageLocations"in s||"offsetIndex"in s),i=Promise.all(r.map(async s=>{if("pageLocations"in s)return sn(t,s,s.pageLocations);if(!("offsetIndex"in s))throw new Error("parquet expected offset index");let f=await e.file.slice(s.offsetIndex.startByte,s.offsetIndex.endByte),c=le({view:new DataView(f),offset:0}).page_locations;return sn(t,s,c)})).then(s=>{let f=s.flatMap(l=>l.fetches);return{file:ie(e.file,{fetches:re(f,0,ne)}),selections:s}}),o=0;for(let s of t.chunks){let{path_in_schema:f}=s.columnMetadata,{schemaPath:c}=s,l={pathInSchema:f,element:c[c.length-1].element,schemaPath:c,...e,...s.columnMetadata,parsers:{...C,...e.parsers}},{startByte:u,endByte:a}=s.range;if("pageLocations"in s||"offsetIndex"in s){let d=o++;n.push({pathInSchema:f,data:i.then(({file:p,selections:m})=>sr({...e,file:p},t,m[d],l))})}else n.push({pathInSchema:f,data:Promise.resolve(e.file.slice(u,a)).then(d=>{let p={view:new DataView(d),offset:0};return et(p,t,l,e.onPage)})})}return{groupStart:t.groupStart,groupRows:t.groupRows,selectStart:t.selectStart,selectEnd:t.selectEnd,asyncColumns:n}}function sn(e,t,n){let{data_page_offset:r,dictionary_page_offset:i}=t.columnMetadata,{selectStart:o,selectEnd:s}=e,{startByte:f,endByte:c}=t.range,l=-1,u=i||r<n[0].offset;for(let d=0;d<n.length;d++){let p=n[d],m=Number(p.first_row_index),_=d+1<n.length?Number(n[d+1].first_row_index):e.groupRows;l<0&&_>o&&(f=Number(p.offset),l=m),m<s&&(c=Number(p.offset)+p.compressed_page_size)}if(l<0&&(l=0),!u)return{skipped:l,fetches:[{startByte:f,endByte:c}]};if(!l)return{skipped:l,fetches:[{startByte:t.range.startByte,endByte:c}]};let a={startByte:t.range.startByte,endByte:Number(n[0].offset)};return{skipped:l,fetches:[a,{startByte:f,endByte:c}]}}async function sr(e,t,{skipped:n,fetches:r},i){let o;if(r.length>1){let[l,u]=r,a=l.endByte-l.startByte,[d,p]=await Promise.all([e.file.slice(l.startByte,l.endByte),e.file.slice(u.startByte,u.endByte)]),m=new Uint8Array(a+p.byteLength);m.set(new Uint8Array(d,0,a)),m.set(new Uint8Array(p),a),o=new DataView(m.buffer)}else o=new DataView(await e.file.slice(r[0].startByte,r[0].endByte));let s={view:o,offset:0},f=n?{...t,groupStart:t.groupStart+n,selectStart:t.selectStart-n,selectEnd:t.selectEnd-n}:t,c=et(s,f,i,e.onPage);return{...c,skipped:n+c.skipped}}async function tt({asyncColumns:e},t,n,r,i){let o=await Promise.all(e.map(m=>m.data)),s=e.map((m,_)=>_);if(i!=="object"){let m=e.map(y=>y.pathInSchema[0]).filter(y=>!r||r.includes(y));s=(r??m).map(y=>{let g=e.findIndex(h=>h.pathInSchema[0]===y);if(g<0)throw new Error(`parquet column not found: ${y}`);return g})}let f=s.map(m=>e[m].pathInSchema[0]),c=s.length,l=s.map(()=>[]),u=s.map(m=>o[m].skipped),a=s.map(()=>-1),d=Array(n-t),p=t;for(;p<n;){let m=n;for(let _=0;_<c;_++){let{data:y}=o[s[_]];for(;p>=u[_]+l[_].length&&a[_]<y.length-1;)u[_]+=l[_].length,l[_]=y[++a[_]];let g=u[_]+l[_].length;g>p&&g<m&&(m=g)}if(i==="object")for(let _=p;_<m;_++){let y={};for(let g=0;g<c;g++)y[f[g]]=l[g][_-u[g]];d[_-t]=y}else for(let _=p;_<m;_++){let y=Array(e.length);for(let g=0;g<c;g++)y[g]=l[g][_-u[g]];d[_-t]=y}p=m}return d}function nt(e,t,n){let{asyncColumns:r}=e,i={...C,...n},o=[];for(let s of t.children){let f=r.filter(c=>c.pathInSchema[0]===s.element.name);if(f.length){if(q([t,s])){o.push(f[0]);continue}o.push({pathInSchema:s.path,data:Promise.all(f.map(c=>c.data)).then(c=>{let l=new Map,u=e.selectStart??0,a=e.selectEnd??1/0;for(let d=0;d<f.length;d++){let p=c[d];l.set(f[d].pathInSchema.join("."),p),u=Math.max(u,p.skipped),a=Math.min(a,p.skipped+(p.numRows??0))}return{data:[Be(s,l,i,u,a)],skipped:u}})})}}return{...e,asyncColumns:o}}async function an(e){let t=await fr(e);return{options:t,plan:Dt(t)}}async function fr(e){let t=e.metadata??await V(e.file,e),n=N(t).children.map(s=>s.element.name),i=xe(e.filter).filter(s=>!n.includes(s));if(i.length)throw new Error(`parquet filter columns not found: ${i.join(", ")}`);if(e.columns){let s=e.columns.filter(f=>!n.includes(f));if(s.length)throw new Error(`parquet column not found: ${s[0]}`)}let o={...e,metadata:t};return o=await ar(o),o=await lr(o),o}function ln(e,t){let n={...e,file:ie(e.file,t)};return t.groups.map(r=>fn(n,r))}async function ar(e){if(!e.useBloomFilters||!e.filter||!e.metadata)return e;let t=N(e.metadata),n={};for(let i of t.children)n[i.element.name]=i.element;let r=await $t({file:e.file,metadata:e.metadata,filter:e.filter,filterStrict:e.filterStrict,rowStart:e.rowStart,rowEnd:e.rowEnd});return{...e,bloomFiltersByGroup:r,schemaElements:n}}async function lr(e){if(!e.usePageIndex||!e.filter||!e.metadata)return e;let{pageRangesByGroup:t,pageLocationsByGroup:n}=await qt({file:e.file,metadata:e.metadata,filter:e.filter,filterStrict:e.filterStrict,rowStart:e.rowStart,rowEnd:e.rowEnd,columns:e.columns,bloomFiltersByGroup:e.bloomFiltersByGroup,schemaElements:e.schemaElements,parsers:e.parsers});return{...e,pageRangesByGroup:t,pageLocationsByGroup:n}}var cn=Symbol("rowIndex");async function un(e){e.metadata??=await V(e.file,e);let{rowStart:t=0,rowEnd:n,columns:r,onChunk:i,onComplete:o,rowFormat:s,filter:f,filterStrict:c=!0}=e;if(f&&s!=="object")throw new Error('parquet filter requires rowFormat: "object"');if(e.includeRowIndex&&s!=="object")throw new Error('parquet includeRowIndex requires rowFormat: "object"');let l=xe(f),u=r;if(r&&l.length){let h=new Set(r),w=l.filter(A=>!h.has(A));w.length&&(u=[...r,...w])}let a=u===r?e:{...e,columns:u},d=await an(a),p=d.options,m=u!==r,_=ln(p,d.plan);if(!o&&!i){await rt(_);return}if(!p.metadata)throw new Error("parquet requires metadata");let y=N(p.metadata),g=_.map(h=>nt(h,y,e.parsers));if(i)for(let h of g)for(let w of h.asyncColumns)w.data.then(({data:A,skipped:I})=>{let E=h.groupStart+I;for(let v of A)i({columnName:w.pathInSchema[0],columnData:v,rowStart:E,rowEnd:E+v.length}),E+=v.length},()=>{});if(o){await rt(g);let h=[];for(let w of g){let A=w.selectStart??Math.max(t-w.groupStart,0),I=w.selectEnd??Math.min((n??1/0)-w.groupStart,w.groupRows),E=s==="object"?await tt(w,A,I,u,"object"):await tt(w,A,I,r,"array");if(e.includeRowIndex)for(let v=0;v<E.length;v++)Object.defineProperty(E[v],cn,{value:w.groupStart+A+v});if(f){for(let v of E)if(Y(v,f,c)){if(m&&r)for(let x of l)r.includes(x)||delete v[x];h.push(v)}}else Tt(h,E)}o(h)}else await rt(g)}async function rt(e){let t=e.flatMap(i=>i.asyncColumns.map(o=>o.data)),r=(await Promise.allSettled(t)).find(i=>i.status==="rejected");if(r)throw r.reason}function it(e){return new Promise((t,n)=>{un({...e,rowFormat:"object",onComplete:t}).catch(n)})}window.Hyparquet={parquetReadObjects:it,parquetMetadataAsync:V};})();
+</script>
 <script>
 /* ======================================================================
    STATE
@@ -365,12 +442,13 @@ function buildDataset(name, matrix, size) {
 }
 const DATE_RE = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(\s.*)?$/;
 const NUM_RE = /^-?\d+(\.\d+)?$/;
-function toDate(v){ const m = DATE_RE.exec(v); return m ? new Date(+m[3], +m[1]-1, +m[2]).getTime() : NaN; }
+const ISO_DATE_RE = /^(\d{4})-(\d{1,2})-(\d{1,2})([ T].*)?$/;
+function toDate(v){ let m = DATE_RE.exec(v); if (m) return new Date(+m[3], +m[1]-1, +m[2]).getTime(); m = ISO_DATE_RE.exec(v); return m ? new Date(+m[1], +m[2]-1, +m[3]).getTime() : NaN; }
 function profileColumn(name, rows, c) {
   let nonEmpty = 0, num = 0, date = 0;
   for (const r of rows) {
     const v = r[c]; if (v === '') continue; nonEmpty++;
-    if (NUM_RE.test(v)) num++; else if (DATE_RE.test(v)) date++;
+    if (NUM_RE.test(v)) num++; else if (DATE_RE.test(v) || ISO_DATE_RE.test(v)) date++;
   }
   let type = 'text';
   if (nonEmpty && num / nonEmpty >= 0.95) type = 'num';
@@ -395,7 +473,9 @@ function uniques(ds, c) {
 async function loadFile(file) {
   const ext = file.name.split('.').pop().toLowerCase();
   let matrix;
-  if (ext === 'xlsx' || ext === 'xls') {
+  if (ext === 'parquet') {
+    matrix = await loadParquet(file);
+  } else if (ext === 'xlsx' || ext === 'xls') {
     await ensureXLSX();
     const wb = XLSX.read(await file.arrayBuffer(), { type:'array', cellDates:false });
     const ws = wb.Sheets[wb.SheetNames[0]];
@@ -404,7 +484,7 @@ async function loadFile(file) {
     const text = await file.text();
     matrix = parseDelimited(text, detectDelimiter(text));
   }
-  return buildDataset(file.name, matrix, file.size);
+  return buildDataset(file.name, deriveColumns(matrix), file.size);
 }
 function ensureXLSX() {
   if (window.XLSX) return Promise.resolve();
@@ -421,24 +501,37 @@ function addDataset(ds) { S.datasets.push(ds); openDataset(ds.id); }
    DEMO DATA (fiktif)
    ====================================================================== */
 function demoDataset() {
-  const H = ['CNO','ClaimNo','SettledDate','MemberNo','PatientName','Membership','Gender','Age','ProductType','ProductTypeName','ClaimType','TreatmentPlace','TipeProvider','ProviderGroup','Doctor','DoctorSpecialty','TreatmentStart','TreatmentFinish','LOS','PrimaryDiagnosisID','PrimaryDiagnosis','Billed','Accepted','Unpaid','ExcessCoy','Remarks','Kategori Diagnosis','AgeGroup','GolonganAHM','Area'];
-  const prov = [['RS Sehat Sentosa','Rumah Sakit','Grup A'],['Klinik Pratama Melati','Klinik','Klinik'],['Optik Terang','Optik','Optik'],['Apotek Bunga','Apotek','Apotek'],['RS Harapan Kita Demo','Rumah Sakit','Grup B'],['Halodoc','Rumah Sakit','Halodoc']];
-  const dx = [['J06','ACUTE UPPER RESPIRATORY INFECTIONS','Sistem Pernapasan'],['A09','DIARRHOEA AND GASTROENTERITIS','Infeksi Sistemik & Penyakit Menular'],['K04.1','NECROSIS OF PULP','Gigi & Mulut'],['H52','DISORDER OF REFRACTION','Mata & Adneksa Mata'],['I10','ESSENTIAL HYPERTENSION','Kardiovaskular & Sistem Sirkulasi'],['M79.1','MYALGIA','Muskuloskeletal & Jaringan Ikat']];
-  const names = ['BUDI SANTOSO','SITI AMINAH','RINA WULANDARI','AGUS PRATAMA','DEWI LESTARI','ANDI WIJAYA','MAYA SARI','RUDI HARTONO','NADIA PUTRI','FAJAR NUGROHO'];
-  const mem = ['1. EMP','2. SPO','3. CHI'], areas = ['Cikarang','Karawang','Pegangsaan','Head Office'];
+  const H = ['CNO','ClaimNo','SettledDate','MemberNo','PatientName','EmpID','Membership','Gender','Age2','ClientGroup','ProductType','Product2','ClaimType','isPrePost3','PrimaryTreatmentCategory','TreatmentPlaceChangeClean2','HCP','DoctorSpecialty','TreatmentStart','LOS','PrimaryDiagnosisID','PrimaryDiagnosis2','PrimaryMedicalTreatment','ClaimPaidNoteAmount','Billed','Accepted','Unpaid','ExcessCoy','ExcessEmp'];
+  const prov = ['RS Sehat Sentosa','RS Harapan Bunda','RS Mitra Keluarga Demo','RS Cahaya Medika','Klinik Pratama Melati','RS Permata Hati','RS Kasih Ibu Demo','RS Bakti Husada'];
+  const dx = [['J06.9','ACUTE UPPER RESPIRATORY INFECTION','konservative',0],['A09','DIARRHOEA AND GASTROENTERITIS','konservative',0],['A91','DENGUE HAEMORRHAGIC FEVER','konservative',0],
+    ['K35.8','ACUTE APPENDICITIS','APPENDECTOMY',1],['K80.2','CHOLELITHIASIS','CHOLECYSTECTOMY',1],['J35.0','CHRONIC TONSILLITIS','TONSILLECTOMY',1],['I10','ESSENTIAL HYPERTENSION','konservative',0],
+    ['E11.9','TYPE 2 DIABETES MELLITUS','konservative',0],['O82','SINGLE DELIVERY BY CAESAREAN SECTION','SECTIO CAESAREA',1],['O80','SINGLE SPONTANEOUS DELIVERY','PARTUS NORMAL',0],['N20.0','CALCULUS OF KIDNEY','URETEROSCOPY',1],['S82.2','FRACTURE OF SHAFT OF TIBIA','ORIF',1]];
+  const first = ['BUDI','SITI','RINA','AGUS','DEWI','ANDI','MAYA','RUDI','NADIA','FAJAR','LINA','YOGA'], last = ['SANTOSO','AMINAH','WULANDARI','PRATAMA','LESTARI','WIJAYA','SARI','HARTONO'];
   let seed = 7; const rnd = n => { seed = (seed * 9301 + 49297) % 233280; return Math.floor(seed / 233280 * n); };
-  const rows = [H];
-  for (let i = 0; i < 180; i++) {
-    const p = prov[rnd(prov.length)], d = dx[rnd(dx.length)], ip = p[1]==='Rumah Sakit' && rnd(4)===0;
-    const billed = (rnd(40)+1) * (ip ? 250000 : 25000), unpaid = rnd(5)===0 ? Math.round(billed*0.1) : 0;
-    const day = rnd(28)+1, los = ip ? rnd(5)+2 : 1, age = rnd(60)+1;
-    rows.push([9300000+i, `C/08/26${String(i).padStart(5,'0')}`, `8/${Math.min(day+5,31)}/2026`, `X/${String(10000+rnd(90000)).padStart(8,'0')}`,
-      names[rnd(names.length)], mem[rnd(3)], rnd(2)?'Male':'Female', age, ip?'IP':(p[1]==='Optik'?'GL':'OP'), ip?'Inpatient':(p[1]==='Optik'?'Glasses':'Outpatient'),
-      rnd(3)?'Cashless':'Reimbursement', p[0], p[1], p[2], 'dr. Contoh '+(rnd(9)+1), ['Dokter Umum','Spesialis Anak','Dokter Gigi','Spesialis Mata'][rnd(4)],
-      `8/${day}/2026`, `8/${Math.min(day+los-1,31)}/2026`, los, d[0], d[1], billed, billed-unpaid, unpaid, 0,
-      unpaid ? 'Unpaid atas selisih benefit' : '', d[2], age<12?'Anak-anak':age<20?'Remaja':age<40?'Dewasa Muda':'Dewasa Akhir', rnd(2)?'Gol. 1-3':'Gol. 4 up', areas[rnd(4)]]);
+  const members = Array.from({ length:420 }, (_, i) => ({ no:`X/${String(10000+i*37).padStart(8,'0')}`, name:`${first[rnd(12)]} ${last[rnd(8)]}`, emp:`E${1000+Math.floor(i/3)}`,
+    mem:['1. EMP','2. SPO','3. CHI'][i%3], g:rnd(2)?'Male':'Female', age:i%3===2 ? rnd(17)+1 : rnd(35)+22, prov:prov[rnd(prov.length)] }));
+  const rows = [H]; let k = 0;
+  for (let y = 2024; y <= 2026; y++) for (let m = 1; m <= (y === 2026 ? 9 : 12); m++) {
+    const n = 55 + rnd(20) + (y - 2024) * 6;
+    for (let j = 0; j < n; j++) {
+      const mb = members[rnd(members.length)], kind = rnd(10);
+      const pt = kind < 6 ? 'IP' : kind < 9 ? 'OP' : 'MA';
+      const d = pt === 'MA' ? dx[8 + rnd(2)] : dx[[0,1,2,3,4,5,6,7,10,11][rnd(10)]];
+      const op = d[3] === 1 && pt !== 'OP';
+      const pre = pt === 'IP' && rnd(5) === 0 ? 1 : 0;
+      const infl = 1 + (y - 2024) * 0.12;
+      const base = pt === 'OP' ? 150000 + rnd(30) * 25000 : op ? 9000000 + rnd(60) * 700000 : 2500000 + rnd(40) * 200000;
+      const amt = Math.round(base * infl / 1000) * 1000, unpaid = rnd(6) === 0 ? Math.round(amt * 0.08 / 1000) * 1000 : 0;
+      const los = pt === 'OP' ? 1 : op ? 2 + rnd(4) : 1 + rnd(5), day = 1 + rnd(26);
+      const provider = rnd(4) ? mb.prov : prov[rnd(prov.length)];
+      rows.push([8000000 + k, `C/${String(m).padStart(2,'0')}/${String(y).slice(2)}${String(k).padStart(6,'0')}`, `${m}/${day + 2}/${y}`, mb.no, mb.name, mb.emp, mb.mem, mb.g, mb.age,
+        'PT CONTOH MOTOR (FIKTIF)', pt, pt === 'OP' ? 'OP & Others' : pt, rnd(8) ? 'Cashless' : 'Reimbursement', pre, op ? 'Operatif' : 'Non Operatif', provider,
+        ['Dokter Umum','Spesialis','Sub Spesialis','Klinik'][rnd(4)], ['Penyakit Dalam','Anak','Bedah','Obgyn','THT'][rnd(5)], `${m}/${day}/${y}`, los, d[0], d[1], pt === 'OP' ? 'konservative' : d[2],
+        amt - unpaid, amt, amt - unpaid, amt - unpaid, unpaid]);
+      k++;
+    }
   }
-  return buildDataset('Data contoh (fiktif).tsv', rows.map(r => r.map(String)), 0);
+  return buildDataset('Data contoh (fiktif).tsv', deriveColumns(rows.map(r => r.map(String))), 0);
 }
 
 /* ======================================================================
@@ -448,9 +541,11 @@ function setView(v) {
   S.view = v;
   $('view-home').classList.toggle('hidden', v !== 'home');
   $('view-data').classList.toggle('hidden', v !== 'data');
+  $('view-ana').classList.toggle('hidden', !PAGES[v]);
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
   if (v === 'home') renderHome();
   if (v === 'data') renderData(true);
+  if (PAGES[v]) { renderAna(); window.scrollTo(0, 0); }
 }
 function openDataset(id) {
   S.activeId = id;
@@ -461,7 +556,7 @@ function openDataset(id) {
   $('globalSearch').value = ds.state.search;
   $('hideEmpty').checked = ds.state.hideEmpty;
   $('pageSize').value = ds.state.pageSize;
-  setView('data');
+  setView(PAGES[S.view] ? S.view : 'summary');
 }
 document.querySelectorAll('#nav button').forEach(b => b.onclick = () => setView(b.dataset.view));
 
@@ -507,7 +602,7 @@ $('pasteBtn').onclick = () => {
   const t = $('pasteArea').value;
   if (!t.trim()) return msg('Tempel data dulu.', 'err');
   try {
-    const ds = buildDataset($('pasteName').value.trim() || `Data tempelan ${S.datasets.length+1}`, parseDelimited(t, detectDelimiter(t)), t.length);
+    const ds = buildDataset($('pasteName').value.trim() || `Data tempelan ${S.datasets.length+1}`, deriveColumns(parseDelimited(t, detectDelimiter(t))), t.length);
     $('pasteArea').value = ''; addDataset(ds);
   } catch (e) { msg(e.message, 'err'); }
 };
@@ -832,6 +927,707 @@ $('drSearch').oninput = renderDrawer;
 $('drHideEmpty').onchange = renderDrawer;
 $('drPrev').onclick = () => stepDrawer(-1);
 $('drNext').onclick = () => stepDrawer(1);
+
+/* Peta ICD10 (3 karakter) -> kategori diagnosis, sama seperti tabel TERBARU di PBI */
+const ICD_MAP = {"Penyebab Eksternal":"V01,V02,V03,V04,V05,V06,V09,V10,V11,V12,V13,V14,V15,V16,V17,V18,V19,V20,V21,V22,V23,V24,V25,V26,V27,V28,V29,V30,V31,V32,V33,V34,V35,V36,V37,V38,V39,V40,V41,V42,V43,V44,V45,V46,V47,V48,V49,V50,V51,V52,V53,V54,V55,V56,V57,V58,V59,V60,V61,V62,V63,V64,V65,V66,V67,V68,V69,V70,V71,V72,V73,V74,V75,V76,V77,V78,V79,V80,V81,V82,V83,V84,V85,V86,V87,V88,V89,V90,V91,V92,V93,V94,V95,V96,V97,V98,V99,W00,W01,W02,W03,W04,W05,W06,W07,W08,W09,W10,W11,W12,W13,W14,W15,W16,W17,W18,W19,W20,W21,W22,W23,W24,W25,W26,W27,W28,W29,W30,W31,W32,W33,W34,W35,W36,W37,W38,W39,W40,W41,W42,W43,W44,W45,W49,W50,W51,W52,W53,W54,W55,W56,W57,W58,W59,W60,W64,W65,W66,W67,W68,W69,W70,W73,W74,W75,W76,W77,W78,W79,W80,W81,W83,W84,W85,W86,W87,W88,W89,W90,W91,W92,W93,W94,W99,X00,X01,X02,X03,X04,X05,X06,X08,X09,X10,X11,X12,X13,X14,X15,X16,X17,X18,X19,X20,X21,X22,X23,X24,X25,X26,X27,X28,X29,X30,X31,X32,X33,X34,X35,X36,X37,X38,X39,X40,X41,X42,X43,X44,X45,X46,X47,X48,X49,X50,X51,X52,X53,X54,X57,X58,X59,X60,X61,X62,X63,X64,X65,X66,X67,X68,X69,X70,X71,X72,X73,X74,X75,X76,X77,X78,X79,X80,X81,X82,X83,X84,X85,X86,X87,X88,X89,X90,X91,X92,X93,X94,X95,X96,X97,X98,X99,Y00,Y01,Y02,Y03,Y04,Y05,Y06,Y07,Y08,Y09,Y10,Y11,Y12,Y13,Y14,Y15,Y16,Y17,Y18,Y19,Y20,Y21,Y22,Y23,Y24,Y25,Y26,Y27,Y28,Y29,Y30,Y31,Y32,Y33,Y34,Y35,Y36,Y40,Y41,Y42,Y43,Y44,Y45,Y46,Y47,Y48,Y49,Y50,Y51,Y52,Y53,Y54,Y55,Y56,Y57,Y58,Y59,Y60,Y61,Y62,Y63,Y64,Y65,Y66,Y69,Y70,Y71,Y72,Y73,Y74,Y75,Y76,Y77,Y78,Y79,Y80,Y81,Y82,Y83,Y84,Y85,Y86,Y87,Y88,Y89,Y90,Y91,Y95,Y96,Y97,Y98,Y99","Infeksi Sistemik & Penyakit Menular":"A00,A01,A02,A03,A04,A05,A06,A07,A08,A09,A20,A21,A22,A23,A24,A25,A26,A27,A28,A30,A31,A32,A33,A34,A35,A36,A37,A38,A39,A40,A41,A42,A43,A44,A46,A48,A49,A50,A51,A52,A53,A54,A55,A56,A57,A58,A59,A60,A63,A64,A65,A66,A67,A68,A69,A70,A71,A74,A75,A77,A78,A79,A80,A81,A82,A83,A84,A85,A86,A87,A88,A89,A90,A91,A92,A93,A94,A95,A96,A98,A99,B00,B01,B02,B03,B04,B05,B06,B07,B08,B09,B15,B16,B17,B18,B19,B20,B21,B22,B23,B24,B25,B26,B27,B28,B29,B30,B33,B34,B35,B36,B37,B38,B39,B40,B41,B42,B43,B44,B45,B46,B47,B48,B49,B50,B51,B52,B53,B54,B55,B56,B57,B58,B59,B60,B64,B65,B66,B67,B68,B69,B70,B71,B72,B73,B74,B75,B76,B77,B78,B79,B80,B81,B82,B83,B85,B86,B87,B88,B89,B90,B91,B92,B94,B95,B96,B97,B99","Kanker & Neoplasma":"C00,C01,C02,C03,C04,C05,C06,C07,C08,C09,C10,C11,C12,C13,C14,C15,C16,C17,C18,C19,C20,C21,C22,C23,C24,C25,C26,C30,C31,C32,C33,C34,C37,C38,C39,C40,C41,C43,C44,C45,C46,C47,C48,C49,C50,C51,C52,C53,C54,C55,C56,C57,C58,C60,C61,C62,C63,C64,C65,C66,C67,C68,C69,C70,C71,C72,C73,C74,C75,C76,C77,C78,C79,C80,C81,C82,C83,C84,C85,C88,C90,C91,C92,C93,C94,C95,C96,C97,D00,D01,D02,D03,D04,D05,D06,D07,D09,D10,D11,D12,D13,D14,D15,D16,D17,D18,D19,D20,D21,D22,D23,D24,D25,D26,D27,D28,D29,D30,D31,D32,D33,D34,D35,D36,D37,D38,D39,D40,D41,D42,D43,D44,D45,D46,D47,D48","Cedera":"S00,S01,S02,S03,S04,S05,S06,S07,S08,S09,S10,S11,S12,S13,S14,S15,S16,S17,S18,S19,S20,S21,S22,S23,S24,S25,S26,S27,S28,S29,S30,S31,S32,S33,S34,S35,S36,S37,S38,S39,S40,S41,S42,S43,S44,S45,S46,S47,S48,S49,S50,S51,S52,S53,S54,S55,S56,S57,S58,S59,S60,S61,S62,S63,S64,S65,S66,S67,S68,S69,S70,S71,S72,S73,S74,S75,S76,S77,S78,S79,S80,S81,S82,S83,S84,S85,S86,S87,S88,S89,S90,S91,S92,S93,S94,S95,S96,S97,S98,S99,SO6,T02,T08,T10,T12","Keracunan & Konsekuensi Eksternal":"T00,T01,T03,T04,T05,T06,T07,T09,T11,T13,T14,T15,T16,T17,T18,T19,T20,T21,T22,T23,T24,T25,T26,T27,T28,T29,T30,T31,T32,T33,T34,T35,T36,T37,T38,T39,T40,T41,T42,T43,T44,T45,T46,T47,T48,T49,T50,T51,T52,T53,T54,T55,T56,T57,T58,T59,T60,T61,T62,T63,T64,T65,T66,T67,T68,T69,T70,T71,T73,T74,T75,T78,T79,T80,T81,T82,T83,T84,T85,T86,T87,T88,T90,T91,T92,T93,T94,T95,T96,T97,T98,T99","Gejala, Tanda & Temuan Abnormal":"R00,R01,R02,R03,R04,R05,R06,R07,R09,R10,R11,R12,R13,R14,R15,R16,R17,R18,R19,R20,R21,R22,R23,R25,R26,R27,R29,R30,R31,R32,R33,R34,R35,R36,R39,R40,R41,R42,R43,R44,R45,R46,R47,R48,R49,R50,R51,R52,R53,R54,R55,R56,R57,R58,R59,R60,R61,R62,R63,R64,R68,R69,R70,R71,R72,R73,R74,R75,R76,R77,R78,R79,R80,R81,R82,R83,R84,R85,R86,R87,R89,R90,R91,R92,R93,R94,R95,R96,R98,R99","Kelainan Kongenital, Deformitas & Kelainan Kromosom":"Q00,Q01,Q02,Q03,Q04,Q05,Q06,Q07,Q10,Q11,Q12,Q13,Q14,Q15,Q16,Q17,Q18,Q20,Q21,Q22,Q23,Q24,Q25,Q26,Q27,Q28,Q30,Q31,Q32,Q33,Q34,Q35,Q36,Q37,Q38,Q39,Q40,Q41,Q42,Q43,Q44,Q45,Q50,Q51,Q52,Q53,Q54,Q55,Q56,Q60,Q61,Q62,Q63,Q64,Q65,Q66,Q67,Q68,Q69,Q70,Q71,Q72,Q73,Q74,Q75,Q76,Q77,Q78,Q79,Q80,Q81,Q82,Q83,Q84,Q85,Q86,Q87,Q89,Q90,Q91,Q92,Q93,Q95,Q96,Q97,Q98,Q99","Kardiovaskular & Sistem Sirkulasi":"I00,I01,I02,I05,I06,I07,I08,I09,I10,I11,I12,I13,I15,I20,I21,I22,I23,I24,I25,I26,I27,I28,I30,I31,I32,I33,I34,I35,I36,I37,I38,I39,I40,I41,I42,I43,I44,I45,I46,I47,I48,I49,I50,I51,I52,I53,I54,I55,I56,I57,I58,I59,I60,I61,I62,I63,I64,I65,I66,I67,I68,I69,I70,I71,I72,I73,I74,I77,I78,I79,I80,I81,I82,I83,I85,I86,I87,I88,I89,I95,I96,I97,I98,I99","Sistem Genitourinaria":"N00,N01,N02,N03,N04,N05,N06,N07,N08,N10,N11,N12,N13,N14,N15,N16,N17,N18,N19,N20,N21,N22,N23,N25,N26,N27,N28,N29,N30,N31,N32,N33,N34,N35,N36,N37,N39,N40,N41,N42,N43,N44,N45,N46,N47,N48,N49,N50,N51,N52,N53,N60,N61,N62,N63,N64,N70,N71,N72,N73,N74,N75,N76,N77,N80,N81,N82,N83,N84,N85,N86,N87,N88,N89,N90,N91,N92,N93,N94,N95,N96,N97,N98,N99","Faktor yang Mempengaruhi Status Kesehatan & Kontak Pelayanan":"Z00,Z01,Z02,Z03,Z04,Z08,Z09,Z10,Z11,Z12,Z13,Z20,Z21,Z22,Z23,Z24,Z25,Z26,Z27,Z28,Z29,Z30,Z31,Z32,Z33,Z34,Z35,Z36,Z37,Z38,Z39,Z40,Z41,Z42,Z43,Z44,Z45,Z46,Z47,Z48,Z49,Z50,Z51,Z52,Z53,Z54,Z55,Z56,Z57,Z58,Z59,Z60,Z61,Z62,Z63,Z64,Z65,Z70,Z71,Z72,Z73,Z74,Z75,Z76,Z80,Z81,Z82,Z83,Z84,Z85,Z86,Z87,Z88,Z89,Z90,Z91,Z92,Z93,Z94,Z95,Z96,Z97,Z98,Z99","Muskuloskeletal & Jaringan Ikat":"M00,M01,M02,M03,M05,M06,M07,M08,M09,M10,M11,M12,M13,M14,M15,M16,M17,M18,M19,M20,M21,M22,M23,M24,M25,M26,M30,M31,M32,M33,M34,M35,M36,M40,M41,M42,M43,M45,M46,M47,M48,M49,M50,M51,M53,M54,M60,M61,M62,M63,M65,M66,M67,M68,M70,M71,M72,M73,M75,M76,M77,M79,M80,M81,M82,M83,M84,M85,M86,M87,M88,M89,M90,M91,M92,M93,M94,M95,M96,M99","Kesehatan Jiwa & Perilaku":"F00,F01,F02,F03,F04,F05,F06,F07,F09,F10,F11,F12,F13,F14,F15,F16,F17,F18,F19,F20,F21,F22,F23,F24,F25,F28,F29,F30,F31,F32,F33,F34,F38,F39,F40,F41,F42,F43,F44,F45,F48,F50,F51,F52,F53,F54,F55,F59,F60,F61,F62,F63,F64,F65,F66,F68,F69,F70,F71,F72,F73,F78,F79,F80,F81,F82,F83,F84,F88,F89,F90,F91,F92,F93,F94,F95,F98,F99","Kehamilan, Persalinan & Masa Nifas":"O00,O01,O02,O03,O04,O05,O06,O07,O08,O10,O11,O12,O13,O14,O15,O16,O20,O21,O22,O23,O24,O25,O26,O28,O29,O30,O31,O32,O33,O34,O35,O36,O40,O41,O42,O43,O44,O45,O46,O47,O48,O60,O61,O62,O63,O64,O65,O66,O67,O68,O69,O70,O71,O72,O73,O74,O75,O80,O81,O82,O83,O84,O85,O86,O87,O88,O89,O90,O91,O92,O95,O96,O97,O98,O99","Endokrin, Nutrisi & Metabolik":"E00,E01,E02,E03,E04,E05,E06,E07,E10,E11,E12,E13,E14,E15,E16,E20,E21,E22,E23,E24,E25,E26,E27,E28,E29,E30,E31,E32,E34,E35,E40,E41,E42,E43,E44,E45,E46,E50,E51,E52,E53,E54,E55,E56,E58,E59,E60,E61,E63,E64,E65,E66,E67,E68,E70,E71,E72,E73,E74,E75,E76,E77,E78,E79,E80,E83,E84,E85,E86,E87,E88,E89,E90","Kulit & Jaringan Subkutan":"L00,L01,L02,L03,L04,L05,L08,L10,L11,L12,L13,L14,L20,L21,L22,L23,L24,L25,L26,L27,L28,L29,L30,L40,L41,L42,L43,L44,L45,L50,L51,L52,L53,L54,L55,L56,L57,L58,L59,L60,L62,L63,L64,L65,L66,L67,L68,L70,L71,L72,L73,L74,L75,L80,L81,L82,L83,L84,L85,L86,L87,L88,L89,L90,L91,L92,L93,L94,L95,L97,L98,L99","Saraf & Sistem Neurologis":"G00,G01,G02,G03,G04,G05,G06,G07,G08,G09,G10,G11,G12,G13,G20,G21,G22,G23,G24,G25,G26,G30,G31,G32,G35,G36,G37,G40,G41,G43,G44,G45,G46,G47,G50,G51,G52,G53,G54,G55,G56,G57,G58,G59,G60,G61,G62,G63,G64,G70,G71,G72,G73,G80,G81,G82,G83,G89,G90,G91,G92,G93,G94,G95,G96,G97,G98,G99","Sistem Pernapasan":"J00,J01,J02,J03,J04,J05,J06,J10,J11,J12,J13,J14,J15,J16,J17,J18,J20,J21,J22,J30,J31,J32,J33,J34,J35,J36,J37,J38,J39,J40,J41,J42,J43,J44,J45,J46,J47,J53,J60,J61,J62,J63,J64,J65,J66,J67,J68,J69,J70,J80,J81,J82,J84,J85,J86,J90,J91,J92,J93,J94,J95,J96,J98,J99","Tuberkulosis":"A15,A16,A17,A18,A19","Darah & Sistem Imun":"D50,D51,D52,D53,D55,D56,D57,D58,D59,D60,D61,D62,D63,D64,D65,D66,D67,D68,D69,D70,D71,D72,D73,D74,D75,D76,D77,D80,D81,D82,D83,D84,D86,D89","Format Tidak Dikenali":"GAM,N2,PRO,TU0","Mata & Adneksa Mata":"H00,H01,H02,H03,H04,H05,H06,H10,H11,H13,H15,H16,H17,H18,H19,H20,H21,H22,H25,H26,H27,H28,H30,H31,H32,H33,H34,H35,H36,H40,H42,H43,H44,H45,H46,H47,H48,H49,H50,H51,H52,H53,H54,H55,H57,H58,H59","Telinga & Prosesus Mastoid":"H60,H61,H62,H65,H66,H67,H68,H69,H70,H71,H72,H73,H74,H75,H80,H81,H82,H83,H90,H91,H92,H93,H94,H95","Sistem Pencernaan":"I84,K20,K21,K22,K23,K25,K26,K27,K28,K29,K30,K31,K35,K36,K37,K38,K40,K41,K42,K43,K44,K45,K46,K50,K51,K52,K55,K56,K57,K58,K59,K60,K61,K62,K63,K64,K65,K66,K67,K70,K71,K72,K73,K74,K75,K76,K77,K80,K81,K82,K83,K85,K86,K87,K90,K91,K92,K93","Gigi & Mulut":"K00,K01,K02,K03,K04,K05,K06,K07,K08,K09,K10,K11,K12,K13,K14","Kondisi Perinatal / Neonatal":"P00,P01,P02,P03,P04,P05,P07,P08,P10,P11,P12,P13,P14,P15,P20,P21,P22,P23,P24,P25,P26,P27,P28,P29,P35,P36,P37,P38,P39,P50,P51,P52,P53,P54,P55,P56,P57,P58,P59,P60,P61,P70,P71,P72,P74,P75,P76,P77,P78,P80,P81,P83,P90,P91,P92,P93,P94,P95,P96","Others":"U00,U01,U02,U03,U04,U05,U06,U07"};
+/* ======================================================================
+   ANALISA (halaman ala laporan Power BI)
+   Semua dihitung di browser dari dataset yang sedang dibuka.
+   Definisi periode mengikuti measure DAX:
+     MaxDate  = MAX(SettledDate) seluruh data
+     T Period = tahun MaxDate, bulan <= bulan MaxDate (YTD)
+     T-1 Period = tahun sebelumnya, bulan <= bulan MaxDate
+     T-1 / T-2 = setahun penuh
+     Avg_T-1 = T-1 / 12 * bulan MaxDate
+     Amount = SUM(ClaimPaidNoteAmount), Qty = DISTINCTCOUNT(ClaimNo), CPC = Amount / Qty
+     Claimant = DISTINCTCOUNT(MemberNo), LOS = AVERAGE(LOS)
+   ====================================================================== */
+const MONTHS = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const SLICERS = ['ClientGroup','ProductType','Product2','ClaimType','isPrePost3','PrimaryTreatmentCategory','Category','Mapping Kategori All Client'];
+const SLICER_LABEL = { ClientGroup:'Client Group', ProductType:'Product Type', Product2:'Product2', ClaimType:'Claim Type', isPrePost3:'Prepost', PrimaryTreatmentCategory:'Operatif / Non', Category:'Band Amount/Klaim', 'Mapping Kategori All Client':'Kategori Diagnosis' };
+const SLICER_VAL = { isPrePost3: v => v === '0' ? '0 · Non Prepost' : v === '1' ? '1 · Prepost' : v };
+const DIM_OPTIONS = ['PrimaryDiagnosis2','Mapping Kategori All Client','PrimaryMedicalTreatment','TreatmentPlaceChangeClean2','HCP','DoctorSpecialty','Doctor','ProviderCity2','HospitalGroup','TipeProvider','MappedRoomClass2','AgeCategory','Membership','ClaimType','ProductType','Product2','PrimaryTreatmentCategory','Category','ClientGroup','Gender'];
+const DIM_LABEL = { TreatmentPlaceChangeClean2:'Provider', 'Mapping Kategori All Client':'Kategori Diagnosis', PrimaryDiagnosis2:'Diagnosis', PrimaryMedicalTreatment:'Tindakan' };
+const dimLabel = d => DIM_LABEL[d] || d;
+const SERIES_COLORS = ['#0a2f6b','#2b8fd6','#f0a020','#1f8a5b','#c62f3d','#7a5cc7'];
+const TOPN_PRESETS = [
+  { id:'kat',   name:'Kategori Keseluruhan – IP Non Prepost', sl:{ ProductType:'IP', isPrePost3:'0' }, dims:['PrimaryDiagnosis2','Mapping Kategori All Client'], split:'PrimaryTreatmentCategory' },
+  { id:'trt',   name:'Treatment IP', sl:{ Product2:'IP', isPrePost3:'0' }, dims:['PrimaryMedicalTreatment','TreatmentPlaceChangeClean2'], split:'PrimaryTreatmentCategory' },
+  { id:'op750', name:'Operatif IP Non Prepost 7–50 jt', sl:{ ProductType:'IP', isPrePost3:'0', PrimaryTreatmentCategory:'Operatif', Category:'7-50jt' }, dims:['Mapping Kategori All Client','PrimaryDiagnosis2','PrimaryMedicalTreatment','TreatmentPlaceChangeClean2'], split:'' },
+  { id:'op7',   name:'Operatif IP Non Prepost ≤ 7 jt', sl:{ ProductType:'IP', isPrePost3:'0', PrimaryTreatmentCategory:'Operatif', Category:'<= 7jt' }, dims:['Mapping Kategori All Client','PrimaryDiagnosis2','PrimaryMedicalTreatment','TreatmentPlaceChangeClean2'], split:'' },
+  { id:'nop750',name:'Non Operatif IP Non Prepost 7–50 jt', sl:{ ProductType:'IP', isPrePost3:'0', PrimaryTreatmentCategory:'Non Operatif', Category:'7-50jt' }, dims:['Mapping Kategori All Client','PrimaryDiagnosis2','PrimaryMedicalTreatment','TreatmentPlaceChangeClean2'], split:'' },
+  { id:'nop7',  name:'Non Operatif IP Non Prepost ≤ 7 jt', sl:{ ProductType:'IP', isPrePost3:'0', PrimaryTreatmentCategory:'Non Operatif', Category:'<= 7jt' }, dims:['Mapping Kategori All Client','PrimaryDiagnosis2','PrimaryMedicalTreatment','TreatmentPlaceChangeClean2'], split:'' },
+  { id:'ma',    name:'MA (Maternity)', sl:{ Product2:'MA', isPrePost3:'0' }, dims:['PrimaryDiagnosis2','TreatmentPlaceChangeClean2'], split:'' },
+  { id:'op',    name:'OP & Others', sl:{ Product2:'OP & Others' }, dims:['PrimaryDiagnosis2','TreatmentPlaceChangeClean2'], split:'ClaimType' },
+  { id:'hcp',   name:'HCP × Diagnosis (Operatif)', sl:{ PrimaryTreatmentCategory:'Operatif' }, dims:['HCP','PrimaryDiagnosis2'], split:'' },
+  { id:'custom',name:'Bebas (atur sendiri)', sl:{}, dims:['PrimaryDiagnosis2'], split:'' },
+];
+const PAGES = {
+  summary: { title:'Ringkasan Klaim', sub:'Claim Summary · perbandingan periode T vs T-1 per produk, kategori diagnosis dan usia', sl:{ isPrePost3:'0' } },
+  trend:   { title:'Tren Amount · Qty · CPC', sub:'FY Desember dan YTD per Product2, beserta pertumbuhan YoY', sl:{ isPrePost3:'0' } },
+  topn:    { title:'Top-N Ranking', sub:'Peringkat diagnosis / kategori / tindakan / provider dengan baris Others dan Grand Total', sl:{ ProductType:'IP', isPrePost3:'0' } },
+  contrib: { title:'Top Contributor', sub:'Member dengan nilai klaim terbesar', sl:{} },
+  status:  { title:'Rawat Jalan & Rawat Inap per Member', sub:'Status klaim member: IP Only, OP Only, IP & OP', sl:{} },
+  shift:   { title:'Pergeseran Provider', sub:'Ke mana member provider tahun T-1 berobat di periode T', sl:{ ProductType:'IP', isPrePost3:'0' } },
+};
+
+/* ---------- format ---------- */
+const nf0 = new Intl.NumberFormat('id-ID', { maximumFractionDigits:0 });
+const nf1 = new Intl.NumberFormat('id-ID', { minimumFractionDigits:1, maximumFractionDigits:1 });
+const nf2 = new Intl.NumberFormat('id-ID', { minimumFractionDigits:2, maximumFractionDigits:2 });
+const fN = v => v == null || isNaN(v) ? '—' : nf0.format(v);
+const fD = v => v == null || isNaN(v) ? '—' : nf2.format(v);
+const fP = v => v == null || isNaN(v) ? '—' : (v > 0 ? '+' : '') + nf1.format(v * 100) + '%';
+function fC(v) {
+  if (v == null || isNaN(v)) return '—';
+  const a = Math.abs(v);
+  if (a >= 1e12) return nf2.format(v / 1e12) + ' T';
+  if (a >= 1e9) return nf2.format(v / 1e9) + ' M';
+  if (a >= 1e6) return nf1.format(v / 1e6) + ' jt';
+  if (a >= 1e3) return nf1.format(v / 1e3) + ' rb';
+  return nf0.format(v);
+}
+/* warna kondisional sama seperti measure "CF Color ..." */
+function cfStyle(g) {
+  if (g == null || isNaN(g)) return '';
+  const v = g * 100;
+  if (v <= 0) return '';
+  if (v <= 10) return 'background:#70AD47;color:#fff';
+  if (v <= 20) return 'background:#FFC000;color:#14213d';
+  return 'background:#FF0000;color:#fff';
+}
+const growth = (t, p) => (t === 0 && p === 0) ? 0 : t === 0 ? -1 : p === 0 ? 1 : t / p - 1;
+
+/* ---------- tanggal ---------- */
+const ISO_RE = /^(\d{4})-(\d{1,2})-(\d{1,2})/;
+function ymd(v) {
+  let m = DATE_RE.exec(v); if (m) return [+m[3], +m[1], +m[2]];
+  m = ISO_RE.exec(v); if (m) return [+m[1], +m[2], +m[3]];
+  return null;
+}
+
+/* ---------- fakta per dataset (cache) ---------- */
+function facts(ds) {
+  if (ds.F) return ds.F;
+  const ix = {}; ds.headers.forEach((h, i) => { if (!(h in ix)) ix[h] = i; });
+  const missing = ['SettledDate','ClaimPaidNoteAmount','ClaimNo'].filter(n => !(n in ix));
+  const n = ds.rows.length, Y = new Int16Array(n), M = new Int8Array(n), A = new Float64Array(n), L = new Float64Array(n);
+  let maxKey = -1, maxY = 0, maxM = 0, maxD = 0;
+  if (!missing.length) {
+    const cS = ix.SettledDate, cA = ix.ClaimPaidNoteAmount, cL = ix.LOS;
+    for (let i = 0; i < n; i++) {
+      const r = ds.rows[i], d = ymd(r[cS]);
+      if (d) { Y[i] = d[0]; M[i] = d[1]; const k = d[0] * 10000 + d[1] * 100 + d[2]; if (k > maxKey) { maxKey = k; maxY = d[0]; maxM = d[1]; maxD = d[2]; } }
+      A[i] = parseFloat(r[cA]) || 0;
+      L[i] = cL != null && r[cL] !== '' ? parseFloat(r[cL]) : NaN;
+    }
+  }
+  const years = [...new Set(Y)].filter(y => y > 0).sort();
+  ds.F = { ix, Y, M, A, L, maxY, maxM, maxD, missing, years };
+  return ds.F;
+}
+const col = (ds, name) => facts(ds).ix[name];
+const has = (ds, name) => facts(ds).ix[name] != null;
+
+/* ---------- state per halaman ---------- */
+function anaState(ds, page) {
+  ds.ana = ds.ana || {};
+  if (!ds.ana[page]) {
+    ds.ana[page] = { sl: { ...PAGES[page].sl }, useData:false, measure:'amo', open:{}, sortBy:'amo', topN:10,
+      preset:'kat', dims:[...TOPN_PRESETS[0].dims], split:TOPN_PRESETS[0].split, period:'TP', metric:'amo',
+      pivots:[{ dims:['Mapping Kategori All Client','PrimaryDiagnosis2'], measure:'amo' }, { dims:['AgeCategory','Membership'], measure:'amo' }],
+      statusDim:'PrimaryDiagnosis2', shiftSel:null };
+  }
+  return ds.ana[page];
+}
+
+/* baris dasar sesudah slicer halaman (+ opsional filter dari Semua Data) */
+function baseRows(ds, st, skip = []) {
+  const F = facts(ds);
+  let src = null;
+  if (st.useData) { computeFiltered(ds); src = ds.filtered; }
+  const conds = Object.entries(st.sl).filter(([k, v]) => v !== '' && v != null && F.ix[k] != null && !skip.includes(k)).map(([k, v]) => [F.ix[k], v]);
+  const out = [], n = src ? src.length : ds.rows.length;
+  for (let j = 0; j < n; j++) {
+    const i = src ? src[j] : j, r = ds.rows[i];
+    let ok = true;
+    for (const [c, v] of conds) if (r[c] !== v) { ok = false; break; }
+    if (ok) out.push(i);
+  }
+  return out;
+}
+
+/* ---------- akumulator periode ---------- */
+/* bucket: 0 = T-2 (FY), 1 = T-1 (FY), 2 = T-1 Period (YTD), 3 = T Period (YTD) */
+function acc() { return { a:[0,0,0,0], q:[new Set(),new Set(),new Set(),new Set()], c:[new Set(),new Set(),new Set(),new Set()], ls:[0,0,0,0], ln:[0,0,0,0], rows:0 }; }
+function addRow(ds, x, i) {
+  const F = ds.F, y = F.Y[i], m = F.M[i], r = ds.rows[i], cq = F.ix.ClaimNo, cm = F.ix.MemberNo;
+  x.rows++;
+  const put = b => {
+    x.a[b] += F.A[i]; x.q[b].add(r[cq]); if (cm != null) x.c[b].add(r[cm]);
+    if (!isNaN(F.L[i])) { x.ls[b] += F.L[i]; x.ln[b]++; }
+  };
+  if (y === F.maxY - 2) put(0);
+  if (y === F.maxY - 1) { put(1); if (m <= F.maxM) put(2); }
+  if (y === F.maxY && m <= F.maxM) put(3);
+}
+function metrics(ds, x) {
+  const F = ds.F, a = x.a, q = x.q.map(s => s.size), c = x.c.map(s => s.size);
+  const div = (p, d) => d ? p / d : 0;
+  const cpc = [0,1,2,3].map(b => div(a[b], q[b]));
+  const los = [0,1,2,3].map(b => x.ln[b] ? x.ls[b] / x.ln[b] : 0);
+  const avgA = a[1] / 12 * F.maxM, avgQ = q[1] / 12 * F.maxM;
+  return {
+    amo:a, q, c, cpc, los, avgA, avgQ,
+    grwA: growth(a[3], avgA), yoyA: growth(a[3], a[2]),
+    grwQ: growth(q[3], avgQ), yoyQ: growth(q[3], q[2]),
+    grwCpc: growth(cpc[3], cpc[1]), yoyCpc: growth(cpc[3], cpc[2]),
+    yoyC: growth(c[3], c[2]), yoyL: growth(los[3], los[2]),
+  };
+}
+function groupBy(ds, idx, keyCol) {
+  const map = new Map(), tot = acc();
+  for (const i of idx) {
+    const k = ds.rows[i][keyCol];
+    let x = map.get(k); if (!x) map.set(k, x = acc());
+    addRow(ds, x, i); addRow(ds, tot, i);
+  }
+  return { map, tot };
+}
+function periodLabels(ds) {
+  const F = facts(ds), mm = F.maxM === 12 ? '' : `${MONTHS[0]}–${MONTHS[F.maxM-1]} `;
+  return { T2:`${F.maxY-2}`, T1:`${F.maxY-1}`, T1P:`${mm}${F.maxY-1}`, TP:`${mm}${F.maxY}`, AVG:`Avg ${F.maxY-1} ×${F.maxM}/12` };
+}
+
+/* ======================================================================
+   RENDER UMUM
+   ====================================================================== */
+function renderAna() {
+  const ds = active(); if (!ds) return setView('home');
+  const page = S.view, P = PAGES[page], F = facts(ds), st = anaState(ds, page), V = $('view-ana');
+  if (F.missing.length) {
+    V.innerHTML = `<div class="card section"><h1>${esc(P.title)}</h1><div class="msg err">Halaman ini butuh kolom: ${F.missing.map(esc).join(', ')}. Kolom itu tidak ada di file "${esc(ds.name)}".</div></div>`;
+    return;
+  }
+  const L = periodLabels(ds);
+  const maxDate = `${F.maxD} ${MONTHS[F.maxM-1]} ${F.maxY}`;
+  V.innerHTML = `
+    <div class="ana-head">
+      <div><h1>${esc(P.title)}</h1><div class="muted">${esc(P.sub)}</div></div>
+      <div class="period-box"><div><span>Max SettledDate</span><b>${maxDate}</b></div><div><span>T Period</span><b>${L.TP}</b></div><div><span>T-1 Period</span><b>${L.T1P}</b></div></div>
+    </div>
+    ${slicerBar(ds, page, st)}
+    <div id="anaBody"></div>`;
+  bindSlicers(ds, page, st);
+  const body = $('anaBody');
+  try { ({ summary:pgSummary, trend:pgTrend, topn:pgTopN, contrib:pgContrib, status:pgStatus, shift:pgShift })[page](ds, st, body); }
+  catch (e) { console.error(e); body.innerHTML = `<div class="msg err">Gagal menghitung: ${esc(e.message)}</div>`; }
+}
+function slicerVals(ds, name) {
+  const c = col(ds, name); if (c == null) return [];
+  return uniques(ds, c).map(([v]) => v).filter(v => v !== '').sort((a, b) => a.localeCompare(b, 'id', { numeric:true }));
+}
+function slicerBar(ds, page, st) {
+  const items = SLICERS.filter(s => has(ds, s)).map(s => {
+    const vals = slicerVals(ds, s), cur = st.sl[s] ?? '';
+    if (cur && !vals.includes(cur)) vals.unshift(cur);
+    const lab = SLICER_VAL[s] || (v => v);
+    return `<label class="slicer ${cur ? 'on' : ''}"><span>${esc(SLICER_LABEL[s] || s)}</span>
+      <select data-sl="${esc(s)}"><option value="">(Semua)</option>${vals.map(v => `<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(lab(v))}</option>`).join('')}</select></label>`;
+  }).join('');
+  const nData = ds.state.filters.length + Object.values(ds.state.quick).filter(v => v.trim()).length + (ds.state.search.trim() ? 1 : 0);
+  return `<div class="card slicers">${items}
+    <div class="slicer-tools">
+      <label class="switch" title="Pakai juga filter yang sedang aktif di halaman Semua Data"><input type="checkbox" id="useData" ${st.useData?'checked':''}> Ikut filter Semua Data${nData ? ` (${nData})` : ''}</label>
+      <button class="btn sm ghost" id="slReset">Reset slicer</button>
+    </div></div>`;
+}
+function bindSlicers(ds, page, st) {
+  document.querySelectorAll('[data-sl]').forEach(s => s.onchange = () => { st.sl[s.dataset.sl] = s.value; renderAna(); });
+  $('useData').onchange = e => { st.useData = e.target.checked; renderAna(); };
+  $('slReset').onclick = () => {
+    st.sl = page === 'topn' ? { ...(TOPN_PRESETS.find(p => p.id === st.preset) || TOPN_PRESETS[0]).sl } : { ...PAGES[page].sl };
+    renderAna();
+  };
+}
+/* buka Semua Data dengan filter yang sama */
+function drill(ds, st, extra = [], period = null) {
+  const F = facts(ds), filters = [];
+  const conds = Object.entries(st.sl).filter(([k, v]) => v !== '' && F.ix[k] != null).concat(extra.filter(([k]) => F.ix[k] != null));
+  for (const [k, v] of conds) filters.push({ col:F.ix[k], op:'in', values:new Set([v]) });
+  if (period) {
+    const p2 = n => String(n).padStart(2, '0');
+    const [y, m1, m2] = period === 'TP' ? [F.maxY, 1, F.maxM] : period === 'T1P' ? [F.maxY-1, 1, F.maxM] : period === 'T1' ? [F.maxY-1, 1, 12] : [null];
+    if (y) filters.push({ col:F.ix.SettledDate, op:'between', value:`${y}-${p2(m1)}-01`, value2:`${y}-${p2(m2)}-${new Date(y, m2, 0).getDate()}` });
+  }
+  if (!st.useData) Object.assign(ds.state, { search:'', quick:{}, filters:[] });
+  ds.state.filters.push(...filters);
+  ds.state.page = 1;
+  $('globalSearch').value = ds.state.search;
+  setView('data');
+}
+const segTabs = (name, cur, opts) => `<div class="tabs" data-tabs="${name}">${opts.map(([v, l]) => `<button data-v="${v}" class="${v===cur?'on':''}">${l}</button>`).join('')}</div>`;
+function bindTabs(root, name, fn) { root.querySelectorAll(`[data-tabs="${name}"] button`).forEach(b => b.onclick = () => fn(b.dataset.v)); }
+const dimSelect = (attr, cur, allowNone, ds) => `<select class="input sm-input" ${attr}>${allowNone ? `<option value="">(tidak ada)</option>` : ''}${DIM_OPTIONS.filter(d => has(ds, d)).map(d => `<option value="${esc(d)}" ${d===cur?'selected':''}>${esc(dimLabel(d))}</option>`).join('')}</select>`;
+function kpi(label, value, sub, subStyle = '') { return `<div class="card kpi"><div class="k">${label}</div><div class="v">${value}</div>${sub ? `<div class="s" style="${subStyle}">${sub}</div>` : ''}</div>`; }
+const growthTxt = g => `<span class="${g > 0 ? 'up' : g < 0 ? 'down' : ''}">${g > 0 ? '▲' : g < 0 ? '▼' : '■'} ${fP(g)}</span>`;
+
+/* ======================================================================
+   1. RINGKASAN (Claim Summary)
+   ====================================================================== */
+function pgSummary(ds, st, body) {
+  const F = facts(ds), L = periodLabels(ds), idx = baseRows(ds, st);
+  const tot = acc(); for (const i of idx) addRow(ds, tot, i);
+  const m = metrics(ds, tot);
+  /* produk x tahun */
+  const pcol = has(ds, 'ProductType') ? 'ProductType' : null;
+  const years = F.years;
+  const byP = new Map(), all = new Map();
+  const cq = F.ix.ClaimNo, cAcc = F.ix.Accepted, cEx = F.ix.ExcessCoy;
+  const bump = (map, k, y, i) => {
+    let o = map.get(k); if (!o) map.set(k, o = {});
+    let z = o[y]; if (!z) o[y] = z = { a:0, q:new Set(), acc:0, ex:0 };
+    z.a += F.A[i]; z.q.add(ds.rows[i][cq]);
+    if (cAcc != null) z.acc += parseFloat(ds.rows[i][cAcc]) || 0;
+    if (cEx != null) z.ex += parseFloat(ds.rows[i][cEx]) || 0;
+  };
+  const pAcc = new Map();
+  for (const i of idx) {
+    const y = F.Y[i]; if (!y) continue;
+    const k = pcol ? ds.rows[i][F.ix[pcol]] : 'Semua';
+    bump(byP, k, y, i); bump(all, 'Total', y, i);
+    let x = pAcc.get(k); if (!x) pAcc.set(k, x = acc()); addRow(ds, x, i);
+  }
+  const prodRows = [...byP.keys()].sort();
+  const cell = (z, f) => z ? f(z) : '—';
+  const yrHead = years.map(y => `<th colspan="3" class="grp">${y}</th>`).join('');
+  const yrSub = years.map(() => `<th>Amount</th><th>Qty</th><th>CPC</th>`).join('');
+  const prodLine = (name, o, x, cls = '') => {
+    const mm = x ? metrics(ds, x) : null;
+    return `<tr class="${cls}"><td class="lbl">${esc(name)}</td>${years.map(y => { const z = o[y];
+      return `<td>${cell(z, z => fN(z.a))}</td><td>${cell(z, z => fN(z.q.size))}</td><td>${cell(z, z => fN(z.q.size ? z.a / z.q.size : 0))}</td>`; }).join('')}
+      ${mm ? `<td style="${cfStyle(mm.yoyA)}">${fP(mm.yoyA)}</td><td style="${cfStyle(mm.yoyQ)}">${fP(mm.yoyQ)}</td><td style="${cfStyle(mm.yoyCpc)}">${fP(mm.yoyCpc)}</td>` : '<td></td><td></td><td></td>'}</tr>`;
+  };
+  const accHead = cAcc != null || cEx != null;
+  const extraRows = accHead ? `<tr class="sub"><td class="lbl muted">Accepted</td>${years.map(y => `<td colspan="3">${cell((all.get('Total')||{})[y], z => fN(z.acc))}</td>`).join('')}<td colspan="3"></td></tr>
+    <tr class="sub"><td class="lbl muted">ExcessCoy</td>${years.map(y => `<td colspan="3">${cell((all.get('Total')||{})[y], z => fN(z.ex))}</td>`).join('')}<td colspan="3"></td></tr>` : '';
+
+  body.innerHTML = `
+    <div class="kpis">
+      ${kpi(`Amount · ${L.TP}`, fC(m.amo[3]), `${growthTxt(m.yoyA)} vs ${L.T1P}`)}
+      ${kpi(`Qty klaim · ${L.TP}`, fN(m.q[3]), `${growthTxt(m.yoyQ)} vs ${L.T1P}`)}
+      ${kpi(`Cost per claim · ${L.TP}`, fC(m.cpc[3]), `${growthTxt(m.yoyCpc)} vs ${L.T1P}`)}
+      ${kpi(`Claimant · ${L.TP}`, fN(m.c[3]), `${growthTxt(m.yoyC)} vs ${L.T1P}`)}
+      ${kpi(`Avg LOS · ${L.TP}`, fD(m.los[3]), `${growthTxt(m.yoyL)} vs ${L.T1P}`)}
+    </div>
+    <div class="card panel">
+      <div class="panel-h"><h2>Per ${esc(pcol || 'produk')} per tahun</h2><span class="muted">YoY = ${L.TP} vs ${L.T1P}</span></div>
+      <div class="pt-wrap"><table class="pt">
+        <thead><tr><th rowspan="2" class="lbl">${esc(pcol || '')}</th>${yrHead}<th colspan="3" class="grp">%YoY (YTD)</th></tr><tr>${yrSub}<th>Amount</th><th>Qty</th><th>CPC</th></tr></thead>
+        <tbody>${prodRows.map(p => prodLine(p, byP.get(p), pAcc.get(p))).join('')}
+          ${prodLine('Total', all.get('Total') || {}, tot, 'total')}${extraRows}</tbody>
+      </table></div>
+    </div>
+    <div id="pv0"></div><div id="pv1"></div>`;
+  st.pivots.forEach((pv, k) => periodPivot(ds, st, idx, pv, $('pv' + k), k === 0 ? 'Periode per kategori diagnosis' : 'Periode per kelompok usia & membership'));
+}
+
+/* pivot periode bertingkat (2 level) dengan warna kondisional */
+function periodPivot(ds, st, idx, pv, el, title) {
+  const L = periodLabels(ds), F = facts(ds);
+  const d1 = has(ds, pv.dims[0]) ? pv.dims[0] : 'ProductType', d2 = pv.dims[1] && has(ds, pv.dims[1]) ? pv.dims[1] : '';
+  const c1 = F.ix[d1], c2 = d2 ? F.ix[d2] : null;
+  const top = new Map(), tot = acc();
+  for (const i of idx) {
+    const r = ds.rows[i], k1 = r[c1];
+    let g = top.get(k1); if (!g) top.set(k1, g = { x:acc(), kids:new Map() });
+    addRow(ds, g.x, i); addRow(ds, tot, i);
+    if (c2 != null) { const k2 = r[c2]; let x = g.kids.get(k2); if (!x) g.kids.set(k2, x = acc()); addRow(ds, x, i); }
+  }
+  const ms = pv.measure;
+  const H = {
+    amo:[['Amo_T-2', L.T2], ['Amo_T-1', L.T1], ['Avg_T-1', L.AVG], ['Amo T-1 Period', L.T1P], ['Amo T Period', L.TP], ['Grw Avg - T', 'Grw vs Avg'], ['%YoY Amount', '%YoY']],
+    q:  [['Q_T-2', L.T2], ['Q_T-1', L.T1], ['Avg Q_T-1', L.AVG], ['Q T-1 Period', L.T1P], ['Q T Period', L.TP], ['Grw Avg Q - T', 'Grw vs Avg'], ['%YoY Quantity', '%YoY']],
+    cpc:[['CPC_T-2', L.T2], ['CPC_T-1', L.T1], ['CPC_T-1 Period', L.T1P], ['CPC_T Period', L.TP], ['Grw CPC T-1 - T', `Grw vs ${L.T1}`], ['%YoY CPC', '%YoY']],
+  }[ms];
+  const vals = m => ms === 'amo' ? [fN(m.amo[0]), fN(m.amo[1]), fN(m.avgA), fN(m.amo[2]), fN(m.amo[3]), [m.grwA], [m.yoyA]]
+    : ms === 'q' ? [fN(m.q[0]), fN(m.q[1]), fD(m.avgQ), fN(m.q[2]), fN(m.q[3]), [m.grwQ], [m.yoyQ]]
+    : [fN(m.cpc[0]), fN(m.cpc[1]), fN(m.cpc[2]), fN(m.cpc[3]), [m.grwCpc], [m.yoyCpc]];
+  const key = m => ms === 'q' ? m.q[3] : ms === 'cpc' ? m.cpc[3] : m.amo[3];
+  const tds = m => vals(m).map(v => Array.isArray(v) ? `<td style="${cfStyle(v[0])}">${fP(v[0])}</td>` : `<td>${v}</td>`).join('');
+  const openKey = el.id;
+  st.open[openKey] = st.open[openKey] || new Set();
+  const open = st.open[openKey];
+  const groups = [...top.entries()].map(([k, g]) => [k, g, metrics(ds, g.x)]).sort((a, b) => key(b[2]) - key(a[2]));
+  const rows = groups.map(([k, g, m]) => {
+    const isOpen = open.has(k), canOpen = c2 != null;
+    let h = `<tr class="${canOpen ? 'exp' : ''}" data-k="${esc(k)}"><td class="lbl">${canOpen ? `<span class="tw">${isOpen ? '▾' : '▸'}</span>` : ''}${k === '' ? '<i class="muted">(kosong)</i>' : esc(k)}</td>${tds(m)}</tr>`;
+    if (isOpen) h += [...g.kids.entries()].map(([k2, x]) => [k2, metrics(ds, x)]).sort((a, b) => key(b[1]) - key(a[1]))
+      .map(([k2, m2]) => `<tr class="kid"><td class="lbl">${k2 === '' ? '<i class="muted">(kosong)</i>' : esc(k2)}</td>${tds(m2)}</tr>`).join('');
+    return h;
+  }).join('');
+  const pIndex = st.pivots.indexOf(pv);
+  el.innerHTML = `<div class="card panel">
+    <div class="panel-h"><h2>${esc(title)}</h2>
+      <div class="row">${segTabs('m' + pIndex, ms, [['amo','Amount'],['q','Qty'],['cpc','CPC']])}
+        <span class="muted">Baris</span>${dimSelect(`data-d1="${pIndex}"`, d1, false, ds)}<span class="muted">›</span>${dimSelect(`data-d2="${pIndex}"`, d2, true, ds)}
+        ${c2 != null ? `<button class="btn sm ghost" data-expall="${pIndex}">${open.size ? 'Tutup semua' : 'Buka semua'}</button>` : ''}</div></div>
+    <div class="pt-wrap tall"><table class="pt">
+      <thead><tr><th class="lbl">${esc(dimLabel(d1))}${d2 ? ' › ' + esc(dimLabel(d2)) : ''}</th>${H.map(([dax, lab]) => `<th title="${esc(dax)}">${esc(lab)}<small>${esc(dax)}</small></th>`).join('')}</tr></thead>
+      <tbody>${rows}<tr class="total"><td class="lbl">Total</td>${tds(metrics(ds, tot))}</tr></tbody></table></div>
+    <div class="legend-cf"><span><i style="background:#70AD47"></i>0–10%</span><span><i style="background:#FFC000"></i>10–20%</span><span><i style="background:#FF0000"></i>&gt;20%</span><span class="muted">≤0% tanpa warna · klik baris untuk rinci</span></div>
+  </div>`;
+  bindTabs(el, 'm' + pIndex, v => { pv.measure = v; renderAna(); });
+  el.querySelector(`[data-d1="${pIndex}"]`).onchange = e => { pv.dims[0] = e.target.value; open.clear(); renderAna(); };
+  el.querySelector(`[data-d2="${pIndex}"]`).onchange = e => { pv.dims[1] = e.target.value; open.clear(); renderAna(); };
+  const ea = el.querySelector('[data-expall]');
+  if (ea) ea.onclick = () => { if (open.size) open.clear(); else groups.forEach(([k]) => open.add(k)); renderAna(); };
+  el.querySelectorAll('tr.exp').forEach(tr => tr.onclick = () => { const k = tr.dataset.k; open.has(k) ? open.delete(k) : open.add(k); renderAna(); });
+}
+
+/* ======================================================================
+   2. TREN (Amount / QTY / CPC)
+   ====================================================================== */
+function pgTrend(ds, st, body) {
+  const F = facts(ds), L = periodLabels(ds), idx = baseRows(ds, st);
+  const sCol = has(ds, 'Product2') ? 'Product2' : has(ds, 'ProductType') ? 'ProductType' : null;
+  const cs = sCol ? F.ix[sCol] : null, cq = F.ix.ClaimNo;
+  const fy = F.years.filter(y => y < F.maxY), ytdY = [F.maxY - 1, F.maxY];
+  const series = new Map();
+  const get = (s, key) => { let o = series.get(s); if (!o) series.set(s, o = {}); let z = o[key]; if (!z) o[key] = z = { a:0, q:new Set() }; return z; };
+  for (const i of idx) {
+    const y = F.Y[i]; if (!y) continue;
+    const s = cs != null ? ds.rows[i][cs] : 'Total', cn = ds.rows[i][cq];
+    const z = get(s, 'FY' + y); z.a += F.A[i]; z.q.add(cn);
+    if (F.M[i] <= F.maxM) { const w = get(s, 'YTD' + y); w.a += F.A[i]; w.q.add(cn); }
+    const mo = get(s, 'M' + y + '-' + F.M[i]); mo.a += F.A[i]; mo.q.add(cn);
+  }
+  const names = [...series.keys()].sort();
+  const val = (z, met) => !z ? null : met === 'amo' ? z.a : met === 'q' ? z.q.size : (z.q.size ? z.a / z.q.size : 0);
+  const met = st.metric, metName = { amo:'Amount Claim Paid', q:'Quantity Claim Paid', cpc:'Cost Per Claim' }[met];
+  const mk = (prefix, ys) => names.map((s, k) => ({ name:s, color:SERIES_COLORS[k % SERIES_COLORS.length], vals:ys.map(y => val(series.get(s)[prefix + y], met)) }));
+  const thr = { amo:0.2117, q:0.1846, cpc:0.176 }[met];
+  const cards = names.map(s => {
+    const o = series.get(s);
+    const fyG = (val(o['FY' + (F.maxY-1)], met) != null && val(o['FY' + (F.maxY-2)], met)) ? val(o['FY' + (F.maxY-1)], met) / val(o['FY' + (F.maxY-2)], met) - 1 : NaN;
+    const t = val(o['YTD' + F.maxY], met), p = val(o['YTD' + (F.maxY-1)], met);
+    const ytdG = t != null && p ? t / p - 1 : NaN;
+    const color = isNaN(ytdG) ? '' : met === 'cpc' ? (ytdG > thr ? 'color:#d01c1c' : ytdG > 0 ? 'color:#d9822b' : '') : (ytdG > thr ? 'color:#d9822b' : '');
+    return `<div class="card kpi"><div class="k">${esc(s)} · ${metName}</div><div class="v">${met === 'q' ? fN(t) : fC(t)}</div>
+      <div class="s">YTD ${L.TP} vs ${L.T1P}: <b style="${color}">${fP(ytdG)}</b></div>
+      <div class="s">FY ${F.maxY-1} vs ${F.maxY-2}: <b>${fP(fyG)}</b></div></div>`;
+  }).join('');
+  /* bulanan */
+  const mLabels = [], mKeys = [];
+  for (const y of F.years) for (let mo = 1; mo <= 12; mo++) { if (y === F.maxY && mo > F.maxM) break; mLabels.push(`${MONTHS[mo-1]} ${String(y).slice(2)}`); mKeys.push(y + '-' + mo); }
+  const fmt = met === 'q' ? fN : fC;
+  const tableRows = names.map(s => { const o = series.get(s);
+    return `<tr><td class="lbl">${esc(s)}</td>${fy.map(y => `<td>${fN(val(o['FY' + y], met))}</td>`).join('')}${ytdY.map(y => `<td>${fN(val(o['YTD' + y], met))}</td>`).join('')}
+      <td style="${cfStyle(growth(val(o['YTD' + F.maxY], met) || 0, val(o['YTD' + (F.maxY-1)], met) || 0))}">${fP(growth(val(o['YTD' + F.maxY], met) || 0, val(o['YTD' + (F.maxY-1)], met) || 0))}</td></tr>`; }).join('');
+  body.innerHTML = `
+    <div class="row" style="margin-bottom:12px">${segTabs('met', met, [['amo','Amount'],['q','QTY'],['cpc','CPC']])}<span class="muted">Seri per ${esc(sCol || '-')}</span></div>
+    <div class="kpis">${cards}</div>
+    <div class="charts">
+      <div class="card panel"><div class="panel-h"><h2>${metName} – FY Dec</h2><span class="muted">${fy.join(', ') || 'tidak ada tahun penuh'}</span></div>${lineChart(fy.map(String), mk('FY', fy), fmt)}</div>
+      <div class="card panel"><div class="panel-h"><h2>${metName} – YTD ${MONTHS[F.maxM-1]}</h2><span class="muted">${L.T1P} vs ${L.TP}</span></div>${lineChart(ytdY.map(String), mk('YTD', ytdY), fmt)}</div>
+    </div>
+    <div class="card panel"><div class="panel-h"><h2>${metName} – bulanan</h2><span class="muted">per bulan SettledDate</span></div>${lineChart(mLabels, mk('M', mKeys), fmt, true)}</div>
+    <div class="card panel"><div class="panel-h"><h2>Tabel ${metName}</h2></div><div class="pt-wrap"><table class="pt">
+      <thead><tr><th class="lbl">${esc(sCol || '')}</th>${fy.map(y => `<th>FY ${y}</th>`).join('')}${ytdY.map(y => `<th>YTD ${MONTHS[F.maxM-1]} ${y}</th>`).join('')}<th>%YoY YTD</th></tr></thead>
+      <tbody>${tableRows}</tbody></table></div></div>`;
+  bindTabs(body, 'met', v => { st.metric = v; renderAna(); });
+}
+function lineChart(xs, series, fmt, dense = false) {
+  const W = dense ? 1100 : 560, H = 260, pl = 64, pr = 20, pt = 22, pb = 34;
+  const all = series.flatMap(s => s.vals).filter(v => v != null && !isNaN(v));
+  if (!xs.length || !all.length) return '<div class="empty-note">Tidak ada data untuk grafik ini.</div>';
+  let lo = Math.min(0, ...all), hi = Math.max(...all); if (hi === lo) hi = lo + 1;
+  const step = niceStep((hi - lo) / 4); hi = Math.ceil(hi / step) * step; lo = Math.floor(lo / step) * step;
+  const X = i => xs.length === 1 ? (pl + W - pr) / 2 : pl + i * (W - pl - pr) / (xs.length - 1);
+  const Yp = v => pt + (hi - v) / (hi - lo) * (H - pt - pb);
+  let g = '';
+  for (let v = lo; v <= hi + step / 2; v += step) g += `<line x1="${pl}" x2="${W-pr}" y1="${Yp(v)}" y2="${Yp(v)}" class="gl"/><text x="${pl-8}" y="${Yp(v)+4}" class="ax" text-anchor="end">${fmt(v)}</text>`;
+  const every = Math.ceil(xs.length / 14);
+  xs.forEach((x, i) => { if (i % every === 0 || i === xs.length - 1) g += `<text x="${X(i)}" y="${H-12}" class="ax" text-anchor="middle">${esc(x)}</text>`; });
+  for (const s of series) {
+    const pts = s.vals.map((v, i) => v == null ? null : [X(i), Yp(v), v]);
+    const d = pts.filter(Boolean).map((p, k) => (k ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+    g += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.2"/>`;
+    pts.forEach((p, i) => { if (!p) return;
+      g += `<circle cx="${p[0]}" cy="${p[1]}" r="${dense ? 2.5 : 4}" fill="#fff" stroke="${s.color}" stroke-width="2"><title>${esc(s.name)} · ${esc(xs[i])}: ${fN(p[2])}</title></circle>`;
+      if (!dense) g += `<text x="${p[0]}" y="${p[1]-9}" class="dl" text-anchor="middle" fill="${s.color}">${fmt(p[2])}</text>`; });
+  }
+  const legend = series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" class="chart" preserveAspectRatio="none" style="aspect-ratio:${W}/${H}">${g}</svg><div class="legend">${legend}</div>`;
+}
+function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw || 1))), f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
+
+/* ======================================================================
+   3. TOP-N RANKING
+   ====================================================================== */
+function pgTopN(ds, st, body) {
+  const F = facts(ds), L = periodLabels(ds);
+  const presetOpts = TOPN_PRESETS.map(p => `<option value="${p.id}" ${p.id===st.preset?'selected':''}>${esc(p.name)}</option>`).join('');
+  const dimsAvail = DIM_OPTIONS.filter(d => has(ds, d));
+  body.innerHTML = `
+    <div class="card panel">
+      <div class="row">
+        <label class="fld"><span>Halaman (preset PBI)</span><select class="input" id="tnPreset">${presetOpts}</select></label>
+        <label class="fld"><span>Urut berdasarkan</span>${segTabs('sort', st.sortBy, [['amo','Amount'],['q','Qty']])}</label>
+        <label class="fld"><span>Top N</span><select class="input" id="tnN">${[5,10,15,20,25,50,100].map(n => `<option ${n===st.topN?'selected':''}>${n}</option>`).join('')}</select></label>
+        <label class="fld"><span>Pisah tabel per</span><select class="input" id="tnSplit"><option value="">(tidak dipisah)</option>${['PrimaryTreatmentCategory','ClaimType','ProductType','Product2','Category'].filter(d => has(ds, d)).map(d => `<option ${d===st.split?'selected':''}>${d}</option>`).join('')}</select></label>
+      </div>
+      <div class="field-label">Ranking berdasarkan</div>
+      <div class="dimchips">${dimsAvail.map(d => `<label class="${st.dims.includes(d)?'on':''}"><input type="checkbox" data-dim="${esc(d)}" ${st.dims.includes(d)?'checked':''}>${esc(dimLabel(d))}</label>`).join('')}</div>
+    </div>
+    <div id="tnTables"></div>`;
+  $('tnPreset').onchange = e => { const p = TOPN_PRESETS.find(x => x.id === e.target.value); st.preset = p.id; st.sl = { ...p.sl }; st.dims = [...p.dims]; st.split = p.split; renderAna(); };
+  $('tnN').onchange = e => { st.topN = +e.target.value; renderAna(); };
+  $('tnSplit').onchange = e => { st.split = e.target.value; renderAna(); };
+  bindTabs(body, 'sort', v => { st.sortBy = v; renderAna(); });
+  body.querySelectorAll('[data-dim]').forEach(cb => cb.onchange = () => {
+    const d = cb.dataset.dim; st.dims = cb.checked ? [...st.dims, d] : st.dims.filter(x => x !== d); renderAna();
+  });
+  const idx = baseRows(ds, st), out = $('tnTables');
+  if (!st.dims.length) { out.innerHTML = '<div class="card empty-note">Pilih minimal satu dimensi ranking.</div>'; return; }
+  const splitCol = st.split && has(ds, st.split) ? F.ix[st.split] : null;
+  const parts = splitCol == null ? [['', idx]] : (() => {
+    const m = new Map(); for (const i of idx) { const k = ds.rows[i][splitCol]; (m.get(k) || m.set(k, []).get(k)).push(i); }
+    return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  })();
+  let html = '';
+  const blocks = [];
+  for (const d of st.dims.filter(d => has(ds, d))) for (const [sv, rows] of parts) {
+    const id = 'tn' + blocks.length; blocks.push({ id, d, sv });
+    html += `<div class="card panel"><div class="panel-h"><h2>Top ${st.topN} ${esc(dimLabel(d))}${sv !== '' || splitCol != null ? ` · ${esc(st.split)} = ${esc(sv || '(kosong)')}` : ''}</h2>
+      <span class="muted">urut ${st.sortBy === 'amo' ? 'Amount' : 'Qty'} ${L.TP} · ${fN(rows.length)} baris</span></div>${topTable(ds, rows, F.ix[d], st, d, sv, id)}</div>`;
+  }
+  out.innerHTML = html || '<div class="card empty-note">Tidak ada data.</div>';
+  out.querySelectorAll('[data-drill]').forEach(a => a.onclick = e => {
+    e.preventDefault();
+    const b = blocks.find(x => x.id === a.dataset.blk), extra = [[b.d, a.dataset.drill]];
+    if (st.split && b.sv !== '') extra.push([st.split, b.sv]);
+    drill(ds, st, extra);
+  });
+}
+function topTable(ds, idx, keyCol, st, dim, splitVal, blk) {
+  const L = periodLabels(ds);
+  const { map, tot } = groupBy(ds, idx, keyCol);
+  const sk = st.sortBy === 'q' ? (m => [m.q[3], m.q[2]]) : (m => [m.amo[3], m.amo[2]]);
+  const ranked = [...map.entries()].map(([k, x]) => [k, metrics(ds, x)])
+    .sort((a, b) => { const A = sk(a[1]), B = sk(b[1]); return B[0] - A[0] || B[1] - A[1] || a[0].localeCompare(b[0]); });
+  const top = ranked.slice(0, st.topN), restKeys = new Set(ranked.slice(st.topN).map(r => r[0]));
+  let others = null;
+  if (restKeys.size) { others = acc(); for (const i of idx) if (restKeys.has(ds.rows[i][keyCol])) addRow(ds, others, i); }
+  const hasC = has(ds, 'MemberNo'), hasL = has(ds, 'LOS');
+  const yo = v => `<td style="${cfStyle(v)}">${fP(v)}</td>`;
+  const cells = m => `<td>${fN(m.amo[1])}</td><td>${fN(m.amo[2])}</td><td>${fN(m.amo[3])}</td>${yo(m.yoyA)}
+    <td>${fN(m.q[1])}</td><td>${fN(m.q[2])}</td><td>${fN(m.q[3])}</td>${yo(m.yoyQ)}
+    ${hasC ? `<td>${fN(m.c[1])}</td><td>${fN(m.c[2])}</td><td>${fN(m.c[3])}</td>${yo(m.yoyC)}` : ''}
+    <td>${fN(m.cpc[1])}</td><td>${fN(m.cpc[2])}</td><td>${fN(m.cpc[3])}</td>${yo(m.yoyCpc)}
+    ${hasL ? `<td>${fD(m.los[2])}</td><td>${fD(m.los[3])}</td>${yo(m.yoyL)}` : ''}`;
+  const sub = `<th>${L.T1}</th><th>${L.T1P}</th><th>${L.TP}</th><th>YoY%</th>`;
+  const head = `<tr><th rowspan="2">#</th><th rowspan="2" class="lbl">${esc(dimLabel(dim))}</th><th colspan="4" class="grp">Amount</th><th colspan="4" class="grp">Qty</th>${hasC ? '<th colspan="4" class="grp">Claimant</th>' : ''}<th colspan="4" class="grp">CPC</th>${hasL ? '<th colspan="3" class="grp">LOS</th>' : ''}</tr>
+    <tr>${sub}${sub}${hasC ? sub : ''}${sub}${hasL ? `<th>${L.T1P}</th><th>${L.TP}</th><th>YoY%</th>` : ''}</tr>`;
+  const rows = top.map(([k, m], r) => `<tr><td class="rk">${r+1}</td><td class="lbl"><a href="#" data-blk="${blk}" data-drill="${esc(k)}" title="Lihat baris datanya">${k === '' ? '<i>(kosong)</i>' : esc(k)}</a></td>${cells(m)}</tr>`).join('')
+    + (others ? `<tr class="oth"><td class="rk">${top.length+1}</td><td class="lbl">Others (${fN(restKeys.size)})</td>${cells(metrics(ds, others))}</tr>` : '')
+    + `<tr class="total"><td class="rk"></td><td class="lbl">Grand Total</td>${cells(metrics(ds, tot))}</tr>`;
+  return `<div class="pt-wrap"><table class="pt rank"><thead>${head}</thead><tbody>${rows}</tbody></table></div>`;
+}
+
+/* ======================================================================
+   4. TOP CONTRIBUTOR (per member)
+   ====================================================================== */
+const PERIOD_OPTS = ds => { const L = periodLabels(ds); return [['TP', `T Period (${L.TP})`], ['T1P', `T-1 Period (${L.T1P})`], ['T1', `T-1 FY (${L.T1})`], ['ALL', 'Semua tahun']]; };
+function inPeriod(F, i, p) {
+  const y = F.Y[i], m = F.M[i];
+  return p === 'ALL' ? true : p === 'TP' ? (y === F.maxY && m <= F.maxM) : p === 'T1P' ? (y === F.maxY - 1 && m <= F.maxM) : y === F.maxY - 1;
+}
+function pgContrib(ds, st, body) {
+  const F = facts(ds);
+  if (!has(ds, 'MemberNo')) { body.innerHTML = '<div class="msg err">Butuh kolom MemberNo.</div>'; return; }
+  const idx = baseRows(ds, st).filter(i => inPeriod(F, i, st.period));
+  const cM = F.ix.MemberNo, cq = F.ix.ClaimNo, cDx = F.ix.PrimaryDiagnosis2 ?? F.ix.PrimaryDiagnosis;
+  const num = ['Billed','Accepted','ExcessCoy','ExcessEmp','Unpaid'].filter(n => has(ds, n));
+  const info = ['EmpID','Membership','AgeCategory'].filter(n => has(ds, n));
+  const map = new Map(); let total = 0;
+  for (const i of idx) {
+    const r = ds.rows[i], k = r[cM];
+    let o = map.get(k); if (!o) map.set(k, o = { k, i, a:0, q:new Set(), n:num.map(() => 0), dx:new Map() });
+    o.a += F.A[i]; total += F.A[i]; o.q.add(r[cq]);
+    num.forEach((c, j) => o.n[j] += parseFloat(r[F.ix[c]]) || 0);
+    if (cDx != null) o.dx.set(r[cDx], (o.dx.get(r[cDx]) || 0) + F.A[i]);
+  }
+  const list = [...map.values()].sort((a, b) => b.a - a.a);
+  const top = list.slice(0, st.topN);
+  let cum = 0;
+  const rows = top.map((o, r) => {
+    cum += o.a; const row = ds.rows[o.i];
+    const dx = [...o.dx.entries()].sort((a, b) => b[1] - a[1])[0];
+    return `<tr><td class="rk">${r+1}</td><td class="lbl"><a href="#" data-m="${esc(o.k)}">${esc(o.k)}</a></td>${info.map(c => `<td class="lbl">${esc(row[F.ix[c]])}</td>`).join('')}
+      <td>${fN(o.a)}</td><td>${fN(o.q.size)}</td>${o.n.map(v => `<td>${fN(v)}</td>`).join('')}
+      <td>${total ? nf1.format(o.a / total * 100) + '%' : '—'}</td><td>${total ? nf1.format(cum / total * 100) + '%' : '—'}</td>
+      ${cDx != null ? `<td class="lbl dx" title="${esc(dx ? dx[0] : '')}">${esc(dx ? dx[0] : '')}</td>` : ''}</tr>`;
+  }).join('');
+  body.innerHTML = `
+    <div class="kpis">
+      ${kpi('Total amount', fC(total), `${fN(idx.length)} baris`)}
+      ${kpi('Claimant', fN(map.size))}
+      ${kpi(`Top ${st.topN} member`, fC(top.reduce((s, o) => s + o.a, 0)), total ? `${nf1.format(top.reduce((s, o) => s + o.a, 0) / total * 100)}% dari total` : '')}
+      ${kpi('Rata-rata per claimant', fC(map.size ? total / map.size : 0))}
+    </div>
+    <div class="card panel">
+      <div class="panel-h"><h2>Top contributor per MemberNo</h2>
+        <div class="row">${segTabs('per', st.period, PERIOD_OPTS(ds))}
+        <select class="input sm-input" id="ctN">${[10,20,50,100,200].map(n => `<option ${n===st.topN?'selected':''}>${n}</option>`).join('')}</select></div></div>
+      <div class="pt-wrap tall"><table class="pt rank"><thead><tr><th>#</th><th class="lbl">MemberNo</th>${info.map(c => `<th class="lbl">${c}</th>`).join('')}
+        <th>ClaimPaidNoteAmount</th><th>Qty</th>${num.map(c => `<th>${c}</th>`).join('')}<th>% total</th><th>% kumulatif</th>${cDx != null ? '<th class="lbl">Diagnosis terbesar</th>' : ''}</tr></thead>
+        <tbody>${rows || `<tr><td colspan="20" class="empty-note">Tidak ada data.</td></tr>`}</tbody></table></div>
+      <div class="muted" style="margin-top:8px;font-size:12px">Klik MemberNo untuk melihat semua barisnya di Semua Data.</div>
+    </div>`;
+  bindTabs(body, 'per', v => { st.period = v; renderAna(); });
+  $('ctN').onchange = e => { st.topN = +e.target.value; renderAna(); };
+  body.querySelectorAll('[data-m]').forEach(a => a.onclick = e => { e.preventDefault(); drill(ds, st, [['MemberNo', a.dataset.m]], st.period === 'ALL' ? null : st.period); });
+}
+
+/* ======================================================================
+   5. STATUS KLAIM MEMBER (IP Only / OP Only / IP & OP)
+   ====================================================================== */
+function pgStatus(ds, st, body) {
+  const F = facts(ds);
+  if (!has(ds, 'MemberNo') || !has(ds, 'ProductType')) { body.innerHTML = '<div class="msg err">Butuh kolom MemberNo dan ProductType.</div>'; return; }
+  const cM = F.ix.MemberNo, cP = F.ix.ProductType, cq = F.ix.ClaimNo;
+  const idx = baseRows(ds, st).filter(i => inPeriod(F, i, st.period));
+  /* sama seperti measure Claimant: member OP dihitung tanpa filter tindakan & prepost */
+  const idxOP = baseRows(ds, st, ['isPrePost3','PrimaryTreatmentCategory']).filter(i => inPeriod(F, i, st.period));
+  const ip = new Set(), op = new Set();
+  for (const i of idx) if (ds.rows[i][cP] === 'IP') ip.add(ds.rows[i][cM]);
+  for (const i of idxOP) if (ds.rows[i][cP] === 'OP') op.add(ds.rows[i][cM]);
+  const status = m => ip.has(m) && op.has(m) ? 'IP & OP' : ip.has(m) ? 'IP Only' : op.has(m) ? 'OP Only' : null;
+  const ST = ['IP & OP','IP Only','OP Only'];
+  const agg = () => ({ c:new Set(), a:0, q:new Set() });
+  const sum = Object.fromEntries(ST.map(s => [s, agg()]));
+  const dimC = has(ds, st.statusDim) ? F.ix[st.statusDim] : F.ix.ProductType;
+  const byDim = new Map();
+  for (const i of idx) {
+    const r = ds.rows[i], s = status(r[cM]); if (!s) continue;
+    const z = sum[s]; z.c.add(r[cM]); z.a += F.A[i]; z.q.add(r[cq]);
+    let o = byDim.get(r[dimC]); if (!o) byDim.set(r[dimC], o = Object.fromEntries(ST.map(s => [s, agg()])));
+    const w = o[s]; w.c.add(r[cM]); w.a += F.A[i]; w.q.add(r[cq]);
+  }
+  const line = z => `<td>${fN(z.c.size)}</td><td>${fN(z.a)}</td><td>${fN(z.q.size)}</td><td>${fN(z.q.size ? z.a / z.q.size : 0)}</td>`;
+  const dimRows = [...byDim.entries()].map(([k, o]) => [k, o, ST.reduce((s, x) => s + o[x].a, 0)]).sort((a, b) => b[2] - a[2]).slice(0, 50);
+  body.innerHTML = `
+    ${op.size === 0 ? `<div class="msg info" style="margin-bottom:12px">Tidak ada klaim ProductType = OP di data/periode ini, jadi semua member masuk "IP Only".</div>` : ''}
+    <div class="card panel">
+      <div class="panel-h"><h2>Status klaim member</h2>${segTabs('per', st.period, PERIOD_OPTS(ds))}</div>
+      <div class="pt-wrap"><table class="pt"><thead><tr><th class="lbl">Status Klaim</th><th>Claimant</th><th>Amount</th><th>Qty</th><th>CPC</th></tr></thead>
+      <tbody>${ST.map(s => `<tr><td class="lbl">${s}</td>${line(sum[s])}</tr>`).join('')}</tbody></table></div>
+    </div>
+    <div class="card panel">
+      <div class="panel-h"><h2>Rincian per ${esc(dimLabel(st.statusDim))}</h2><div class="row"><span class="muted">Dimensi</span>${dimSelect('id="stDim"', st.statusDim, false, ds)}</div></div>
+      <div class="pt-wrap tall"><table class="pt"><thead><tr><th rowspan="2" class="lbl">${esc(dimLabel(st.statusDim))}</th>${ST.map(s => `<th colspan="4" class="grp">${s}</th>`).join('')}</tr>
+        <tr>${ST.map(() => '<th>Claimant</th><th>Amount</th><th>Qty</th><th>CPC</th>').join('')}</tr></thead>
+        <tbody>${dimRows.map(([k, o]) => `<tr><td class="lbl">${k === '' ? '<i class="muted">(kosong)</i>' : esc(k)}</td>${ST.map(s => line(o[s])).join('')}</tr>`).join('')}</tbody></table></div>
+      <div class="muted" style="margin-top:8px;font-size:12px">50 teratas menurut total amount.</div>
+    </div>`;
+  bindTabs(body, 'per', v => { st.period = v; renderAna(); });
+  $('stDim').onchange = e => { st.statusDim = e.target.value; renderAna(); };
+}
+
+/* ======================================================================
+   6. PERGESERAN PROVIDER
+   ====================================================================== */
+function pgShift(ds, st, body) {
+  const F = facts(ds), L = periodLabels(ds);
+  const pName = has(ds, 'TreatmentPlaceChangeClean2') ? 'TreatmentPlaceChangeClean2' : 'TreatmentPlace';
+  if (!has(ds, 'MemberNo') || !has(ds, pName)) { body.innerHTML = '<div class="msg err">Butuh kolom MemberNo dan TreatmentPlaceChangeClean2 / TreatmentPlace.</div>'; return; }
+  const cM = F.ix.MemberNo, cPv = F.ix[pName], cq = F.ix.ClaimNo;
+  const idx = baseRows(ds, st);
+  const t1 = new Map(), tp = new Map();   // member -> Set provider (T-1 FY) / Map provider -> {a, q}
+  for (const i of idx) {
+    const r = ds.rows[i], m = r[cM], p = r[cPv], y = F.Y[i];
+    if (y === F.maxY - 1) (t1.get(m) || t1.set(m, new Set()).get(m)).add(p);
+    if (y === F.maxY && F.M[i] <= F.maxM) {
+      let o = tp.get(m); if (!o) tp.set(m, o = new Map());
+      let z = o.get(p); if (!z) o.set(p, z = { a:0, q:new Set() }); z.a += F.A[i]; z.q.add(r[cq]);
+    }
+  }
+  const prov = new Map();
+  for (const [m, set] of t1) for (const p of set) {
+    let o = prov.get(p); if (!o) prov.set(p, o = { p, mem:0, back:0, stay:0, moved:0, aStay:0, aMoved:0 });
+    o.mem++;
+    const now = tp.get(m); if (!now) continue;
+    o.back++;
+    if (now.has(p)) o.stay++; else o.moved++;
+    for (const [p2, z] of now) { if (p2 === p) o.aStay += z.a; else o.aMoved += z.a; }
+  }
+  const list = [...prov.values()].sort((a, b) => b.mem - a.mem).slice(0, 100);
+  if (!st.shiftSel || !prov.has(st.shiftSel)) st.shiftSel = list[0] ? list[0].p : null;
+  const sel = st.shiftSel;
+  const dest = new Map();
+  if (sel != null) for (const [m, set] of t1) if (set.has(sel) && tp.has(m)) for (const [p2, z] of tp.get(m)) {
+    let o = dest.get(p2); if (!o) dest.set(p2, o = { mem:new Set(), a:0, q:new Set() });
+    o.mem.add(m); o.a += z.a; z.q.forEach(c => o.q.add(c));
+  }
+  const destRows = [...dest.entries()].sort((a, b) => b[1].a - a[1].a);
+  const dTot = destRows.reduce((s, [, o]) => s + o.a, 0);
+  body.innerHTML = `
+    <div class="card panel">
+      <div class="panel-h"><h2>Provider T-1 (${L.T1}) → periode T (${L.TP})</h2><span class="muted">member dihitung per provider tempat ia klaim di ${L.T1}</span></div>
+      <div class="pt-wrap tall"><table class="pt rank"><thead><tr><th class="lbl">Provider ${L.T1}</th><th>Member ${L.T1}</th><th>Klaim lagi di ${L.TP}</th><th>Tetap di provider ini</th><th>Pindah provider lain</th><th>% retensi</th><th>Amount tetap</th><th>Amount pindah</th></tr></thead>
+      <tbody>${list.map(o => `<tr class="pick ${o.p===sel?'sel':''}" data-p="${esc(o.p)}"><td class="lbl">${esc(o.p || '(kosong)')}</td><td>${fN(o.mem)}</td><td>${fN(o.back)}</td><td>${fN(o.stay)}</td><td>${fN(o.moved)}</td>
+        <td>${o.back ? nf1.format(o.stay / o.back * 100) + '%' : '—'}</td><td>${fN(o.aStay)}</td><td>${fN(o.aMoved)}</td></tr>`).join('') || '<tr><td colspan="8" class="empty-note">Tidak ada data T-1.</td></tr>'}</tbody></table></div>
+      <div class="muted" style="margin-top:8px;font-size:12px">Klik provider untuk lihat tujuan member-nya. Sama dengan kolom "Provider T-1 Full Year shift" di PBI.</div>
+    </div>
+    ${sel != null ? `<div class="card panel">
+      <div class="panel-h"><h2>Tujuan member ${esc(sel)} di ${L.TP}</h2><span class="muted">${fN(destRows.length)} provider</span></div>
+      <div class="pt-wrap tall"><table class="pt rank"><thead><tr><th class="lbl">Provider ${L.TP}</th><th>Claimant</th><th>Qty</th><th>Amount</th><th>CPC</th><th>% amount</th></tr></thead>
+      <tbody>${destRows.map(([p, o]) => `<tr class="${p===sel?'same':''}"><td class="lbl">${esc(p || '(kosong)')}${p===sel?' <span class="badge">sama</span>':''}</td><td>${fN(o.mem.size)}</td><td>${fN(o.q.size)}</td><td>${fN(o.a)}</td><td>${fN(o.q.size ? o.a / o.q.size : 0)}</td><td>${dTot ? nf1.format(o.a / dTot * 100) + '%' : '—'}</td></tr>`).join('')}</tbody></table></div>
+    </div>` : ''}`;
+  body.querySelectorAll('tr.pick').forEach(tr => tr.onclick = () => { st.shiftSel = tr.dataset.p; renderAna(); });
+}
+
+/* ======================================================================
+   KOLOM TURUNAN (sama seperti Power Query / calculated column di PBI)
+   ====================================================================== */
+const ICD_CAT = (() => { const m = new Map(); for (const [cat, list] of Object.entries(ICD_MAP)) for (const k of list.split(',')) m.set(k, cat); return m; })();
+function deriveColumns(matrix) {
+  const H = matrix[0].map(h => String(h ?? '').trim()), ix = {}; H.forEach((h, i) => ix[h] = i);
+  const rows = matrix.slice(1), add = [];
+  if (ix.Age2 != null && ix.AgeCategory == null) add.push(['AgeCategory', r => {
+    const v = String(r[ix.Age2] ?? '').trim(); if (v === '') return '';
+    const a = parseFloat(v); return isNaN(a) ? '' : a <= 9 ? '0-9' : a <= 18 ? '10-18' : a <= 34 ? '19-34' : a <= 44 ? '35-44' : '45+';
+  }]);
+  if (ix.ClaimNo != null && ix.ClaimPaidNoteAmount != null && ix.Category == null) {
+    const mx = new Map();
+    for (const r of rows) { const k = r[ix.ClaimNo], v = parseFloat(r[ix.ClaimPaidNoteAmount]) || 0; if (!mx.has(k) || v > mx.get(k)) mx.set(k, v); }
+    add.push(['Category', r => { const a = mx.get(r[ix.ClaimNo]);
+      return a <= 7e6 ? '<= 7jt' : a <= 50e6 ? '7-50jt' : a <= 100e6 ? '50-100jt' : a <= 200e6 ? '100-200jt' : a <= 300e6 ? '200-300jt' : '> 300jt'; }]);
+  }
+  if (ix.PrimaryDiagnosisID != null && ix['Mapping Kategori All Client'] == null) add.push(['Mapping Kategori All Client', r => {
+    const v = String(r[ix.PrimaryDiagnosisID] ?? ''); if (!v.trim()) return '';
+    return ICD_CAT.get(v.split('.')[0].trim().toUpperCase()) || '';
+  }]);
+  if (!add.length) return matrix;
+  return [H.concat(add.map(a => a[0]))].concat(rows.map(r => { const out = H.map((_, i) => r[i] ?? ''); for (const [, f] of add) out.push(f(r)); return out; }));
+}
+
+/* ---------- parquet ---------- */
+async function loadParquet(file) {
+  const buf = await file.arrayBuffer();
+  const objs = await Hyparquet.parquetReadObjects({ file:buf });
+  if (!objs.length) throw new Error('File parquet kosong.');
+  const H = Object.keys(objs[0]);
+  const conv = v => {
+    if (v == null) return '';
+    if (v instanceof Date) return isNaN(v) ? '' : `${v.getUTCMonth()+1}/${v.getUTCDate()}/${v.getUTCFullYear()}`;
+    if (typeof v === 'boolean') return v ? 'TRUE' : 'FALSE';
+    if (typeof v === 'object') return JSON.stringify(v, (k, x) => typeof x === 'bigint' ? x.toString() : x);
+    return String(v);
+  };
+  return [H].concat(objs.map(o => H.map(h => conv(o[h]))));
+}
 
 renderHome();
 </script>
