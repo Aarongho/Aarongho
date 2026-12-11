@@ -2443,7 +2443,23 @@ function twoTable(ds, st, idxBase, t, el) {
   q('[data-tdown]').onclick = () => move(1);
   q('[data-tdup]').onclick = () => { const c = { ...clone(t), id:TWO_NEW().id, title:t.title + ' (salinan)' }; st.tables.splice(st.tables.indexOf(t) + 1, 0, c); saveTwo(st); renderAna(); };
   q('[data-tdel]').onclick = () => { if (!confirm(`Hapus tabel "${t.title}"?`)) return; st.tables = st.tables.filter(x => x !== t); saveTwo(st); renderAna(); };
-  q('[data-tcsv]').onclick = e => { const tb = el.querySelector('table'); if (tb) exportMenu(e.currentTarget, tableExport(tb, t.title || 'tabel')); };
+  /* export: semua baris jadi baris beneran (termasuk yang tidak tampil / masuk Others), urutan ikut sorting tabel */
+  q('[data-tcsv]').onclick = e => {
+    const tb = el.querySelector('table'); if (!tb) return;
+    const name = t.title || 'tabel';
+    if (!rest.length) return exportMenu(e.currentTarget, tableExport(tb, name));
+    exportMenu(e.currentTarget, fmt => runBusy(() => {
+      const full = tb.cloneNode(true), tbody = full.tBodies[0];
+      tbody.querySelectorAll('tr.oth').forEach(tr => tr.remove());
+      const tmp = document.createElement('tbody');
+      tmp.innerHTML = rest.map(([k, m]) => `<tr><td class="lbl">${k === '' ? '(kosong)' : esc(k)}</td>${cells(m)}</tr>`).join('');
+      const tot = tbody.querySelector('tr.total'), frag = document.createDocumentFragment();
+      while (tmp.firstChild) frag.appendChild(tmp.firstChild);
+      tbody.insertBefore(frag, tot);
+      makeSortable(full, sk);
+      return tableExport(full, name)(fmt);
+    }, `Menyiapkan ${fmtInt(ranked.length)} baris untuk export…`));
+  };
   bindFbar(el, ds, t.f, key, redraw, {
     get: () => ({ dim:t.dim, dim2:t.dim2, sort:t.sort, topN:t.topN, others:t.others !== false, show:{ ...t.show } }),
     set: l => { Object.assign(t, { dim:l.dim, dim2:l.dim2 || '', sort:l.sort || 'amo', topN:l.topN || 0, others:l.others !== false }); t.show = { ...t.show, ...l.show }; open.clear(); },
