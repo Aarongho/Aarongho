@@ -2335,7 +2335,7 @@ function tableExport(table, base) {
 const TWO_NEW = (title = 'Per Treatment Category', dim = 'PrimaryTreatmentCategory') =>
   ({ id:'t' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title, dim, dim2:'', topN:0, sort:'amo',
      show:{ pq:true, cl:false, los:false, fy:false }, f:{ cols:[], sel:{} } });
-const TWO_MAX_ROWS = 500;
+const TWO_MAX_ROWS = 10000; /* batas aman tampilan; Semua = semua baris, tanpa Others */
 const TWO_IDX = new WeakMap();
 function twoTables(st) {
   if (!st.tables) st.tables = LS.get('two-tables', null) || [TWO_NEW()];
@@ -2386,7 +2386,7 @@ function twoTable(ds, st, idxBase, t, el) {
   const ranked = [...top.entries()].map(([k, g]) => [k, metrics(ds, g.x), g]).sort(cmp);
   const n = t.topN || Math.min(ranked.length, TWO_MAX_ROWS), shown = ranked.slice(0, n), rest = ranked.slice(n);
   let others = null;
-  if (rest.length && (!t.topN || t.others !== false)) { const rk = new Set(rest.map(r => r[0])); others = totalOf(ds, idx.filter(i => rk.has(g1(i)))); }
+  if (rest.length && t.topN && t.others !== false) { const rk = new Set(rest.map(r => r[0])); others = totalOf(ds, idx.filter(i => rk.has(g1(i)))); }
   /* baris */
   st.open[key] = st.open[key] || new Set();
   const open = st.open[key];
@@ -2426,7 +2426,7 @@ function twoTable(ds, st, idxBase, t, el) {
     ${fbarHtml(ds, t.f, key)}
     ${idx.length ? `<div class="pt-wrap tall"><table class="pt two-t"><thead>${head}</thead><tbody>${body}</tbody></table></div>` : '<div class="empty-note">Tidak ada data dengan filter ini.</div>'}
     <div class="legend-cf"><span><i style="background:#70AD47"></i>0–10%</span><span><i style="background:#FFC000"></i>10–20%</span><span><i style="background:#FF0000"></i>&gt;20%</span>
-      <span class="muted">Growth = YTD ${F.maxY} vs YTD ${F.maxY - 1} · %Qty = porsi Qty terhadap Total · LOS = rata-rata${dim2 ? ' · klik baris untuk rinci' : ''}${trunc ? ` · hanya ${TWO_MAX_ROWS} teratas yang tampil, sisanya di Others` : ''}${hiddenRest ? ` · ${fmtInt(hiddenRest)} baris lain tidak ditampilkan (Total tetap semua)` : ''}</span></div>
+      <span class="muted">Growth = YTD ${F.maxY} vs YTD ${F.maxY - 1} · %Qty = porsi Qty terhadap Total · LOS = rata-rata${dim2 ? ' · klik baris untuk rinci' : ''}${trunc ? ` · baris terlalu banyak: hanya ${fmtInt(TWO_MAX_ROWS)} teratas yang tampil (Total tetap semua). Pakai filter atau Top N.` : ''}${hiddenRest ? ` · ${fmtInt(hiddenRest)} baris lain tidak ditampilkan (Total tetap semua)` : ''}</span></div>
   </div>`;
   /* event */
   const q = s => el.querySelector(s);
