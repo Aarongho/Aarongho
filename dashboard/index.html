@@ -4,12 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard Analisa Klaim</title>
+<script>try{const t=JSON.parse(localStorage.getItem('claims-dash:theme'));document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');if(JSON.parse(localStorage.getItem('claims-dash:side')))document.addEventListener('DOMContentLoaded',()=>document.body.classList.add('collapsed'))}catch(e){}</script>
 <style>
   :root{
     --navy:#0a2f6b; --blue:#1557c0; --blue-2:#2b6fd6; --blue-50:#eef4fd; --blue-100:#dbe7fa;
-    --bg:#f4f7fc; --card:#ffffff; --line:#dbe3f0; --line-2:#eaeff7;
-    --text:#14213d; --muted:#5b6b86; --danger:#c62f3d; --ok:#1f8a5b;
-    --radius:10px; --shadow:0 1px 2px rgba(10,47,107,.06),0 4px 14px rgba(10,47,107,.06);
+    --bg:#f3f6fb; --card:#ffffff; --input:#ffffff; --line:#dbe3f0; --line-2:#eaeff7;
+    --text:#14213d; --muted:#5b6b86; --muted2:#b5c0d3; --danger:#c62f3d; --ok:#1f8a5b;
+    --title:#0a2f6b; --th:#0a2f6b; --th2:#163f82; --th-grp:#0d3677; --hdr:#f2f6fd; --hdr2:#f8faff;
+    --stripe:#fbfcfe; --kid:#fbfcff; --total:#e7eefb; --err-bg:#fdecee; --warn-bg:#fff8e1; --ok-bg:#eef8f1;
+    --side:#0a2f6b; --side-2:#0c3678; --hero1:#0a2f6b; --hero2:#1557c0;
+    --gr-up:#a4161a; --gr-down:#3fae49;
+    --radius:12px; --shadow:0 1px 2px rgba(10,47,107,.05),0 6px 20px rgba(10,47,107,.06);
+    color-scheme:light;
+  }
+  [data-theme=dark]{
+    --navy:#9cc2ff; --blue:#4b8ef0; --blue-2:#6aa6ff; --blue-50:#18284a; --blue-100:#24407a;
+    --bg:#0b1220; --card:#121c30; --input:#0e1729; --line:#25365a; --line-2:#1b2842;
+    --text:#dde6f6; --muted:#8fa2c6; --muted2:#56688c; --danger:#ff7a85; --ok:#4fd18b;
+    --title:#e4edff; --th:#1b3a70; --th2:#173263; --th-grp:#142d5a; --hdr:#16223b; --hdr2:#131e34;
+    --stripe:#111a2d; --kid:#0f182b; --total:#1b2d52; --err-bg:#3a1a22; --warn-bg:#3a3214; --ok-bg:#13301f;
+    --side:#070d1a; --side-2:#0d1729; --hero1:#12305f; --hero2:#1d4f9c;
+    --gr-up:#ff6b6b; --gr-down:#6ee08a;
+    --shadow:0 1px 2px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.25);
+    color-scheme:dark;
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%}
@@ -18,24 +35,69 @@
   button{cursor:pointer}
   .hidden{display:none!important}
 
-  /* ---------- top bar ---------- */
-  .topbar{position:sticky;top:0;z-index:30;background:var(--navy);color:#fff;display:flex;align-items:center;gap:24px;padding:0 24px;height:58px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.2px;white-space:nowrap}
-  .brand-mark{width:30px;height:30px;border-radius:7px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:15px}
-  .brand small{display:block;font-weight:400;opacity:.7;font-size:11px;letter-spacing:.4px;text-transform:uppercase}
-  .nav{display:flex;gap:4px;height:100%}
-  .nav button{background:none;border:0;color:#c9d8f3;padding:0 16px;height:100%;border-bottom:3px solid transparent;font-weight:500}
-  .nav button:hover{color:#fff;background:rgba(255,255,255,.06)}
-  .nav button.active{color:#fff;border-bottom-color:#fff}
-  .ds-pill{margin-left:auto;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:6px 12px;border-radius:999px;font-size:12.5px;max-width:420px}
-  .ds-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .dot{width:8px;height:8px;border-radius:50%;background:#6ee7b7;flex:none}
 
-  main{padding:24px;max-width:100%}
+  /* ---------- kerangka: menu samping ala PBI ---------- */
+  body{display:flex;min-height:100vh;line-height:1.45}
+  .side{position:sticky;top:0;height:100vh;width:236px;flex:none;background:linear-gradient(180deg,var(--side),var(--side-2));color:#c9d8f3;display:flex;flex-direction:column;padding:16px 12px;gap:4px;transition:width .18s ease;z-index:30;box-shadow:2px 0 12px rgba(0,0,0,.08)}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:600;letter-spacing:.2px;white-space:nowrap;color:#fff;padding:2px 6px 16px;overflow:hidden}
+  .brand-mark{width:34px;height:34px;flex:none;border-radius:9px;background:#fff;color:#0a2f6b;display:grid;place-items:center;font-weight:800;font-size:15px}
+  .brand small{display:block;font-weight:400;opacity:.65;font-size:10.5px;letter-spacing:.5px;text-transform:uppercase}
+  .nav{display:flex;flex-direction:column;gap:2px;overflow-y:auto;overflow-x:hidden;flex:1;margin:0 -4px;padding:0 4px}
+  .nav-g{font-size:10.5px;text-transform:uppercase;letter-spacing:.7px;color:#7f97c2;padding:16px 10px 6px;white-space:nowrap;font-weight:600}
+  .nav button,.side-btn{display:flex;align-items:center;gap:12px;border:0;background:none;color:inherit;padding:9px 11px;border-radius:9px;text-align:left;font-weight:500;white-space:nowrap;overflow:hidden;width:100%;font-size:13.5px}
+  .nav button svg,.side-btn svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .nav button:hover:not([disabled]),.side-btn:hover{background:rgba(255,255,255,.08);color:#fff}
+  .nav button.active{background:rgba(255,255,255,.15);color:#fff;box-shadow:inset 3px 0 0 #6fb1ff}
+  .nav button[disabled]{opacity:.35;cursor:not-allowed}
+  .side-foot{display:flex;flex-direction:column;gap:2px;border-top:1px solid rgba(255,255,255,.12);padding-top:10px;margin-top:6px}
+  .ds-card{display:flex;gap:9px;align-items:flex-start;font-size:12px;padding:9px 11px;background:rgba(255,255,255,.07);border-radius:9px;color:#dfe8f8;line-height:1.4;margin-bottom:6px;word-break:break-word}
+  .ds-card .dot{margin-top:5px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#6ee7b7;flex:none}
+  body.collapsed .side{width:66px}
+  body.collapsed .side .lbl-t,body.collapsed .nav-g,body.collapsed .brand > div:last-child,body.collapsed .ds-card{display:none}
+  body.collapsed #collapseBtn svg{transform:rotate(180deg)}
+  .shell{flex:1;min-width:0}
+  main{padding:28px 34px 48px;max-width:1720px;margin:0 auto}
+  @media (max-width:900px){.side{width:66px}.side .lbl-t,.nav-g,.brand > div:last-child,.ds-card{display:none}main{padding:18px}}
+
+  /* ---------- halaman analisa ---------- */
+  .ctrl{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;padding:10px 14px;margin-bottom:20px}
+  .ctrl .bb{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;font-weight:600}
+  .ctrl .sp{flex:1}
+  .ctrl .tabs{padding:3px}
+  .ctrl .tabs button{padding:5px 10px;font-size:12.5px}
+  .head-r{display:flex;gap:12px;align-items:center}
+  .head-r .fbtn{align-self:stretch;padding:0 16px}
+  .fbtn{position:relative}
+  .fbtn .n{background:var(--blue);color:#fff;border-radius:99px;font-size:11px;padding:0 7px;line-height:18px}
+  .ana-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+  .ana-grid.closed{grid-template-columns:minmax(0,1fr)}
+  .ana-grid.closed .fpane{display:none}
+  .fpane{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;padding:16px}
+  .fpane-h{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .fpane-h h2{margin:0;flex:1;display:flex;gap:8px;align-items:center}
+  .fpane-h svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+  .fpane-note{font-size:12px;margin:0 0 14px}
+  .fpane .fbar{flex-direction:column;align-items:stretch;gap:8px}
+  .fpane .fbar-l{display:none}
+  .fpane .fchip{display:flex}
+  .fpane .fchip-b{flex:1;min-width:0}
+  .fpane .fchip-b b{max-width:none}
+  .fpane .fbar [data-fbadd]{justify-content:center;border:1px dashed var(--line)}
+  .fpane .fbar-r{margin:8px 0 0;flex-direction:column;align-items:stretch;border-top:1px solid var(--line-2);padding-top:12px}
+  .fpane .fbar-r .input,.fpane .fbar-r .btn{max-width:none;width:100%;justify-content:center}
+  .fpane .fbar-r .switch{padding:2px 0}
+  .chart .gr{font-size:15px;font-weight:700;paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round;fill:var(--muted)}
+  .chart .gr-up{fill:var(--gr-up)} .chart .gr-down{fill:var(--gr-down)}
+  .chart .dl{paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round}
+  .legend-gr{display:flex;gap:14px;justify-content:center;font-size:12px;margin-top:4px}
+  .legend-gr b.u{color:var(--gr-up)} .legend-gr b.d{color:var(--gr-down)}
+  select.input,.sm-input{cursor:pointer}
+  ::-webkit-scrollbar{width:10px;height:10px} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:10px;border:2px solid transparent;background-clip:padding-box}
 
   /* ---------- generic ---------- */
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
-  .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 13px;display:inline-flex;align-items:center;gap:6px;font-weight:500;white-space:nowrap}
+  .btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 13px;display:inline-flex;align-items:center;gap:6px;font-weight:500;white-space:nowrap}
   .btn:hover{border-color:var(--blue-2);color:var(--blue)}
   .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
   .btn.primary:hover{background:var(--blue-2);color:#fff}
@@ -45,22 +107,22 @@
   .btn.danger:hover{border-color:var(--danger)}
   .btn.sm{padding:4px 9px;font-size:12.5px}
   .btn[disabled]{opacity:.45;cursor:not-allowed}
-  .input{border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;outline:none;min-width:0}
+  .input{border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:var(--input);outline:none;min-width:0}
   .input:focus{border-color:var(--blue-2);box-shadow:0 0 0 3px var(--blue-100)}
   .muted{color:var(--muted)}
   .badge{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--blue-50);color:var(--blue);font-size:11.5px;font-weight:600}
-  h1{font-size:22px;margin:0 0 4px;color:var(--navy)}
-  h2{font-size:16px;margin:0 0 12px;color:var(--navy)}
+  h1{font-size:24px;margin:0 0 6px;color:var(--title);letter-spacing:-.2px}
+  h2{font-size:16px;margin:0 0 12px;color:var(--title)}
 
   /* ---------- home ---------- */
   .home{max-width:980px;margin:24px auto}
-  .hero{padding:28px 32px;margin-bottom:20px;background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff;border:0}
+  .hero{padding:28px 32px;margin-bottom:20px;background:linear-gradient(120deg,var(--hero1),var(--hero2));color:#fff;border:0}
   .hero h1{color:#fff}
   .hero p{margin:0;opacity:.85}
-  .drop{border:2px dashed #a9c2ea;border-radius:12px;background:var(--blue-50);padding:38px 20px;text-align:center;transition:.15s}
+  .drop{border:2px dashed var(--blue-100);border-radius:12px;background:var(--blue-50);padding:38px 20px;text-align:center;transition:.15s}
   .drop.over{background:var(--blue-100);border-color:var(--blue)}
-  .drop .big{font-size:16px;font-weight:600;color:var(--navy);margin:8px 0 4px}
-  .drop-icon{width:52px;height:52px;margin:0 auto;border-radius:12px;background:#fff;display:grid;place-items:center;color:var(--blue);box-shadow:var(--shadow)}
+  .drop .big{font-size:16px;font-weight:600;color:var(--title);margin:8px 0 4px}
+  .drop-icon{width:52px;height:52px;margin:0 auto;border-radius:12px;background:var(--card);display:grid;place-items:center;color:var(--blue);box-shadow:var(--shadow)}
   .home-grid{display:grid;grid-template-columns:1fr;gap:20px}
   .section{padding:22px 24px}
   .paste-area{width:100%;min-height:110px;resize:vertical;font-family:Consolas,monospace;font-size:12px}
@@ -68,47 +130,47 @@
   .files th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.3px}
   .files td{padding:11px 10px;border-bottom:1px solid var(--line-2)}
   .files tr.is-active td{background:var(--blue-50)}
-  .file-name{font-weight:600;color:var(--navy)}
+  .file-name{font-weight:600;color:var(--title)}
   .empty-note{padding:18px;text-align:center;color:var(--muted)}
   .msg{margin-top:12px;padding:10px 12px;border-radius:8px;font-size:13px}
-  .msg.err{background:#fdecee;color:var(--danger)}
+  .msg.err{background:var(--err-bg);color:var(--danger)}
   .msg.info{background:var(--blue-50);color:var(--blue)}
 
   /* ---------- data view ---------- */
-  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px}
   .stat{padding:14px 16px}
   .stat .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
-  .stat .v{font-size:22px;font-weight:700;color:var(--navy);margin-top:3px}
+  .stat .v{font-size:22px;font-weight:700;color:var(--title);margin-top:3px}
   .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
   .toolbar .search{flex:1;min-width:220px;max-width:420px}
   .switch{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);user-select:none;cursor:pointer}
   .switch input{accent-color:var(--blue)}
-  .chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fbfcff}
-  .chip{display:inline-flex;align-items:center;gap:6px;background:var(--blue-50);border:1px solid var(--blue-100);color:var(--navy);padding:4px 6px 4px 10px;border-radius:999px;font-size:12.5px;max-width:420px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--kid)}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:var(--blue-50);border:1px solid var(--blue-100);color:var(--title);padding:4px 6px 4px 10px;border-radius:999px;font-size:12.5px;max-width:420px}
   .chip b{font-weight:600}
   .chip .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
   .chip button{border:0;background:transparent;color:var(--muted);width:20px;height:20px;border-radius:50%;line-height:1}
-  .chip button:hover{background:#fff;color:var(--danger)}
+  .chip button:hover{background:var(--card);color:var(--danger)}
   .table-wrap{overflow:auto;max-height:calc(100vh - 330px);min-height:240px}
   table.grid{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:100%}
   .grid th,.grid td{border-bottom:1px solid var(--line-2);border-right:1px solid var(--line-2);padding:0}
-  .grid thead th{position:sticky;background:#f2f6fd;z-index:2;text-align:left}
+  .grid thead th{position:sticky;background:var(--hdr);z-index:2;text-align:left}
   .grid thead tr:first-child th{top:0}
-  .grid thead tr:nth-child(2) th{top:37px;background:#f8faff}
-  .grid .hcell{display:flex;align-items:center;gap:6px;padding:9px 10px;font-weight:600;color:var(--navy);white-space:nowrap;cursor:pointer;height:37px;user-select:none}
+  .grid thead tr:nth-child(2) th{top:37px;background:var(--hdr2)}
+  .grid .hcell{display:flex;align-items:center;gap:6px;padding:9px 10px;font-weight:600;color:var(--title);white-space:nowrap;cursor:pointer;height:37px;user-select:none}
   .grid .hcell:hover{color:var(--blue)}
   .grid .hcell .s{font-size:10px;color:var(--blue);width:9px}
   .grid .qf{width:100%;border:0;background:transparent;padding:6px 10px;font-size:12px;outline:none;min-width:90px}
-  .grid .qf:focus{background:#fff;box-shadow:inset 0 0 0 2px var(--blue-100)}
-  .grid .qf.on{background:#fff8e1}
+  .grid .qf:focus{background:var(--card);box-shadow:inset 0 0 0 2px var(--blue-100)}
+  .grid .qf.on{background:var(--card)8e1}
   .grid td{padding:7px 10px;white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis}
   .grid td.num{text-align:right;font-variant-numeric:tabular-nums}
   .grid tbody tr{cursor:pointer}
-  .grid tbody tr:nth-child(even) td{background:#fbfcfe}
+  .grid tbody tr:nth-child(even) td{background:var(--stripe)}
   .grid tbody tr:hover td{background:var(--blue-50)}
-  .grid .rn{position:sticky;left:0;z-index:1;background:#f2f6fd!important;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;min-width:52px}
+  .grid .rn{position:sticky;left:0;z-index:1;background:var(--hdr)!important;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;min-width:52px}
   .grid thead .rn{z-index:3}
-  .grid td.empty{color:#b5c0d3}
+  .grid td.empty{color:var(--muted2)}
   .footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}
   .pager{margin-left:auto;display:flex;align-items:center;gap:6px}
   .no-rows{padding:40px;text-align:center;color:var(--muted)}
@@ -121,7 +183,7 @@
   .modal-b{padding:16px 20px;overflow:auto;flex:1}
   .modal-f{padding:12px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
   .x{margin-left:auto;border:0;background:transparent;font-size:20px;color:var(--muted);width:32px;height:32px;border-radius:8px}
-  .x:hover{background:var(--blue-50);color:var(--navy)}
+  .x:hover{background:var(--blue-50);color:var(--title)}
   .fb{display:grid;grid-template-columns:260px 1fr;gap:16px;min-height:360px}
   .col-list{border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;overflow:hidden}
   .col-list .input{border:0;border-bottom:1px solid var(--line);border-radius:0}
@@ -132,7 +194,7 @@
   .col-list li .ty{font-size:10.5px;opacity:.65;text-transform:uppercase}
   .tabs{display:flex;gap:4px;margin-bottom:12px;background:var(--blue-50);padding:4px;border-radius:8px;width:max-content}
   .tabs button{border:0;background:transparent;padding:5px 12px;border-radius:6px;font-size:13px;color:var(--muted)}
-  .tabs button.on{background:#fff;color:var(--navy);font-weight:600;box-shadow:var(--shadow)}
+  .tabs button.on{background:var(--card);color:var(--title);font-weight:600;box-shadow:var(--shadow)}
   .vals{border:1px solid var(--line);border-radius:8px;max-height:280px;overflow:auto;margin-top:8px}
   .vals label{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line-2);font-size:13px;cursor:pointer}
   .vals label:hover{background:var(--blue-50)}
@@ -141,56 +203,52 @@
   .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .field-label{font-size:12px;color:var(--muted);margin:10px 0 5px;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
 
-  .drawer{margin-left:auto;width:min(560px,96vw);height:100%;background:#fff;display:flex;flex-direction:column;box-shadow:-6px 0 24px rgba(0,0,0,.15)}
+  .drawer{margin-left:auto;width:min(560px,96vw);height:100%;background:var(--card);display:flex;flex-direction:column;box-shadow:-6px 0 24px rgba(0,0,0,.15)}
   .kv{display:grid;grid-template-columns:200px 1fr;border-bottom:1px solid var(--line-2);font-size:13px}
   .kv div{padding:8px 12px}
-  .kv .k{color:var(--muted);font-weight:600;background:#fafcff;word-break:break-word}
+  .kv .k{color:var(--muted);font-weight:600;background:var(--hdr2);word-break:break-word}
   .kv .v{white-space:pre-wrap;word-break:break-word}
-  .kv .v.empty{color:#b5c0d3}
+  .kv .v.empty{color:var(--muted2)}
   .colpick{columns:3 200px;column-gap:16px}
   .colpick label{display:flex;gap:8px;align-items:center;padding:4px 2px;font-size:13px;break-inside:avoid;cursor:pointer}
   .colpick input{accent-color:var(--blue)}
-  .colpick .ec{color:#b5c0d3;font-size:11px}
+  .colpick .ec{color:var(--muted2);font-size:11px}
   .loading{position:fixed;inset:0;background:rgba(10,30,70,.35);z-index:60;display:grid;place-items:center}
   .pg-card{width:min(560px,92vw);padding:22px 24px}
-  .pg-title{font-size:16px;font-weight:700;color:var(--navy);word-break:break-all}
+  .pg-title{font-size:16px;font-weight:700;color:var(--title);word-break:break-all}
   .pg-track{height:12px;background:var(--blue-50);border-radius:99px;overflow:hidden;margin:16px 0 10px;border:1px solid var(--blue-100)}
   .pg-bar{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--blue-2));border-radius:99px;transition:width .25s}
   .pg-bar.indet{animation:indet 1.3s infinite ease-in-out}
   @keyframes indet{0%{margin-left:-35%}100%{margin-left:100%}}
   .pg-row{display:flex;gap:10px;align-items:center;font-size:13px}
-  .pg-row b{color:var(--navy);min-width:42px}
+  .pg-row b{color:var(--title);min-width:42px}
 
   /* ---------- analisa ---------- */
-  .nav{overflow-x:auto}
-  .nav button{white-space:nowrap;padding:0 12px}
-  .nav .sep{width:1px;background:rgba(255,255,255,.2);margin:14px 4px}
-  .ana-head{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
-  .period-box{display:flex;gap:0;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .ana-head{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+  .period-box{display:flex;gap:0;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
   .period-box div{padding:8px 14px;border-right:1px solid var(--line-2);display:flex;flex-direction:column}
   .period-box div:last-child{border-right:0}
   .period-box span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
-  .period-box b{color:var(--navy);font-size:14px}
-  .slicers{display:flex;flex-wrap:wrap;gap:10px;padding:12px 14px;margin-bottom:14px;align-items:flex-end}
+  .period-box b{color:var(--title);font-size:14px}
   .slicer{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;font-weight:600}
-  .slicer select{font-size:13px;text-transform:none;letter-spacing:0;font-weight:400;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:5px 8px;background:#fff;max-width:220px}
-  .slicer.on select{border-color:var(--blue);background:var(--blue-50);color:var(--navy);font-weight:600}
+  .slicer select{font-size:13px;text-transform:none;letter-spacing:0;font-weight:400;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:5px 8px;background:var(--card);max-width:220px}
+  .slicer.on select{border-color:var(--blue);background:var(--blue-50);color:var(--title);font-weight:600}
   .slicer-tools{margin-left:auto;display:flex;gap:10px;align-items:center}
-  .basis-bar{display:flex;flex-wrap:wrap;gap:18px;align-items:center;padding:10px 14px;margin-bottom:10px;background:linear-gradient(90deg,#f2f6fd,#fff)}
+  .basis-bar{display:flex;flex-wrap:wrap;gap:18px;align-items:center;padding:10px 14px;margin-bottom:10px;background:linear-gradient(90deg,var(--hdr),#fff)}
   .bb{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;font-weight:600}
-  .tabs.basis{margin:0;background:#e3ecfa}
+  .tabs.basis{margin:0;background:var(--blue-50)}
   .tabs.basis button{text-transform:none;letter-spacing:0;font-size:12.5px}
   .tabs.basis button.on{background:var(--blue);color:#fff}
   .tabs.basis button[disabled]{opacity:.4;cursor:not-allowed}
   .bb-note{margin-left:auto;font-size:12px}
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
-  .kpi{padding:14px 16px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:22px}
+  .kpi{padding:16px 18px;border-top:3px solid var(--blue)}
   .kpi .k{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
-  .kpi .v{font-size:24px;font-weight:700;color:var(--navy);margin:4px 0 2px}
+  .kpi .v{font-size:24px;font-weight:700;color:var(--title);margin:4px 0 2px}
   .kpi .s{font-size:12.5px;color:var(--muted)}
   .up{color:#c62f3d;font-weight:600} .down{color:#1f8a5b;font-weight:600}
-  .panel{padding:16px 18px;margin-bottom:14px}
-  .panel-h{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .panel{padding:20px 22px;margin-bottom:22px}
+  .panel-h{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
   .panel-h h2{margin:0}
   .panel .tabs{margin-bottom:0}
   .sm-input{padding:4px 8px;font-size:12.5px;max-width:200px}
@@ -198,51 +256,52 @@
   .fld .input{text-transform:none;letter-spacing:0;font-weight:400}
   .fld .tabs{text-transform:none;letter-spacing:0}
   .dimchips{display:flex;flex-wrap:wrap;gap:6px}
-  .dimchips label{border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:12.5px;cursor:pointer;display:flex;gap:6px;align-items:center;background:#fff}
+  .dimchips label{border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:12.5px;cursor:pointer;display:flex;gap:6px;align-items:center;background:var(--card)}
   .dimchips label.on{background:var(--blue);border-color:var(--blue);color:#fff}
   .dimchips input{display:none}
   .pt-wrap{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:8px}
   .pt-wrap.tall{max-height:640px}
   table.pt{border-collapse:separate;border-spacing:0;font-size:12.5px;width:100%;font-variant-numeric:tabular-nums}
-  .pt th{position:sticky;top:0;background:var(--navy);color:#fff;font-weight:600;padding:7px 10px;text-align:right;white-space:nowrap;border-right:1px solid rgba(255,255,255,.12);z-index:1}
-  .pt thead tr:nth-child(2) th{top:31px;background:#163f82}
-  .pt th.grp{text-align:center;background:#0d3677}
+  .pt thead{position:sticky;top:0;z-index:2}
+  .pt th{background:var(--th);color:#fff;font-weight:600;padding:9px 12px;text-align:right;white-space:nowrap;border-right:1px solid rgba(255,255,255,.12);z-index:1}
+  .pt thead tr:nth-child(2) th{background:var(--th2)}
+  .pt th.grp{text-align:center;background:var(--th-grp)}
   .pt th small{display:block;font-weight:400;opacity:.6;font-size:10px}
   .pt th.lbl,.pt td.lbl{text-align:left}
   .pt td{padding:6px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line-2);border-right:1px solid var(--line-2)}
   .pt td.lbl{max-width:340px;overflow:hidden;text-overflow:ellipsis}
   .pt td.dx{max-width:240px}
   .pt tbody tr:hover td{background:var(--blue-50)}
-  .pt tr.exp{cursor:pointer} .pt tr.exp td.lbl{font-weight:600;color:var(--navy)}
+  .pt tr.exp{cursor:pointer} .pt tr.exp td.lbl{font-weight:600;color:var(--title)}
   .pt tr.kid td.lbl{padding-left:30px;color:var(--text)}
-  .pt tr.kid td{background:#fbfcff}
+  .pt tr.kid td{background:var(--kid)}
   .pt .tw{display:inline-block;width:16px;color:var(--blue)}
-  .pt tr.total td{background:#e7eefb;font-weight:700;color:var(--navy);border-top:2px solid var(--navy)}
-  .pt tr.sub td{background:#f6f8fc;font-size:12px}
-  .pt tr.oth td{background:#f3f5f9;font-style:italic}
+  .pt tr.total td{background:var(--total);font-weight:700;color:var(--title);border-top:2px solid var(--th)}
+  .pt tr.sub td{background:var(--stripe);font-size:12px}
+  .pt tr.oth td{background:var(--stripe);font-style:italic}
   .pt td.rk{color:var(--muted);text-align:center;width:36px}
   .pt a{color:var(--blue);text-decoration:none} .pt a:hover{text-decoration:underline}
-  .pt tr.pick{cursor:pointer} .pt tr.sel td{background:#dbe7fa!important;font-weight:600}
-  .pt tr.same td{background:#eef8f1}
+  .pt tr.pick{cursor:pointer} .pt tr.sel td{background:var(--blue-100)!important;font-weight:600}
+  .pt tr.same td{background:var(--ok-bg)}
   .legend-cf{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:12px;align-items:center}
   .legend-cf i,.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
-  .charts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .charts{display:grid;grid-template-columns:1fr 1fr;gap:22px}
   .chart{width:100%;height:auto;display:block}
-  .chart .gl{stroke:#e6ecf5} .chart .ax{font-size:11px;fill:#5b6b86} .chart .dl{font-size:11px;font-weight:700}
+  .chart .gl{stroke:var(--line-2)} .chart .ax{font-size:13px;fill:var(--muted)} .chart .dl{font-size:14.5px;font-weight:700} .chart.dense .ax{font-size:12px}
   .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;margin-top:6px;justify-content:center}
   .fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%}
   .fbar-l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;font-weight:600;margin-right:2px}
   .fbar-r{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  .fchip{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden}
+  .fchip{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}
   .fchip.on{border-color:var(--blue);background:var(--blue-50)}
   .fchip.miss{opacity:.5}
   .fchip-b{border:0;background:transparent;display:flex;flex-direction:column;align-items:flex-start;padding:4px 22px 4px 10px;cursor:pointer;text-align:left;position:relative;font:inherit}
   .fchip-b span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;font-weight:600;white-space:nowrap}
   .fchip-b b{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
-  .fchip.on .fchip-b b{color:var(--navy);font-weight:600}
+  .fchip.on .fchip-b b{color:var(--title);font-weight:600}
   .fchip-b i{position:absolute;right:8px;bottom:7px;font-style:normal;font-size:10px;color:var(--blue)}
   .fchip-x{border:0;border-left:1px solid var(--line);background:transparent;color:var(--muted);padding:0 8px;cursor:pointer;font-size:15px}
-  .fchip-x:hover{background:#fdecee;color:#c62f3d}
+  .fchip-x:hover{background:var(--err-bg);color:#c62f3d}
   .fpop{position:fixed;z-index:80;display:flex;flex-direction:column;gap:8px;padding:12px;box-shadow:0 12px 32px rgba(10,47,107,.22);overflow:hidden}
   .fpop-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
   .fpop-h .muted{font-size:12px}
@@ -259,9 +318,9 @@
   .fpop-f{display:flex;gap:8px;align-items:center;justify-content:flex-end}
   .fpop-f .muted{margin-right:auto;font-size:12px}
   .fpop-more{padding:6px 8px;font-size:12px}
-  .two-title{font-size:17px;font-weight:700;color:var(--navy);border:1px solid transparent;border-radius:6px;padding:3px 6px;background:transparent;min-width:280px;font-family:inherit}
-  .two-title:hover,.two-title:focus{border-color:var(--line);background:#fff;outline:none}
-  .two-opts{gap:8px 4px;margin-bottom:6px;align-items:flex-end}
+  .two-title{font-size:17px;font-weight:700;color:var(--title);border:1px solid transparent;border-radius:6px;padding:3px 6px;background:transparent;min-width:280px;font-family:inherit}
+  .two-title:hover,.two-title:focus{border-color:var(--line);background:var(--card);outline:none}
+  .two-opts{gap:12px 6px;margin-bottom:10px;align-items:flex-end;padding:12px 14px;background:var(--hdr2);border:1px solid var(--line-2);border-radius:10px}
   div.fld{margin-right:12px}
   .two-tg{display:flex;gap:14px;flex-wrap:wrap;padding:6px 0;text-transform:none;letter-spacing:0;font-weight:400}
   .two .fbar{padding:10px 0;border-top:1px solid var(--line-2);margin-bottom:8px}
@@ -269,28 +328,41 @@
   .pt a.dr{opacity:0;margin-left:8px;font-size:12px} .pt tr:hover a.dr{opacity:1}
   .pt th.yr{text-align:center}
   .pt.two-t td.lbl{min-width:160px}
+  .sugg{position:fixed;z-index:90;overflow:auto;padding:4px;box-shadow:0 12px 32px rgba(10,47,107,.22)}
+  .sugg-h{font-size:11px;color:var(--muted);padding:5px 8px 6px;border-bottom:1px solid var(--line-2);margin-bottom:3px}
+  .sugg div[data-j]{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:6px;font-size:13px;cursor:pointer}
+  .sugg div[data-j] span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sugg div[data-j] b{color:var(--blue);font-weight:700}
+  .sugg div[data-j] small{color:var(--muted);font-size:11px}
+  .sugg div[data-j]:hover,.sugg div.hl{background:var(--blue-50)}
   @media (max-width:1000px){.charts{grid-template-columns:1fr}}
   @media (max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.fb{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 
-<header class="topbar">
+<aside class="side" id="side">
   <div class="brand"><div class="brand-mark">CA</div><div>Claims Analytics<small>Dashboard Klaim Kesehatan</small></div></div>
-  <nav class="nav hidden" id="nav">
-    <button data-view="home">Home</button>
-    <button data-view="data">Semua Data</button>
-    <i class="sep"></i>
-    <button data-view="summary">Ringkasan</button>
-    <button data-view="two">Tabel 2 Tahun</button>
-    <button data-view="trend">Tren</button>
-    <button data-view="topn">Top-N</button>
-    <button data-view="contrib">Top Contributor</button>
-    <button data-view="status">Status IP/OP</button>
-    <button data-view="shift">Pergeseran Provider</button>
+  <nav class="nav" id="nav">
+    <div class="nav-g">Data</div>
+    <button data-view="home"  title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span class="lbl-t">Home</span></button>
+    <button data-view="data" data-need title="Semua Data"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg><span class="lbl-t">Semua Data</span></button>
+    <div class="nav-g">Halaman analisa</div>
+    <button data-view="summary" data-need title="Ringkasan"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="lbl-t">Ringkasan</span></button>
+    <button data-view="two" data-need title="Tabel 2 Tahun"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M10 9v11M15.5 9v11"/></svg><span class="lbl-t">Tabel 2 Tahun</span></button>
+    <button data-view="trend" data-need title="Tren Amount · Qty · CPC"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span class="lbl-t">Tren Amount · Qty · CPC</span></button>
+    <button data-view="topn" data-need title="Top-N Ranking"><svg viewBox="0 0 24 24"><path d="M6 20V10M12 20V4M18 20v-7"/></svg><span class="lbl-t">Top-N Ranking</span></button>
+    <button data-view="contrib" data-need title="Top Contributor"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span class="lbl-t">Top Contributor</span></button>
+    <button data-view="status" data-need title="Status IP / OP"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg><span class="lbl-t">Status IP / OP</span></button>
+    <button data-view="shift" data-need title="Pergeseran Provider"><svg viewBox="0 0 24 24"><path d="M4 7h14l-3-3M20 17H6l3 3"/></svg><span class="lbl-t">Pergeseran Provider</span></button>
   </nav>
-  <div class="ds-pill hidden" id="dsPill"><i class="dot"></i><span id="dsPillText"></span></div>
-</header>
+  <div class="side-foot">
+    <div class="ds-card hidden" id="dsPill"><i class="dot"></i><span id="dsPillText"></span></div>
+    <button class="side-btn" id="themeBtn" title="Ganti mode terang / gelap"><svg viewBox="0 0 24 24"></svg><span class="lbl-t"></span></button>
+    <button class="side-btn" id="collapseBtn" title="Ciutkan / lebarkan menu"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span class="lbl-t">Ciutkan menu</span></button>
+  </div>
+</aside>
+<div class="shell">
 
 <main>
   <!-- ================= HOME ================= -->
@@ -388,6 +460,7 @@
   <!-- ================= ANALISA ================= -->
   <section id="view-ana" class="hidden"></section>
 </main>
+</div>
 
 <!-- filter modal -->
 <div class="overlay hidden" id="filterModal">
@@ -459,7 +532,7 @@
 /* ======================================================================
    STATE
    ====================================================================== */
-const S = { datasets: [], activeId: null, view: 'home' };
+const S = { datasets: [], activeId: null, view: 'home', pane: (() => { try { return JSON.parse(localStorage.getItem('claims-dash:pane')) ?? true; } catch { return true; } })() };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmtInt = n => n.toLocaleString('id-ID');
@@ -473,6 +546,24 @@ const active = () => S.datasets.find(d => d.id === S.activeId);
 const tick = () => new Promise(r => setTimeout(r, 0));
 
 /* Kolom yang dipakai halaman analisa (mode "Kolom inti" hanya memuat ini) */
+/* nama kolom versi baru (_p). Kalau ada di file, versi _p yang dipakai. */
+const ALIAS = { Age2:'Age_p', AgeTreatment:'AgeTreatment_p', AgeGroup:'AgeGroup_p', MembershipType:'MembershipType_p',
+  ClaimStatus2:'ClaimStatus_p', Product2:'Product_p', MaxDate:'MaxDate_p', MaxSettledDate:'MaxSettledDate_p', PolicyCheck:'PolicyCheck_p', PolicyExclude:'PolicyExclude_p',
+  isPrePost3:'isPrePost3_p', 'isULINK/LN':'isULINK/LN_p', JumlahGigi2:'JumlahGigi_p',
+  'Astra/NonAstra':'Astra/NonAstra_p', AreaADM:'AreaADM_p', AreaAHM:'AreaAHM_p', GolonganAHM:'GolonganAHM_p',
+  PrimaryDiagnosis2:'PrimaryDiagnosis_p', AdaSecondaryDiagnosis:'AdaSecondaryDiagnosis_p', isCOVID:'isCOVID_p', PrimaryTreatmentCategory:'PrimaryTreatmentCategory_p',
+  MappedRoomClass:'MappedRoomClass_p', MappedRoomClass2:'MappedRoomClass2_p', TreatmentRoomClassClean:'TreatmentRoomClassClean_p',
+  ProviderID2:'ProviderID_p', TipeProvider:'ProviderType_p', GroupProvider:'GroupProvider_p', HospitalGroup:'HospitalGroup_p', ProviderClassification2:'ProviderClassification_p',
+  ProviderLatitude:'ProviderLatitude_p', ProviderLongitude:'ProviderLongitude_p', ProviderCity2:'ProviderCity_p', ProviderProvince:'ProviderProvince_p', ProviderArea:'ProviderArea_p',
+  PRM:'PRM_p', Keterangan1:'KeteranganPRM 1_p', Keterangan2:'KeteranganPRM 2_p', Keterangan3:'KeteranganPRM 3_p', RuleApplied:'RuleApplied_p' };
+const ALIAS_REV = Object.fromEntries(Object.entries(ALIAS).map(([o, n]) => [n, o]));
+function colIndex(headers) {
+  const ix = {}; headers.forEach((h, i) => { if (!(h in ix)) ix[h] = i; });
+  for (const [o, n] of Object.entries(ALIAS)) if (n in ix) ix[o] = ix[n];
+  return ix;
+}
+/* kolom asli yang sudah diwakili nama standar di daftar pilihan */
+const shadowed = (h, pref) => ALIAS_REV[h] != null && pref.includes(ALIAS_REV[h]);
 const CORE_COLS = ['CNO','NoteNo','ClaimNo','SettledDate','TreatmentStart','TreatmentFinish','RegisterDate','MemberNo','PatientName','EmpID','Membership','Gender','Age','Age2',
   'ClientGroup','ClientName','ProductType','Product2','ClaimType','ClaimStatus','isPrePost3','PrimaryTreatmentCategory','TreatmentPlace','TreatmentPlaceChangeClean2','HCP',
   'Doctor','DoctorSpecialty','ProviderCity2','HospitalGroup','TipeProvider','MappedRoomClass2','LOS','PrimaryDiagnosisID','PrimaryDiagnosis','PrimaryDiagnosis2',
@@ -481,6 +572,8 @@ const CORE_COLS = ['CNO','NoteNo','ClaimNo','SettledDate','TreatmentStart','Trea
 /* ======================================================================
    PROGRESS (bar loading)
    ====================================================================== */
+['TipeProvider','ProviderType_p','GroupProvider'].forEach(c => CORE_COLS.includes(c) || CORE_COLS.push(c));
+CORE_COLS.slice().forEach(c => { if (ALIAS[c] && !CORE_COLS.includes(ALIAS[c])) CORE_COLS.push(ALIAS[c]); });
 const PROG = {
   cancelled: false, t0: 0,
   show(title, sub = '') {
@@ -857,7 +950,7 @@ function setView(v) {
   $('view-home').classList.toggle('hidden', v !== 'home');
   $('view-data').classList.toggle('hidden', v !== 'data');
   $('view-ana').classList.toggle('hidden', !PAGES[v]);
-  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  document.querySelectorAll('#nav button').forEach(b => { b.classList.toggle('active', b.dataset.view === v); if (b.hasAttribute('data-need')) b.disabled = !active(); });
   if (v === 'home') renderHome();
   if (v === 'data') renderData(true);
   if (PAGES[v]) { renderAna(); window.scrollTo(0, 0); }
@@ -865,9 +958,8 @@ function setView(v) {
 function openDataset(id) {
   S.activeId = id;
   const ds = active();
-  $('nav').classList.remove('hidden');
   $('dsPill').classList.remove('hidden');
-  $('dsPillText').textContent = `${ds.name} · ${fmtInt(ds.n)} baris · ${ds.headers.length} kolom`;
+  $('dsPillText').innerHTML = `<b>${esc(ds.name)}</b><br>${fmtInt(ds.n)} baris · ${ds.headers.length} kolom`;
   $('globalSearch').value = ds.state.search;
   $('hideEmpty').checked = ds.state.hideEmpty;
   $('pageSize').value = ds.state.pageSize;
@@ -893,7 +985,7 @@ function renderHome() {
   L.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
     S.datasets = S.datasets.filter(d => d.id !== b.dataset.del);
     if (S.activeId === b.dataset.del) {
-      S.activeId = null; $('nav').classList.add('hidden'); $('dsPill').classList.add('hidden');
+      S.activeId = null; $('dsPill').classList.add('hidden');
     }
     renderHome();
   });
@@ -1011,6 +1103,46 @@ function fmtCell(col, v) {
   if (col.amount) { const n = parseFloat(v); return isNaN(n) ? v : n.toLocaleString('id-ID'); }
   return v;
 }
+
+/* ---------- saran nilai waktu mengetik filter ---------- */
+const SUG = { el:null, inp:null };
+function suggestClose() { if (SUG.el) SUG.el.remove(); SUG.el = SUG.inp = null; }
+function attachSuggest(inp, ds, c, onPick) {
+  let hl = -1, items = [], q = '';
+  const col = ds.cols[c];
+  const draw = () => {
+    const all = uniques(ds, c);
+    if (!col.lowerU || col.lowerU.length !== all.length) col.lowerU = all.map(([v]) => String(v).toLowerCase());
+    q = inp.value.trim().toLowerCase(); items = []; let total = 0;
+    for (let j = 0; j < all.length; j++) {
+      if (q && !col.lowerU[j].includes(q)) continue;
+      total++; if (items.length < 60) items.push(all[j]);
+      if (total >= 5000 && items.length >= 60) { total = '5.000+'; break; }
+    }
+    if (!items.length || document.activeElement !== inp) { if (SUG.inp === inp) suggestClose(); return; }
+    if (SUG.inp !== inp) {
+      suggestClose();
+      SUG.el = document.createElement('div'); SUG.el.className = 'sugg card'; SUG.inp = inp; document.body.appendChild(SUG.el);
+      SUG.el.onmousedown = e => { e.preventDefault(); const b = e.target.closest('[data-j]'); if (b) pick(+b.dataset.j); };
+    }
+    const r = inp.getBoundingClientRect(), w = Math.max(r.width, 280);
+    Object.assign(SUG.el.style, { left:Math.min(r.left, innerWidth - w - 12) + 'px', top:(r.bottom + 4) + 'px', width:w + 'px', maxHeight:Math.max(160, innerHeight - r.bottom - 16) + 'px' });
+    const mark = v => { const t = v === '' ? '(kosong)' : String(v); if (!q) return esc(t); const k = t.toLowerCase().indexOf(q); return k < 0 ? esc(t) : esc(t.slice(0, k)) + '<b>' + esc(t.slice(k, k + q.length)) + '</b>' + esc(t.slice(k + q.length)); };
+    SUG.el.innerHTML = `<div class="sugg-h">${typeof total === 'number' ? fmtInt(total) : total} nilai cocok · ↑↓ lalu Enter, atau klik</div>`
+      + items.map(([v, n], j) => `<div data-j="${j}" class="${j === hl ? 'hl' : ''}"><span>${mark(v)}</span><small>${fmtInt(n)}</small></div>`).join('');
+  };
+  const pick = j => { const v = items[j][0]; suggestClose(); onPick(v); };
+  inp.addEventListener('focus', draw);
+  inp.addEventListener('input', () => { hl = -1; draw(); });
+  inp.addEventListener('blur', () => setTimeout(() => { if (SUG.inp === inp) suggestClose(); }, 150));
+  inp.addEventListener('keydown', e => {
+    if (SUG.inp !== inp) return;
+    if (e.key === 'ArrowDown') { hl = Math.min(hl + 1, items.length - 1); draw(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { hl = Math.max(hl - 1, 0); draw(); e.preventDefault(); }
+    else if (e.key === 'Enter' && hl >= 0) { e.preventDefault(); pick(hl); }
+    else if (e.key === 'Escape') suggestClose();
+  });
+}
 function renderData(rebuildHead) {
   const ds = active(); if (!ds) return setView('home');
   computeFiltered(ds);
@@ -1031,7 +1163,7 @@ function renderData(rebuildHead) {
     thead.dataset.sig = vc.join(',') + '|' + st.sort.col + st.sort.dir;
     thead.innerHTML = `<tr><th class="rn"><div class="hcell" style="justify-content:flex-end">#</div></th>${vc.map(c =>
       `<th data-c="${c}"><div class="hcell" data-sort="${c}" title="${esc(ds.headers[c])} · ${ds.cols[c].type} · klik untuk urutkan">${esc(ds.headers[c])}<span class="s">${st.sort.col===c ? (st.sort.dir>0?'▲':'▼') : ''}</span></div></th>`).join('')}</tr>
-      <tr><th class="rn"></th>${vc.map(c => `<th><input class="qf ${st.quick[c] ? 'on' : ''}" data-qf="${c}" placeholder="filter…" value="${esc(st.quick[c]||'')}"></th>`).join('')}</tr>`;
+      <tr><th class="rn"></th>${vc.map(c => `<th><input class="qf ${st.quick[c] ? 'on' : ''}" data-qf="${c}" placeholder="ketik…" value="${esc(st.quick[c]||'')}"></th>`).join('')}</tr>`;
     thead.querySelectorAll('[data-sort]').forEach(h => h.onclick = () => {
       const c = +h.dataset.sort;
       if (st.sort.col === c) { if (st.sort.dir === 1) st.sort.dir = -1; else st.sort.col = null; }
@@ -1043,6 +1175,13 @@ function renderData(rebuildHead) {
       st.quick[inp.dataset.qf] = inp.value; inp.classList.toggle('on', !!inp.value.trim());
       clearTimeout(t); t = setTimeout(() => { st.page = 1; renderData(false); }, 220);
     });
+    /* pilih dari saran = filter nilai persis */
+    thead.querySelectorAll('[data-qf]').forEach(inp => attachSuggest(inp, ds, +inp.dataset.qf, v => {
+      const c = +inp.dataset.qf; clearTimeout(t); delete st.quick[c];
+      const f = st.filters.find(f => f.col === c && f.op === 'in');
+      if (f) f.values.add(v); else st.filters.push({ col:c, op:'in', values:new Set([v]) });
+      st.page = 1; renderData(true);
+    }));
   }
 
   const start = (st.page - 1) * st.pageSize, slice = ds.filtered.slice(start, start + st.pageSize);
@@ -1212,6 +1351,7 @@ function renderFmRight() {
     };
     $('fmOp').onchange = e => { FM.op = e.target.value; $('fmValWrap').classList.toggle('hidden', ['empty','notempty'].includes(FM.op)); $('fmV2wrap').classList.toggle('hidden', FM.op !== 'between'); upd(); };
     $('fmV1').oninput = e => { FM.value = e.target.value; upd(); };
+    if ($('fmV1').type === 'text') attachSuggest($('fmV1'), active(), FM.col, v => { $('fmV1').value = FM.value = v; upd(); });
     $('fmV2').oninput = e => { FM.value2 = e.target.value; upd(); };
     upd();
   }
@@ -1288,12 +1428,15 @@ const ICD_MAP = {"Penyebab Eksternal":"V01,V02,V03,V04,V05,V06,V09,V10,V11,V12,V
    ====================================================================== */
 const MONTHS = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 const SLICERS = ['ClientGroup','ProductType','Product2','ClaimType','isPrePost3','PrimaryTreatmentCategory','Category','Mapping Kategori All Client'];
-const SLICER_LABEL = { ClientGroup:'Client Group', ProductType:'Product Type', Product2:'Product2', ClaimType:'Claim Type', isPrePost3:'Prepost', PrimaryTreatmentCategory:'Operatif / Non', Category:'Band Amount/Klaim', 'Mapping Kategori All Client':'Kategori Diagnosis' };
+const SLICER_LABEL = { ClientGroup:'Client Group', ProductType:'Product Type', Product2:'Product', ClaimType:'Claim Type', isPrePost3:'Prepost', PrimaryTreatmentCategory:'Operatif / Non', Category:'Band Amount/Klaim', 'Mapping Kategori All Client':'Kategori Diagnosis' };
 const SLICER_VAL = { isPrePost3: v => v === '0' ? '0 · Non Prepost' : v === '1' ? '1 · Prepost' : v };
 const DIM_OPTIONS = ['PrimaryDiagnosis2','Mapping Kategori All Client','PrimaryMedicalTreatment','TreatmentPlaceChangeClean2','HCP','DoctorSpecialty','Doctor','ProviderCity2','HospitalGroup','TipeProvider','MappedRoomClass2','AgeCategory','Membership','ClaimType','ProductType','Product2','PrimaryTreatmentCategory','Category','ClientGroup','Gender'];
-const DIM_LABEL = { PrimaryTreatmentCategory:'Treatment Category', TreatmentPlaceChangeClean2:'Provider', 'Mapping Kategori All Client':'Kategori Diagnosis', PrimaryDiagnosis2:'Diagnosis', PrimaryMedicalTreatment:'Tindakan' };
+const DIM_LABEL = { PrimaryTreatmentCategory:'Treatment Category', Product2:'Product', TipeProvider:'Tipe Provider', ProviderCity2:'Provider City', MappedRoomClass2:'Room Class', HospitalGroup:'Hospital Group', TreatmentPlaceChangeClean2:'Provider', 'Mapping Kategori All Client':'Kategori Diagnosis', PrimaryDiagnosis2:'Diagnosis', PrimaryMedicalTreatment:'Tindakan' };
 const dimLabel = d => DIM_LABEL[d] || d;
-const SERIES_COLORS = ['#0a2f6b','#2b8fd6','#f0a020','#1f8a5b','#c62f3d','#7a5cc7'];
+const SERIES_COLORS = ['#1f8fff','#14286e','#e8702a','#1f8a5b','#c62f3d','#7a5cc7'];
+const SERIES_DARK = ['#5aa9ff','#9fb4ff','#f59e4b','#4fd18b','#ff7a85','#c3a6ff'];
+const isDark = () => document.documentElement.dataset.theme === 'dark';
+const seriesColor = k => (isDark() ? SERIES_DARK : SERIES_COLORS)[k % SERIES_COLORS.length];
 const TOPN_PRESETS = [
   { id:'kat',   name:'Kategori Keseluruhan – IP Non Prepost', sl:{ ProductType:'IP', isPrePost3:'0' }, dims:['PrimaryDiagnosis2','Mapping Kategori All Client'], split:'PrimaryTreatmentCategory' },
   { id:'trt',   name:'Treatment IP', sl:{ Product2:'IP', isPrePost3:'0' }, dims:['PrimaryMedicalTreatment','TreatmentPlaceChangeClean2'], split:'PrimaryTreatmentCategory' },
@@ -1358,7 +1501,7 @@ function basis(ds) { return ds.basis || (ds.basis = { amt:'ClaimPaidNoteAmount',
 function facts(ds) {
   const B = basis(ds), key = B.amt + '|' + B.date;
   if (ds.F && ds.F.key === key) return ds.F;
-  const ix = {}; ds.headers.forEach((h, i) => { if (!(h in ix)) ix[h] = i; });
+  const ix = colIndex(ds.headers);
   const missing = [B.date, B.amt, 'ClaimNo'].filter(n => !(n in ix));
   const n = ds.n, Y = new Int16Array(n), M = new Int8Array(n), A = new Float64Array(n), L = new Float64Array(n);
   let maxKey = -1, maxY = 0, maxM = 0, maxD = 0;
@@ -1393,6 +1536,14 @@ function anaState(ds, page) {
 /* baris dasar sesudah slicer halaman (+ opsional filter dari Semua Data) */
 function baseRows(ds, st, skip = []) {
   const F = facts(ds);
+  const sig = JSON.stringify([F.key, st.sl, skip, st.useData ? filterSig(ds.state) : 0]);
+  ds._br = ds._br || [];
+  const hit = ds._br.find(x => x.sig === sig); if (hit) return hit.out;
+  const out = baseRowsRaw(ds, st, skip, F);
+  ds._br.unshift({ sig, out }); ds._br.length = Math.min(ds._br.length, 4);
+  return out;
+}
+function baseRowsRaw(ds, st, skip, F) {
   let src = null;
   if (st.useData) { computeFiltered(ds); src = ds.filtered; }
   const preds = fbarPreds(ds, { sel:st.sl }, skip);
@@ -1419,8 +1570,92 @@ function addRow(ds, x, i) {
   if (y === F.maxY - 1) { put(1); if (m <= F.maxM) put(2); }
   if (y === F.maxY && m <= F.maxM) put(3);
 }
+
+/* ---------- agregasi hemat memori ----------
+   Tidak memakai Set per grup (itu yang bikin browser kehabisan memori di file besar).
+   Distinct ClaimNo / MemberNo dihitung dengan mengurutkan pasangan (grup, kode).
+   bucket: 0 = T-2 FY, 1 = T-1 FY, 2 = T-1 Period, 3 = T Period, 4 = semua baris (opsional) */
+const NB = 5;
+function codesOf(ds, c) {
+  const s = ds.store[c];
+  if (s.k === 'dict') return { codes:s.codes, labels:s.dict };
+  if (!s.cc) {
+    const m = new Map(), labels = [], codes = new Uint32Array(ds.n), v = s.vals;
+    for (let i = 0; i < ds.n; i++) { const x = v[i], key = x !== x ? '' : numStr(x); let id = m.get(key); if (id === undefined) { id = labels.length; labels.push(key); m.set(key, id); } codes[i] = id; }
+    s.cc = { codes, labels };
+  }
+  return s.cc;
+}
+class PairList {
+  constructor() { this.b = new Float64Array(1 << 14); this.n = 0; }
+  push(v) { if (this.n === this.b.length) { const nb = new Float64Array(this.b.length * 2); nb.set(this.b); this.b = nb; } this.b[this.n++] = v; }
+  countInto(N, out) { const a = this.b.subarray(0, this.n).sort(); let prev = -1; for (let j = 0; j < a.length; j++) { const v = a[j]; if (v !== prev) { out[Math.floor(v / N)]++; prev = v; } } this.b = null; }
+}
+function aggregate(ds, idx, keyFn, withAll = false) {
+  const F = facts(ds), Q = codesOf(ds, F.ix.ClaimNo), NQ = Q.labels.length || 1, qc = Q.codes;
+  const MM = F.ix.MemberNo != null ? codesOf(ds, F.ix.MemberNo) : null, NM = MM ? MM.labels.length || 1 : 1, mc = MM ? MM.codes : null;
+  const Y = F.Y, Mo = F.M, A = F.A, L = F.L, y0 = F.maxY, m0 = F.maxM;
+  const gid = new Map(), keys = [];
+  let cap = 64, S = new Float64Array(cap * NB), LSum = new Float64Array(cap * NB), LN = new Float64Array(cap * NB), R = new Float64Array(cap);
+  const grow = (a, n) => { const b = new Float64Array(n); b.set(a); return b; };
+  const pq = Array.from({ length:NB }, () => new PairList()), pm = Array.from({ length:NB }, () => new PairList());
+  const bs = [0, 0, 0];
+  for (let j = 0, n = idx.length; j < n; j++) {
+    const i = idx[j], k = keyFn(i); if (k === null) continue;
+    let g = gid.get(k);
+    if (g === undefined) {
+      g = keys.length; gid.set(k, g); keys.push(k);
+      if (g >= cap) { cap *= 2; S = grow(S, cap * NB); LSum = grow(LSum, cap * NB); LN = grow(LN, cap * NB); R = grow(R, cap); }
+    }
+    R[g]++;
+    const y = Y[i], m = Mo[i]; let nb = 0;
+    if (withAll) bs[nb++] = 4;
+    if (y === y0 - 2) bs[nb++] = 0;
+    else if (y === y0 - 1) { bs[nb++] = 1; if (m <= m0) bs[nb++] = 2; }
+    else if (y === y0 && m <= m0) bs[nb++] = 3;
+    if (!nb) continue;
+    const a = A[i], l = L[i], q = g * NQ + qc[i], mm = mc ? g * NM + mc[i] : 0;
+    for (let t = 0; t < nb; t++) {
+      const b = bs[t], o = g * NB + b;
+      S[o] += a; pq[b].push(q); if (mc) pm[b].push(mm);
+      if (l === l) { LSum[o] += l; LN[o]++; }
+    }
+  }
+  const G = keys.length, QN = [], CN = [];
+  for (let b = 0; b < NB; b++) { QN[b] = new Float64Array(G); CN[b] = new Float64Array(G); pq[b].countInto(NQ, QN[b]); if (mc) pm[b].countInto(NM, CN[b]); }
+  const B5 = [0, 1, 2, 3, 4];
+  return { keys, G, x: g => ({ a:B5.map(b => S[g * NB + b]), q:B5.map(b => QN[b][g] || 0), c:B5.map(b => CN[b][g] || 0),
+    ls:B5.map(b => LSum[g * NB + b]), ln:B5.map(b => LN[g * NB + b]), rows:R[g] || 0 }) };
+}
+const totalOf = (ds, idx) => aggregate(ds, idx, () => 0).x(0);
+/* 2 level: anak hanya dihitung untuk grup yang dibuka; hasil disimpan per daftar baris */
+const AGG_CACHE = new WeakMap();
+function groupTwo(ds, idx, c1, c2, open) {
+  let m = AGG_CACHE.get(idx); if (!m) AGG_CACHE.set(idx, m = new Map());
+  const ck = facts(ds).key + '|' + c1;
+  let e = m.get(ck);
+  if (!e) {
+    const C1 = codesOf(ds, c1), r = aggregate(ds, idx, i => C1.codes[i]), top = new Map();
+    r.keys.forEach((k, g) => top.set(C1.labels[k], r.x(g)));
+    m.set(ck, e = { top, tot:totalOf(ds, idx), kids:new Map() });
+  }
+  const res = new Map([...e.top].map(([l, x]) => [l, { x, kids:null }]));
+  if (c2 != null && open && open.size) {
+    let km = e.kids.get(c2); if (!km) e.kids.set(c2, km = new Map());
+    const need = [...open].filter(l => e.top.has(l) && !km.has(l));
+    if (need.length) {
+      const C1 = codesOf(ds, c1), C2 = codesOf(ds, c2), N2 = C2.labels.length || 1, want = new Set();
+      C1.labels.forEach((l, j) => { if (need.includes(l)) want.add(j); });
+      need.forEach(l => km.set(l, new Map()));
+      const r2 = aggregate(ds, idx, i => { const a = C1.codes[i]; return want.has(a) ? a * N2 + C2.codes[i] : null; });
+      r2.keys.forEach((k, g) => km.get(C1.labels[Math.floor(k / N2)]).set(C2.labels[k % N2], r2.x(g)));
+    }
+    for (const l of open) if (res.has(l)) res.get(l).kids = km.get(l);
+  }
+  return { top:res, tot:e.tot };
+}
 function metrics(ds, x) {
-  const F = ds.F, a = x.a, q = x.q.map(s => s.size), c = x.c.map(s => s.size);
+  const F = ds.F, a = x.a, q = x.q.map(s => typeof s === 'number' ? s : s.size), c = x.c.map(s => typeof s === 'number' ? s : s.size);
   const div = (p, d) => d ? p / d : 0;
   const cpc = [0,1,2,3].map(b => div(a[b], q[b]));
   const los = [0,1,2,3].map(b => x.ln[b] ? x.ls[b] / x.ln[b] : 0);
@@ -1434,13 +1669,9 @@ function metrics(ds, x) {
   };
 }
 function groupBy(ds, idx, keyCol) {
-  const map = new Map(), tot = acc(), g = getS(ds, keyCol);
-  for (const i of idx) {
-    const k = g(i);
-    let x = map.get(k); if (!x) map.set(k, x = acc());
-    addRow(ds, x, i); addRow(ds, tot, i);
-  }
-  return { map, tot };
+  const C = codesOf(ds, keyCol), r = aggregate(ds, idx, i => C.codes[i]), map = new Map();
+  r.keys.forEach((k, g) => map.set(C.labels[k], r.x(g)));
+  return { map, tot:totalOf(ds, idx) };
 }
 function periodLabels(ds) {
   const F = facts(ds), mm = F.maxM === 12 ? '' : `${MONTHS[0]}–${MONTHS[F.maxM-1]} `;
@@ -1463,25 +1694,31 @@ function renderAna() {
   V.innerHTML = `
     <div class="ana-head">
       <div><h1>${esc(P.title)}</h1><div class="muted">${esc(P.sub)}</div></div>
-      <div class="period-box"><div><span>Max ${esc(F.dateCol)}</span><b>${maxDate}</b></div><div><span>T Period</span><b>${L.TP}</b></div><div><span>T-1 Period</span><b>${L.T1P}</b></div></div>
+      <div class="head-r">${filterBtn(st)}<div class="period-box"><div><span>Max ${esc(F.dateCol)}</span><b>${maxDate}</b></div><div><span>T Period</span><b>${L.TP}</b></div><div><span>T-1 Period</span><b>${L.T1P}</b></div></div></div>
     </div>
-    ${basisBar(ds)}
-    ${slicerBar(ds, page, st)}
-    <div id="anaBody"></div>`;
+    <div class="ana-grid ${S.pane ? '' : 'closed'}">
+      <div class="ana-main">${basisBar(ds, st)}<div id="anaBody"></div></div>
+      ${slicerBar(ds, page, st)}
+    </div>`;
   bindBasis(ds);
   bindSlicers(ds, page, st);
+  V.querySelectorAll('[data-pane]').forEach(b => b.onclick = () => { S.pane = !S.pane; LS.set('pane', S.pane); V.querySelector('.ana-grid').classList.toggle('closed', !S.pane); });
   const body = $('anaBody');
   try { ({ summary:pgSummary, two:pgTwo, trend:pgTrend, topn:pgTopN, contrib:pgContrib, status:pgStatus, shift:pgShift })[page](ds, st, body); }
   catch (e) { console.error(e); body.innerHTML = `<div class="msg err">Gagal menghitung: ${esc(e.message)}</div>`; }
 }
-function basisBar(ds) {
+function basisBar(ds, st) {
   const B = basis(ds), seg = (name, cur, opts) => `<div class="tabs basis" data-basis="${name}">${opts.map(o => {
     const ok = ds.headers.includes(o);
     return `<button data-v="${o}" class="${o===cur?'on':''}" ${ok?'':'disabled title="Kolom tidak ada di file ini"'}>${o}</button>`; }).join('')}</div>`;
-  return `<div class="card basis-bar">
-    <div class="bb"><span>Amount berdasarkan</span>${seg('amt', B.amt, AMT_OPTS)}</div>
-    <div class="bb"><span>Periode berdasarkan</span>${seg('date', B.date, DATE_OPTS)}</div>
-    <div class="muted bb-note">Berlaku di semua halaman analisa</div></div>`;
+  return `<div class="card ctrl">
+    <div class="bb"><span>Amount</span>${seg('amt', B.amt, AMT_OPTS)}</div>
+    <div class="bb"><span>Periode</span>${seg('date', B.date, DATE_OPTS)}</div>
+    </div>`;
+}
+function filterBtn(st) {
+  const nf = Object.values(st.sl).filter(v => asArr(v).length).length + (st.useData ? 1 : 0);
+  return `<button class="btn fbtn" data-pane title="Buka / tutup panel filter"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>Filter${nf ? ` <span class="n">${nf}</span>` : ''}</button>`;
 }
 function bindBasis(ds) {
   document.querySelectorAll('[data-basis] button:not([disabled])').forEach(b => b.onclick = () => {
@@ -1495,9 +1732,10 @@ function slicerVals(ds, name) {
 const pageCfg = st => ({ get cols() { return st.slCols; }, set cols(v) { st.slCols = v; }, get sel() { return st.sl; } });
 function slicerBar(ds, page, st) {
   const nData = ds.state.filters.length + Object.values(ds.state.quick).filter(v => v.trim()).length + (ds.state.search.trim() ? 1 : 0);
-  return `<div class="card slicers">${fbarHtml(ds, pageCfg(st), 'pg', `
+  return `<aside class="card fpane slicers"><div class="fpane-h"><h2><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>Filter halaman</h2><button class="x" data-pane title="Tutup panel">×</button></div>
+    <p class="muted fpane-note">Berlaku untuk semua isi halaman ini. Klik filter untuk memilih nilai.</p>${fbarHtml(ds, pageCfg(st), 'pg', `
       <label class="switch" title="Pakai juga filter yang sedang aktif di halaman Semua Data"><input type="checkbox" id="useData" ${st.useData?'checked':''}> Ikut filter Semua Data${nData ? ` (${nData})` : ''}</label>
-      <button class="btn sm ghost" id="slReset" title="Kembali ke filter bawaan halaman ini">Reset</button>`)}</div>`;
+      <button class="btn sm ghost" id="slReset" title="Kembali ke filter bawaan halaman ini">Reset ke bawaan</button>`)}</aside>`;
 }
 function bindSlicers(ds, page, st) {
   bindFbar(document.querySelector('.slicers'), ds, pageCfg(st), 'pg', () => { LS.set('slcols:' + page, st.slCols); renderAna(); });
@@ -1646,7 +1884,7 @@ function popValues(ds, cfg, c, anchor, onChange) {
 function popAddCol(ds, cfg, key, anchor, onChange) {
   const used = new Set(cfg.cols);
   const pref = [...SLICERS, ...DIM_OPTIONS].filter((c, i, a) => a.indexOf(c) === i && has(ds, c));
-  const rest = ds.headers.filter(h => !pref.includes(h)).sort((a, b) => a.localeCompare(b));
+  const rest = ds.headers.filter(h => !pref.includes(h) && !shadowed(h, pref)).sort((a, b) => a.localeCompare(b));
   const el = popOpen(anchor, `<div class="fpop-h"><b>Tambah filter</b><span class="muted">${fmtInt(ds.headers.length)} kolom</span></div>
     <input class="input" data-q placeholder="Cari nama kolom…"><div class="fpop-list cols" data-l></div>`, 300);
   const $q = el.querySelector('[data-q]'), $l = el.querySelector('[data-l]');
@@ -1704,7 +1942,7 @@ function popPresets(anchor, onChange) {
 }
 /* pilihan kolom untuk baris tabel */
 function colSelect(ds, attr, cur, allowNone) {
-  const pref = DIM_OPTIONS.filter(d => has(ds, d)), rest = ds.headers.filter(h => !pref.includes(h)).sort((a, b) => a.localeCompare(b));
+  const pref = DIM_OPTIONS.filter(d => has(ds, d)), rest = ds.headers.filter(h => !pref.includes(h) && !shadowed(h, pref)).sort((a, b) => a.localeCompare(b));
   const o = c => `<option value="${esc(c)}" ${c === cur ? 'selected' : ''}>${esc(dimLabel(c))}</option>`;
   return `<select class="input sm-input" ${attr}>${allowNone ? '<option value="">(tidak ada)</option>' : ''}<optgroup label="Sering dipakai">${pref.map(o).join('')}</optgroup><optgroup label="Semua kolom">${rest.map(o).join('')}</optgroup></select>`;
 }
@@ -1714,28 +1952,22 @@ function colSelect(ds, attr, cur, allowNone) {
    ====================================================================== */
 function pgSummary(ds, st, body) {
   const F = facts(ds), L = periodLabels(ds), idx = baseRows(ds, st);
-  const tot = acc(); for (const i of idx) addRow(ds, tot, i);
+  const tot = totalOf(ds, idx);
   const m = metrics(ds, tot);
   /* produk x tahun */
   const pcol = has(ds, 'ProductType') ? 'ProductType' : null;
   const years = F.years;
   const byP = new Map(), all = new Map();
   const cAcc = F.ix.Accepted, cEx = F.ix.ExcessCoy, gAcc = cAcc != null ? getN(ds, cAcc) : null, gEx = cEx != null ? getN(ds, cEx) : null;
-  const gP = pcol ? getS(ds, F.ix[pcol]) : null;
-  const bump = (map, k, y, i) => {
-    let o = map.get(k); if (!o) map.set(k, o = {});
-    let z = o[y]; if (!z) o[y] = z = { a:0, q:new Set(), acc:0, ex:0 };
-    z.a += F.A[i]; z.q.add(F.kq(i));
-    if (gAcc) z.acc += gAcc(i) || 0;
-    if (gEx) z.ex += gEx(i) || 0;
-  };
-  const pAcc = new Map();
-  for (const i of idx) {
-    const y = F.Y[i]; if (!y) continue;
-    const k = gP ? gP(i) : 'Semua';
-    bump(byP, k, y, i); bump(all, 'Total', y, i);
-    let x = pAcc.get(k); if (!x) pAcc.set(k, x = acc()); addRow(ds, x, i);
-  }
+  const P = pcol ? codesOf(ds, F.ix[pcol]) : null, pc = i => P ? P.codes[i] : 0, pl = k => P ? P.labels[k] : 'Semua';
+  const put = (map, name, y, x) => { let o = map.get(name); if (!o) map.set(name, o = {}); o[y] = { a:x.a[4], q:x.q[4], acc:0, ex:0 }; };
+  const rPY = aggregate(ds, idx, i => F.Y[i] ? pc(i) * 4096 + F.Y[i] : null, true);
+  rPY.keys.forEach((k, g) => put(byP, pl(Math.floor(k / 4096)), k % 4096, rPY.x(g)));
+  const rY = aggregate(ds, idx, i => F.Y[i] || null, true);
+  rY.keys.forEach((y, g) => put(all, 'Total', y, rY.x(g)));
+  if (gAcc || gEx) { const t = all.get('Total') || {}; for (const i of idx) { const z = t[F.Y[i]]; if (!z) continue; if (gAcc) z.acc += gAcc(i) || 0; if (gEx) z.ex += gEx(i) || 0; } }
+  const pAcc = new Map(), rP = aggregate(ds, idx, pc);
+  rP.keys.forEach((k, g) => pAcc.set(pl(k), rP.x(g)));
   const prodRows = [...byP.keys()].sort();
   const cell = (z, f) => z ? f(z) : '—';
   const yrHead = years.map(y => `<th colspan="3" class="grp">${y}</th>`).join('');
@@ -1743,7 +1975,7 @@ function pgSummary(ds, st, body) {
   const prodLine = (name, o, x, cls = '') => {
     const mm = x ? metrics(ds, x) : null;
     return `<tr class="${cls}"><td class="lbl">${esc(name)}</td>${years.map(y => { const z = o[y];
-      return `<td>${cell(z, z => fN(z.a))}</td><td>${cell(z, z => fN(z.q.size))}</td><td>${cell(z, z => fN(z.q.size ? z.a / z.q.size : 0))}</td>`; }).join('')}
+      return `<td>${cell(z, z => fN(z.a))}</td><td>${cell(z, z => fN(z.q))}</td><td>${cell(z, z => fN(z.q ? z.a / z.q : 0))}</td>`; }).join('')}
       ${mm ? `<td style="${cfStyle(mm.yoyA)}">${fP(mm.yoyA)}</td><td style="${cfStyle(mm.yoyQ)}">${fP(mm.yoyQ)}</td><td style="${cfStyle(mm.yoyCpc)}">${fP(mm.yoyCpc)}</td>` : '<td></td><td></td><td></td>'}</tr>`;
   };
   const accHead = cAcc != null || cEx != null;
@@ -1775,13 +2007,8 @@ function periodPivot(ds, st, idx, pv, el, title) {
   const L = periodLabels(ds), F = facts(ds);
   const d1 = has(ds, pv.dims[0]) ? pv.dims[0] : 'ProductType', d2 = pv.dims[1] && has(ds, pv.dims[1]) ? pv.dims[1] : '';
   const c1 = F.ix[d1], c2 = d2 ? F.ix[d2] : null;
-  const top = new Map(), tot = acc(), g1 = getS(ds, c1), g2 = c2 != null ? getS(ds, c2) : null;
-  for (const i of idx) {
-    const k1 = g1(i);
-    let g = top.get(k1); if (!g) top.set(k1, g = { x:acc(), kids:new Map() });
-    addRow(ds, g.x, i); addRow(ds, tot, i);
-    if (g2) { const k2 = g2(i); let x = g.kids.get(k2); if (!x) g.kids.set(k2, x = acc()); addRow(ds, x, i); }
-  }
+  st.open[el.id] = st.open[el.id] || new Set();
+  const { top, tot } = groupTwo(ds, idx, c1, c2, st.open[el.id]);
   const ms = pv.measure;
   const H = {
     amo:[['Amo_T-2', L.T2], ['Amo_T-1', L.T1], ['Avg_T-1', L.AVG], ['Amo T-1 Period', L.T1P], ['Amo T Period', L.TP], ['Grw Avg - T', 'Grw vs Avg'], ['%YoY Amount', '%YoY']],
@@ -1800,7 +2027,7 @@ function periodPivot(ds, st, idx, pv, el, title) {
   const rows = groups.map(([k, g, m]) => {
     const isOpen = open.has(k), canOpen = c2 != null;
     let h = `<tr class="${canOpen ? 'exp' : ''}" data-k="${esc(k)}"><td class="lbl">${canOpen ? `<span class="tw">${isOpen ? '▾' : '▸'}</span>` : ''}${k === '' ? '<i class="muted">(kosong)</i>' : esc(k)}</td>${tds(m)}</tr>`;
-    if (isOpen) h += [...g.kids.entries()].map(([k2, x]) => [k2, metrics(ds, x)]).sort((a, b) => key(b[1]) - key(a[1]))
+    if (isOpen) h += [...(g.kids || new Map()).entries()].map(([k2, x]) => [k2, metrics(ds, x)]).sort((a, b) => key(b[1]) - key(a[1]))
       .map(([k2, m2]) => `<tr class="kid"><td class="lbl">${k2 === '' ? '<i class="muted">(kosong)</i>' : esc(k2)}</td>${tds(m2)}</tr>`).join('');
     return h;
   }).join('');
@@ -1830,6 +2057,7 @@ const TWO_NEW = (title = 'Per Treatment Category', dim = 'PrimaryTreatmentCatego
   ({ id:'t' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title, dim, dim2:'', topN:0, sort:'amo',
      show:{ pq:true, cl:false, los:false, fy:false }, f:{ cols:[], sel:{} } });
 const TWO_MAX_ROWS = 500;
+const TWO_IDX = new WeakMap();
 function twoTables(st) {
   if (!st.tables) st.tables = LS.get('two-tables', null) || [TWO_NEW()];
   for (const t of st.tables) { t.f = t.f || { cols:[], sel:{} }; t.show = { pq:true, cl:false, los:false, fy:false, ...t.show }; t.sort = t.sort || 'amo'; }
@@ -1849,16 +2077,16 @@ function twoTable(ds, st, idxBase, t, el) {
   const F = facts(ds), key = 'tb' + t.id;
   const redraw = () => { saveTwo(st); twoTable(ds, st, idxBase, t, el); };
   const preds = fbarPreds(ds, t.f);
-  const idx = preds.length ? idxBase.filter(i => { for (const p of preds) if (!p(i)) return false; return true; }) : idxBase;
+  const fsig = JSON.stringify(t.f.sel); let tc = TWO_IDX.get(t);
+  if (!tc || tc.base !== idxBase || tc.sig !== fsig) TWO_IDX.set(t, tc = { base:idxBase, sig:fsig,
+    idx: preds.length ? idxBase.filter(i => { for (const p of preds) if (!p(i)) return false; return true; }) : idxBase });
+  const idx = tc.idx;
   const dim = has(ds, t.dim) ? t.dim : has(ds, 'ProductType') ? 'ProductType' : ds.headers[0];
   const dim2 = t.dim2 && has(ds, t.dim2) && t.dim2 !== dim ? t.dim2 : '';
   /* kelompokkan */
-  const g1 = getS(ds, F.ix[dim]), g2 = dim2 ? getS(ds, F.ix[dim2]) : null, top = new Map(), tot = acc();
-  for (const i of idx) {
-    const a = g1(i); let g = top.get(a); if (!g) top.set(a, g = { x:acc(), kids:new Map() });
-    addRow(ds, g.x, i); addRow(ds, tot, i);
-    if (g2) { const b = g2(i); let x = g.kids.get(b); if (!x) g.kids.set(b, x = acc()); addRow(ds, x, i); }
-  }
+  st.open[key] = st.open[key] || new Set();
+  const { top, tot } = groupTwo(ds, idx, F.ix[dim], dim2 ? F.ix[dim2] : null, st.open[key]);
+  const g1 = getS(ds, F.ix[dim]);
   const S = t.show, hasC = has(ds, 'MemberNo'), hasL = has(ds, 'LOS'), mt = metrics(ds, tot);
   const B = S.fy ? [1, 2, 3] : [2, 3];
   const G = [
@@ -1878,7 +2106,7 @@ function twoTable(ds, st, idxBase, t, el) {
   const ranked = [...top.entries()].map(([k, g]) => [k, metrics(ds, g.x), g]).sort(cmp);
   const n = t.topN || Math.min(ranked.length, TWO_MAX_ROWS), shown = ranked.slice(0, n), rest = ranked.slice(n);
   let others = null;
-  if (rest.length) { const rk = new Set(rest.map(r => r[0])); others = acc(); for (const i of idx) if (rk.has(g1(i))) addRow(ds, others, i); }
+  if (rest.length) { const rk = new Set(rest.map(r => r[0])); others = totalOf(ds, idx.filter(i => rk.has(g1(i)))); }
   /* baris */
   st.open[key] = st.open[key] || new Set();
   const open = st.open[key];
@@ -1886,7 +2114,7 @@ function twoTable(ds, st, idxBase, t, el) {
   const body = shown.map(([k, m, g], r) => {
     const isOpen = dim2 && open.has(k);
     let h = `<tr class="${dim2 ? 'exp' : ''}" data-k="${esc(k)}"><td class="lbl">${dim2 ? `<span class="tw">${isOpen ? '▾' : '▸'}</span>` : ''}${lbl(k)}<a href="#" class="dr" data-dr="${r}" title="Lihat baris datanya">↗</a></td>${cells(m)}</tr>`;
-    if (isOpen) h += [...g.kids.entries()].map(([k2, x]) => [k2, metrics(ds, x)]).sort(cmp)
+    if (isOpen) h += [...(g.kids || new Map()).entries()].map(([k2, x]) => [k2, metrics(ds, x)]).sort(cmp)
       .map(([k2, m2]) => `<tr class="kid"><td class="lbl">${lbl(k2)}<a href="#" class="dr" data-dr="${r}" data-dr2="${esc(k2)}" title="Lihat baris datanya">↗</a></td>${cells(m2)}</tr>`).join('');
     return h;
   }).join('')
@@ -1962,21 +2190,20 @@ function twoTable(ds, st, idxBase, t, el) {
 function pgTrend(ds, st, body) {
   const F = facts(ds), L = periodLabels(ds), idx = baseRows(ds, st);
   const sCol = has(ds, 'Product2') ? 'Product2' : has(ds, 'ProductType') ? 'ProductType' : null;
-  const gs = sCol ? getS(ds, F.ix[sCol]) : null;
+  const SC = sCol ? codesOf(ds, F.ix[sCol]) : null, sc = i => SC ? SC.codes[i] : 0, sl = k => SC ? SC.labels[k] : 'Total';
   const fy = F.years.filter(y => y < F.maxY), ytdY = [F.maxY - 1, F.maxY];
   const series = new Map();
-  const get = (s, key) => { let o = series.get(s); if (!o) series.set(s, o = {}); let z = o[key]; if (!z) o[key] = z = { a:0, q:new Set() }; return z; };
-  for (const i of idx) {
-    const y = F.Y[i]; if (!y) continue;
-    const s = gs ? gs(i) : 'Total', cn = F.kq(i);
-    const z = get(s, 'FY' + y); z.a += F.A[i]; z.q.add(cn);
-    if (F.M[i] <= F.maxM) { const w = get(s, 'YTD' + y); w.a += F.A[i]; w.q.add(cn); }
-    const mo = get(s, 'M' + y + '-' + F.M[i]); mo.a += F.A[i]; mo.q.add(cn);
-  }
+  const put = (k, key, x) => { const s = sl(k); let o = series.get(s); if (!o) series.set(s, o = {}); o[key] = { a:x.a[4], q:x.q[4] }; };
+  const rFY = aggregate(ds, idx, i => F.Y[i] ? sc(i) * 4096 + F.Y[i] : null, true);
+  rFY.keys.forEach((k, g) => put(Math.floor(k / 4096), 'FY' + (k % 4096), rFY.x(g)));
+  const rYTD = aggregate(ds, idx, i => F.Y[i] && F.M[i] <= F.maxM ? sc(i) * 4096 + F.Y[i] : null, true);
+  rYTD.keys.forEach((k, g) => put(Math.floor(k / 4096), 'YTD' + (k % 4096), rYTD.x(g)));
+  const rM = aggregate(ds, idx, i => F.Y[i] ? sc(i) * 65536 + F.Y[i] * 13 + F.M[i] : null, true);
+  rM.keys.forEach((k, g) => { const r = k % 65536; put(Math.floor(k / 65536), 'M' + Math.floor(r / 13) + '-' + (r % 13), rM.x(g)); });
   const names = [...series.keys()].sort();
-  const val = (z, met) => !z ? null : met === 'amo' ? z.a : met === 'q' ? z.q.size : (z.q.size ? z.a / z.q.size : 0);
+  const val = (z, met) => !z ? null : met === 'amo' ? z.a : met === 'q' ? z.q : (z.q ? z.a / z.q : 0);
   const met = st.metric, metName = { amo:`Amount (${F.amtCol})`, q:'Quantity Claim', cpc:`Cost Per Claim (${F.amtCol})` }[met];
-  const mk = (prefix, ys) => names.map((s, k) => ({ name:s, color:SERIES_COLORS[k % SERIES_COLORS.length], vals:ys.map(y => val(series.get(s)[prefix + y], met)) }));
+  const mk = (prefix, ys) => names.map((s, k) => ({ name:s, color:seriesColor(k), vals:ys.map(y => val(series.get(s)[prefix + y], met)) }));
   const thr = { amo:0.2117, q:0.1846, cpc:0.176 }[met];
   const cards = names.map(s => {
     const o = series.get(s);
@@ -1999,8 +2226,8 @@ function pgTrend(ds, st, body) {
     <div class="row" style="margin-bottom:12px">${segTabs('met', met, [['amo','Amount'],['q','QTY'],['cpc','CPC']])}<span class="muted">Seri per ${esc(sCol || '-')}</span></div>
     <div class="kpis">${cards}</div>
     <div class="charts">
-      <div class="card panel"><div class="panel-h"><h2>${metName} – FY Dec</h2><span class="muted">${fy.join(', ') || 'tidak ada tahun penuh'}</span></div>${lineChart(fy.map(String), mk('FY', fy), fmt)}</div>
-      <div class="card panel"><div class="panel-h"><h2>${metName} – YTD ${MONTHS[F.maxM-1]}</h2><span class="muted">${L.T1P} vs ${L.TP}</span></div>${lineChart(ytdY.map(String), mk('YTD', ytdY), fmt)}</div>
+      <div class="card panel"><div class="panel-h"><h2>${metName} – FY Dec</h2><span class="muted">${fy.join(', ') || 'tidak ada tahun penuh'}</span></div>${lineChart(fy.map(String), mk('FY', fy), fmt)}${GR_LEGEND}</div>
+      <div class="card panel"><div class="panel-h"><h2>${metName} – YTD ${MONTHS[F.maxM-1]}</h2><span class="muted">${L.T1P} vs ${L.TP}</span></div>${lineChart(ytdY.map(String), mk('YTD', ytdY), fmt)}${GR_LEGEND}</div>
     </div>
     <div class="card panel"><div class="panel-h"><h2>${metName} – bulanan</h2><span class="muted">per bulan ${esc(F.dateCol)}</span></div>${lineChart(mLabels, mk('M', mKeys), fmt, true)}</div>
     <div class="card panel"><div class="panel-h"><h2>Tabel ${metName}</h2></div><div class="pt-wrap"><table class="pt">
@@ -2008,13 +2235,14 @@ function pgTrend(ds, st, body) {
       <tbody>${tableRows}</tbody></table></div></div>`;
   bindTabs(body, 'met', v => { st.metric = v; renderAna(); });
 }
+const GR_LEGEND = '<div class="legend-gr muted"><span>Angka di tengah garis = growth:</span><b class="u">merah = naik</b><b class="d">hijau = turun</b></div>';
 function lineChart(xs, series, fmt, dense = false) {
-  const W = dense ? 1100 : 560, H = 260, pl = 64, pr = 20, pt = 22, pb = 34;
+  const W = dense ? 1100 : 520, H = dense ? 280 : 320, pl = 74, pr = 18, pt = 30, pb = 34, inset = dense ? 8 : 40;
   const all = series.flatMap(s => s.vals).filter(v => v != null && !isNaN(v));
   if (!xs.length || !all.length) return '<div class="empty-note">Tidak ada data untuk grafik ini.</div>';
   let lo = Math.min(0, ...all), hi = Math.max(...all); if (hi === lo) hi = lo + 1;
   const step = niceStep((hi - lo) / 4); hi = Math.ceil(hi / step) * step; lo = Math.floor(lo / step) * step;
-  const X = i => xs.length === 1 ? (pl + W - pr) / 2 : pl + i * (W - pl - pr) / (xs.length - 1);
+  const X = i => xs.length === 1 ? (pl + W - pr) / 2 : pl + inset + i * (W - pl - pr - 2 * inset) / (xs.length - 1);
   const Yp = v => pt + (hi - v) / (hi - lo) * (H - pt - pb);
   let g = '';
   for (let v = lo; v <= hi + step / 2; v += step) g += `<line x1="${pl}" x2="${W-pr}" y1="${Yp(v)}" y2="${Yp(v)}" class="gl"/><text x="${pl-8}" y="${Yp(v)+4}" class="ax" text-anchor="end">${fmt(v)}</text>`;
@@ -2023,13 +2251,20 @@ function lineChart(xs, series, fmt, dense = false) {
   for (const s of series) {
     const pts = s.vals.map((v, i) => v == null ? null : [X(i), Yp(v), v]);
     const d = pts.filter(Boolean).map((p, k) => (k ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
-    g += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.2"/>`;
+    g += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
     pts.forEach((p, i) => { if (!p) return;
-      g += `<circle cx="${p[0]}" cy="${p[1]}" r="${dense ? 2.5 : 4}" fill="#fff" stroke="${s.color}" stroke-width="2"><title>${esc(s.name)} · ${esc(xs[i])}: ${fN(p[2])}</title></circle>`;
-      if (!dense) g += `<text x="${p[0]}" y="${p[1]-9}" class="dl" text-anchor="middle" fill="${s.color}">${fmt(p[2])}</text>`; });
+      g += `<circle cx="${p[0]}" cy="${p[1]}" r="${dense ? 2.5 : 4}" style="fill:var(--card)" stroke="${s.color}" stroke-width="2.4"><title>${esc(s.name)} · ${esc(xs[i])}: ${fN(p[2])}</title></circle>`;
+      if (!dense) g += `<text x="${p[0]}" y="${p[1]-11}" class="dl" text-anchor="middle" fill="${s.color}">${fmt(p[2])}</text>`; });
+    /* growth % di tengah tiap garis: merah tua = naik, hijau muda = turun */
+    if (!dense) for (let i = 0; i + 1 < pts.length; i++) {
+      const a = pts[i], b = pts[i + 1]; if (!a || !b || !a[2]) continue;
+      const gr = b[2] / a[2] - 1, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+      const y = my + 20 > H - pb ? my - 10 : my + 20;
+      g += `<text x="${mx}" y="${y}" class="gr ${gr > 0 ? 'gr-up' : gr < 0 ? 'gr-down' : ''}" text-anchor="middle">${(gr > 0 ? '+' : '') + nf2.format(gr * 100)}%<title>${esc(s.name)} · ${esc(xs[i])} → ${esc(xs[i + 1])}</title></text>`;
+    }
   }
   const legend = series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" class="chart" preserveAspectRatio="none" style="aspect-ratio:${W}/${H}">${g}</svg><div class="legend">${legend}</div>`;
+  return `<svg viewBox="0 0 ${W} ${H}" class="chart ${dense ? 'dense' : ''}" preserveAspectRatio="none" style="aspect-ratio:${W}/${H}">${g}</svg><div class="legend">${legend}</div>`;
 }
 function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw || 1))), f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
 
@@ -2089,7 +2324,7 @@ function topTable(ds, idx, keyCol, st, dim, splitVal, blk) {
     .sort((a, b) => { const A = sk(a[1]), B = sk(b[1]); return B[0] - A[0] || B[1] - A[1] || a[0].localeCompare(b[0]); });
   const top = ranked.slice(0, st.topN), restKeys = new Set(ranked.slice(st.topN).map(r => r[0]));
   let others = null;
-  if (restKeys.size) { others = acc(); const g = getS(ds, keyCol); for (const i of idx) if (restKeys.has(g(i))) addRow(ds, others, i); }
+  if (restKeys.size) { const g = getS(ds, keyCol); others = totalOf(ds, idx.filter(i => restKeys.has(g(i)))); }
   const hasC = has(ds, 'MemberNo'), hasL = has(ds, 'LOS');
   const yo = v => `<td style="${cfStyle(v)}">${fP(v)}</td>`;
   const cells = m => `<td>${fN(m.amo[1])}</td><td>${fN(m.amo[2])}</td><td>${fN(m.amo[3])}</td>${yo(m.yoyA)}
@@ -2265,7 +2500,7 @@ function pgShift(ds, st, body) {
    ====================================================================== */
 const ICD_CAT = (() => { const m = new Map(); for (const [cat, list] of Object.entries(ICD_MAP)) for (const k of list.split(',')) m.set(k, cat); return m; })();
 function deriveColumns(ds) {
-  const ix = {}; ds.headers.forEach((h, i) => ix[h] = i);
+  const ix = colIndex(ds.headers);
   const n = ds.n, add = (name, fill) => { const b = new ColBuilder(n); fill(b); ds.headers.push(name); ds.store.push(b.finish(n)); };
   if (ix.Age2 != null && ix.AgeCategory == null) {
     const g = getN(ds, ix.Age2);
@@ -2284,7 +2519,18 @@ function deriveColumns(ds) {
   }
 }
 
-renderHome();
+const ICON_SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+const ICON_MOON = '<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>';
+function setTheme(t) {
+  document.documentElement.dataset.theme = t; LS.set('theme', t);
+  $('themeBtn').querySelector('svg').innerHTML = t === 'dark' ? ICON_SUN : ICON_MOON;
+  $('themeBtn').querySelector('span').textContent = t === 'dark' ? 'Mode terang' : 'Mode gelap';
+  if (PAGES[S.view] && active()) renderAna();
+}
+$('themeBtn').onclick = () => setTheme(isDark() ? 'light' : 'dark');
+$('collapseBtn').onclick = () => LS.set('side', document.body.classList.toggle('collapsed'));
+setTheme(document.documentElement.dataset.theme || 'light');
+setView('home');
 initFolder();
 </script>
 </body>
