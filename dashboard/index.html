@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Analisa Klaim</title>
+<style>
+  :root{
+    --navy:#0a2f6b; --blue:#1557c0; --blue-2:#2b6fd6; --blue-50:#eef4fd; --blue-100:#dbe7fa;
+    --bg:#f4f7fc; --card:#ffffff; --line:#dbe3f0; --line-2:#eaeff7;
+    --text:#14213d; --muted:#5b6b86; --danger:#c62f3d; --ok:#1f8a5b;
+    --radius:10px; --shadow:0 1px 2px rgba(10,47,107,.06),0 4px 14px rgba(10,47,107,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .hidden{display:none!important}
+
+  /* ---------- top bar ---------- */
+  .topbar{position:sticky;top:0;z-index:30;background:var(--navy);color:#fff;display:flex;align-items:center;gap:24px;padding:0 24px;height:58px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.2px;white-space:nowrap}
+  .brand-mark{width:30px;height:30px;border-radius:7px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:15px}
+  .brand small{display:block;font-weight:400;opacity:.7;font-size:11px;letter-spacing:.4px;text-transform:uppercase}
+  .nav{display:flex;gap:4px;height:100%}
+  .nav button{background:none;border:0;color:#c9d8f3;padding:0 16px;height:100%;border-bottom:3px solid transparent;font-weight:500}
+  .nav button:hover{color:#fff;background:rgba(255,255,255,.06)}
+  .nav button.active{color:#fff;border-bottom-color:#fff}
+  .ds-pill{margin-left:auto;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:6px 12px;border-radius:999px;font-size:12.5px;max-width:420px}
+  .ds-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dot{width:8px;height:8px;border-radius:50%;background:#6ee7b7;flex:none}
+
+  main{padding:24px;max-width:100%}
+
+  /* ---------- generic ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 13px;display:inline-flex;align-items:center;gap:6px;font-weight:500;white-space:nowrap}
+  .btn:hover{border-color:var(--blue-2);color:var(--blue)}
+  .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  .btn.primary:hover{background:var(--blue-2);color:#fff}
+  .btn.ghost{border-color:transparent;background:transparent}
+  .btn.ghost:hover{background:var(--blue-50)}
+  .btn.danger{color:var(--danger)}
+  .btn.danger:hover{border-color:var(--danger)}
+  .btn.sm{padding:4px 9px;font-size:12.5px}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .input{border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;outline:none;min-width:0}
+  .input:focus{border-color:var(--blue-2);box-shadow:0 0 0 3px var(--blue-100)}
+  .muted{color:var(--muted)}
+  .badge{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--blue-50);color:var(--blue);font-size:11.5px;font-weight:600}
+  h1{font-size:22px;margin:0 0 4px;color:var(--navy)}
+  h2{font-size:16px;margin:0 0 12px;color:var(--navy)}
+
+  /* ---------- home ---------- */
+  .home{max-width:980px;margin:24px auto}
+  .hero{padding:28px 32px;margin-bottom:20px;background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff;border:0}
+  .hero h1{color:#fff}
+  .hero p{margin:0;opacity:.85}
+  .drop{border:2px dashed #a9c2ea;border-radius:12px;background:var(--blue-50);padding:38px 20px;text-align:center;transition:.15s}
+  .drop.over{background:var(--blue-100);border-color:var(--blue)}
+  .drop .big{font-size:16px;font-weight:600;color:var(--navy);margin:8px 0 4px}
+  .drop-icon{width:52px;height:52px;margin:0 auto;border-radius:12px;background:#fff;display:grid;place-items:center;color:var(--blue);box-shadow:var(--shadow)}
+  .home-grid{display:grid;grid-template-columns:1fr;gap:20px}
+  .section{padding:22px 24px}
+  .paste-area{width:100%;min-height:110px;resize:vertical;font-family:Consolas,monospace;font-size:12px}
+  .files{width:100%;border-collapse:collapse}
+  .files th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.3px}
+  .files td{padding:11px 10px;border-bottom:1px solid var(--line-2)}
+  .files tr.is-active td{background:var(--blue-50)}
+  .file-name{font-weight:600;color:var(--navy)}
+  .empty-note{padding:18px;text-align:center;color:var(--muted)}
+  .msg{margin-top:12px;padding:10px 12px;border-radius:8px;font-size:13px}
+  .msg.err{background:#fdecee;color:var(--danger)}
+  .msg.info{background:var(--blue-50);color:var(--blue)}
+
+  /* ---------- data view ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}
+  .stat{padding:14px 16px}
+  .stat .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .stat .v{font-size:22px;font-weight:700;color:var(--navy);margin-top:3px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .toolbar .search{flex:1;min-width:220px;max-width:420px}
+  .switch{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);user-select:none;cursor:pointer}
+  .switch input{accent-color:var(--blue)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fbfcff}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:var(--blue-50);border:1px solid var(--blue-100);color:var(--navy);padding:4px 6px 4px 10px;border-radius:999px;font-size:12.5px;max-width:420px}
+  .chip b{font-weight:600}
+  .chip .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+  .chip button{border:0;background:transparent;color:var(--muted);width:20px;height:20px;border-radius:50%;line-height:1}
+  .chip button:hover{background:#fff;color:var(--danger)}
+  .table-wrap{overflow:auto;max-height:calc(100vh - 330px);min-height:240px}
+  table.grid{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:100%}
+  .grid th,.grid td{border-bottom:1px solid var(--line-2);border-right:1px solid var(--line-2);padding:0}
+  .grid thead th{position:sticky;background:#f2f6fd;z-index:2;text-align:left}
+  .grid thead tr:first-child th{top:0}
+  .grid thead tr:nth-child(2) th{top:37px;background:#f8faff}
+  .grid .hcell{display:flex;align-items:center;gap:6px;padding:9px 10px;font-weight:600;color:var(--navy);white-space:nowrap;cursor:pointer;height:37px;user-select:none}
+  .grid .hcell:hover{color:var(--blue)}
+  .grid .hcell .s{font-size:10px;color:var(--blue);width:9px}
+  .grid .qf{width:100%;border:0;background:transparent;padding:6px 10px;font-size:12px;outline:none;min-width:90px}
+  .grid .qf:focus{background:#fff;box-shadow:inset 0 0 0 2px var(--blue-100)}
+  .grid .qf.on{background:#fff8e1}
+  .grid td{padding:7px 10px;white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis}
+  .grid td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .grid tbody tr{cursor:pointer}
+  .grid tbody tr:nth-child(even) td{background:#fbfcfe}
+  .grid tbody tr:hover td{background:var(--blue-50)}
+  .grid .rn{position:sticky;left:0;z-index:1;background:#f2f6fd!important;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;min-width:52px}
+  .grid thead .rn{z-index:3}
+  .grid td.empty{color:#b5c0d3}
+  .footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}
+  .pager{margin-left:auto;display:flex;align-items:center;gap:6px}
+  .no-rows{padding:40px;text-align:center;color:var(--muted)}
+
+  /* ---------- overlays ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(10,30,70,.35);z-index:50;display:flex}
+  .modal{margin:auto;width:min(760px,94vw);max-height:88vh;display:flex;flex-direction:column}
+  .modal-h{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+  .modal-h h2{margin:0}
+  .modal-b{padding:16px 20px;overflow:auto;flex:1}
+  .modal-f{padding:12px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+  .x{margin-left:auto;border:0;background:transparent;font-size:20px;color:var(--muted);width:32px;height:32px;border-radius:8px}
+  .x:hover{background:var(--blue-50);color:var(--navy)}
+  .fb{display:grid;grid-template-columns:260px 1fr;gap:16px;min-height:360px}
+  .col-list{border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;overflow:hidden}
+  .col-list .input{border:0;border-bottom:1px solid var(--line);border-radius:0}
+  .col-list ul{list-style:none;margin:0;padding:4px;overflow:auto;max-height:380px}
+  .col-list li{padding:6px 9px;border-radius:6px;cursor:pointer;display:flex;justify-content:space-between;gap:6px;font-size:13px}
+  .col-list li:hover{background:var(--blue-50)}
+  .col-list li.sel{background:var(--blue);color:#fff}
+  .col-list li .ty{font-size:10.5px;opacity:.65;text-transform:uppercase}
+  .tabs{display:flex;gap:4px;margin-bottom:12px;background:var(--blue-50);padding:4px;border-radius:8px;width:max-content}
+  .tabs button{border:0;background:transparent;padding:5px 12px;border-radius:6px;font-size:13px;color:var(--muted)}
+  .tabs button.on{background:#fff;color:var(--navy);font-weight:600;box-shadow:var(--shadow)}
+  .vals{border:1px solid var(--line);border-radius:8px;max-height:280px;overflow:auto;margin-top:8px}
+  .vals label{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line-2);font-size:13px;cursor:pointer}
+  .vals label:hover{background:var(--blue-50)}
+  .vals label .c{margin-left:auto;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+  .vals input{accent-color:var(--blue)}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .field-label{font-size:12px;color:var(--muted);margin:10px 0 5px;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+
+  .drawer{margin-left:auto;width:min(560px,96vw);height:100%;background:#fff;display:flex;flex-direction:column;box-shadow:-6px 0 24px rgba(0,0,0,.15)}
+  .kv{display:grid;grid-template-columns:200px 1fr;border-bottom:1px solid var(--line-2);font-size:13px}
+  .kv div{padding:8px 12px}
+  .kv .k{color:var(--muted);font-weight:600;background:#fafcff;word-break:break-word}
+  .kv .v{white-space:pre-wrap;word-break:break-word}
+  .kv .v.empty{color:#b5c0d3}
+  .colpick{columns:3 200px;column-gap:16px}
+  .colpick label{display:flex;gap:8px;align-items:center;padding:4px 2px;font-size:13px;break-inside:avoid;cursor:pointer}
+  .colpick input{accent-color:var(--blue)}
+  .colpick .ec{color:#b5c0d3;font-size:11px}
+  .loading{position:fixed;inset:0;background:rgba(255,255,255,.7);z-index:60;display:grid;place-items:center;font-weight:600;color:var(--navy)}
+  @media (max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.fb{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><div class="brand-mark">CA</div><div>Claims Analytics<small>Dashboard Klaim Kesehatan</small></div></div>
+  <nav class="nav hidden" id="nav">
+    <button data-view="home">Home</button>
+    <button data-view="data">Semua Data</button>
+  </nav>
+  <div class="ds-pill hidden" id="dsPill"><i class="dot"></i><span id="dsPillText"></span></div>
+</header>
+
+<main>
+  <!-- ================= HOME ================= -->
+  <section id="view-home" class="home">
+    <div class="card hero">
+      <h1>Pilih data yang ingin dianalisa</h1>
+      <p>Unggah file klaim (TSV / CSV / TXT / XLSX) atau tempel data dari Excel. File hanya dibaca di browser ini dan tidak dikirim ke mana pun.</p>
+    </div>
+
+    <div class="home-grid">
+      <div class="card section">
+        <h2>Buka file baru</h2>
+        <div class="drop" id="drop">
+          <div class="drop-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M6 10l6-6 6 6"/><path d="M4 20h16"/></svg></div>
+          <div class="big">Tarik &amp; lepas file di sini</div>
+          <div class="muted">atau</div>
+          <div style="margin-top:10px" class="row" >
+            <span style="margin:auto" class="row">
+              <button class="btn primary" id="pickBtn">Pilih file…</button>
+              <button class="btn" id="demoBtn">Coba data contoh</button>
+            </span>
+          </div>
+          <input type="file" id="fileInput" accept=".tsv,.csv,.txt,.xlsx,.xls" multiple class="hidden">
+        </div>
+        <details style="margin-top:14px">
+          <summary class="muted" style="cursor:pointer">Tempel data langsung (copy dari Excel, baris pertama = nama kolom)</summary>
+          <div style="margin-top:10px">
+            <textarea class="input paste-area" id="pasteArea" placeholder="CNO&#9;NoteNo&#9;SettledDate&#9;…"></textarea>
+            <div class="row" style="margin-top:8px">
+              <input class="input" id="pasteName" placeholder="Nama dataset (opsional)" style="width:260px">
+              <button class="btn primary" id="pasteBtn">Muat data tempelan</button>
+            </div>
+          </div>
+        </details>
+        <div id="homeMsg"></div>
+      </div>
+
+      <div class="card section">
+        <h2>File yang sudah dibuka</h2>
+        <div id="fileList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DATA ================= -->
+  <section id="view-data" class="hidden">
+    <div class="stats">
+      <div class="card stat"><div class="k">Total baris</div><div class="v" id="stTotal">0</div></div>
+      <div class="card stat"><div class="k">Baris terfilter</div><div class="v" id="stFiltered">0</div></div>
+      <div class="card stat"><div class="k">Kolom tampil</div><div class="v" id="stCols">0</div></div>
+      <div class="card stat"><div class="k">Filter aktif</div><div class="v" id="stFilters">0</div></div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <input class="input search" id="globalSearch" placeholder="Cari di semua kolom…">
+        <button class="btn primary" id="addFilterBtn">+ Filter</button>
+        <button class="btn" id="colsBtn">Kolom</button>
+        <label class="switch"><input type="checkbox" id="hideEmpty"> Sembunyikan kolom kosong</label>
+        <span style="flex:1"></span>
+        <button class="btn ghost" id="resetBtn">Reset</button>
+        <button class="btn" id="exportBtn">Export CSV</button>
+      </div>
+      <div class="chips hidden" id="chips"></div>
+      <div class="table-wrap" id="tableWrap"><table class="grid" id="grid"><thead></thead><tbody></tbody></table></div>
+      <div class="footer">
+        <span class="muted" id="rangeInfo"></span>
+        <div class="pager">
+          <select class="input" id="pageSize" style="padding:5px 8px">
+            <option>25</option><option selected>50</option><option>100</option><option>250</option><option>500</option>
+          </select>
+          <button class="btn sm" id="firstPg">«</button>
+          <button class="btn sm" id="prevPg">‹</button>
+          <span id="pgInfo" class="muted" style="min-width:90px;text-align:center"></span>
+          <button class="btn sm" id="nextPg">›</button>
+          <button class="btn sm" id="lastPg">»</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- filter modal -->
+<div class="overlay hidden" id="filterModal">
+  <div class="card modal">
+    <div class="modal-h"><h2 id="fmTitle">Tambah filter</h2><button class="x" data-close>×</button></div>
+    <div class="modal-b">
+      <div class="fb">
+        <div class="col-list">
+          <input class="input" id="fmColSearch" placeholder="Cari kolom…">
+          <ul id="fmCols"></ul>
+        </div>
+        <div id="fmRight"><div class="empty-note">Pilih kolom di sebelah kiri.</div></div>
+      </div>
+    </div>
+    <div class="modal-f">
+      <button class="btn" data-close>Batal</button>
+      <button class="btn primary" id="fmApply" disabled>Terapkan filter</button>
+    </div>
+  </div>
+</div>
+
+<!-- column picker -->
+<div class="overlay hidden" id="colModal">
+  <div class="card modal" style="width:min(900px,94vw)">
+    <div class="modal-h"><h2>Pilih kolom yang ditampilkan</h2><button class="x" data-close>×</button></div>
+    <div class="modal-b">
+      <div class="row" style="margin-bottom:12px">
+        <input class="input" id="cpSearch" placeholder="Cari kolom…" style="flex:1;max-width:320px">
+        <button class="btn sm" id="cpAll">Tampilkan semua</button>
+        <button class="btn sm" id="cpNone">Sembunyikan semua</button>
+        <span class="muted" id="cpCount"></span>
+      </div>
+      <div class="colpick" id="cpList"></div>
+    </div>
+    <div class="modal-f"><button class="btn primary" data-close>Selesai</button></div>
+  </div>
+</div>
+
+<!-- row drawer -->
+<div class="overlay hidden" id="drawer">
+  <div class="drawer">
+    <div class="modal-h"><h2 id="drTitle">Detail baris</h2><button class="x" data-close>×</button></div>
+    <div style="padding:10px 16px;border-bottom:1px solid var(--line)" class="row">
+      <input class="input" id="drSearch" placeholder="Cari nama kolom / isi…" style="flex:1">
+      <label class="switch"><input type="checkbox" id="drHideEmpty" checked> Sembunyikan kosong</label>
+    </div>
+    <div style="overflow:auto;flex:1" id="drBody"></div>
+    <div class="modal-f">
+      <button class="btn" id="drPrev">‹ Sebelumnya</button>
+      <button class="btn" id="drNext">Berikutnya ›</button>
+    </div>
+  </div>
+</div>
+
+<div class="loading hidden" id="loading">Memuat data…</div>
+
+<script>
+/* ======================================================================
+   STATE
+   ====================================================================== */
+const S = { datasets: [], activeId: null, view: 'home' };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtInt = n => n.toLocaleString('id-ID');
+const AMOUNT_RE = /billed|accepted|unpaid|excess|amount|discount|diskon|claimpaid|dr_p|df_p|dl_p/i;
+const OPS = {
+  in:'salah satu dari', contains:'mengandung', not_contains:'tidak mengandung', eq:'sama dengan', neq:'tidak sama dengan',
+  gt:'>', gte:'≥', lt:'<', lte:'≤', between:'di antara', empty:'kosong', notempty:'tidak kosong'
+};
+const active = () => S.datasets.find(d => d.id === S.activeId);
+
+/* ======================================================================
+   PARSING
+   ====================================================================== */
+function detectDelimiter(text) {
+  const first = text.slice(0, text.indexOf('\n') > 0 ? text.indexOf('\n') : 5000);
+  const c = { '\t': (first.match(/\t/g)||[]).length, ',': (first.match(/,/g)||[]).length, ';': (first.match(/;/g)||[]).length };
+  return Object.keys(c).sort((a,b) => c[b]-c[a])[0];
+}
+function parseDelimited(text, d) {
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  const rows = []; let row = [], f = '', q = false, i = 0; const n = text.length;
+  while (i < n) {
+    const ch = text[i];
+    if (q) {
+      if (ch === '"') { if (text[i+1] === '"') { f += '"'; i += 2; continue; } q = false; i++; continue; }
+      f += ch; i++; continue;
+    }
+    if (ch === '"' && f === '') { q = true; i++; continue; }
+    if (ch === d) { row.push(f); f = ''; i++; continue; }
+    if (ch === '\r') { i++; continue; }
+    if (ch === '\n') { row.push(f); rows.push(row); row = []; f = ''; i++; continue; }
+    f += ch; i++;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(v => v.trim() !== ''));
+}
+function buildDataset(name, matrix, size) {
+  if (!matrix.length) throw new Error('File kosong.');
+  const raw = matrix[0].map(h => String(h ?? '').trim());
+  const maxLen = Math.max(...matrix.map(r => r.length));
+  while (raw.length < maxLen) raw.push('');
+  const seen = {};
+  const headers = raw.map((h, i) => {
+    let base = h || `Kolom_${i+1}`;
+    if (seen[base]) { seen[base]++; base = `${base} (${seen[base]})`; } else seen[base] = 1;
+    return base;
+  });
+  const rows = matrix.slice(1).map(r => headers.map((_, i) => String(r[i] ?? '').trim()));
+  const cols = headers.map((h, c) => profileColumn(h, rows, c));
+  return {
+    id: 'ds' + Date.now() + Math.random().toString(36).slice(2,6), name, size, loadedAt: new Date(),
+    headers, rows, cols, rowText: null,
+    state: { search:'', filters:[], quick:{}, sort:{col:null, dir:1}, page:1, pageSize:50, hidden:new Set(), hideEmpty:false },
+    filtered: null
+  };
+}
+const DATE_RE = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(\s.*)?$/;
+const NUM_RE = /^-?\d+(\.\d+)?$/;
+function toDate(v){ const m = DATE_RE.exec(v); return m ? new Date(+m[3], +m[1]-1, +m[2]).getTime() : NaN; }
+function profileColumn(name, rows, c) {
+  let nonEmpty = 0, num = 0, date = 0;
+  for (const r of rows) {
+    const v = r[c]; if (v === '') continue; nonEmpty++;
+    if (NUM_RE.test(v)) num++; else if (DATE_RE.test(v)) date++;
+  }
+  let type = 'text';
+  if (nonEmpty && num / nonEmpty >= 0.95) type = 'num';
+  else if (nonEmpty && date / nonEmpty >= 0.95) type = 'date';
+  return { name, type, nonEmpty, amount: type === 'num' && AMOUNT_RE.test(name), uniques: null };
+}
+function comparable(col, v) {
+  if (col.type === 'num') return v === '' ? NaN : parseFloat(v);
+  if (col.type === 'date') return toDate(v);
+  return v.toLowerCase();
+}
+function uniques(ds, c) {
+  const col = ds.cols[c];
+  if (!col.uniques) {
+    const m = new Map();
+    for (const r of ds.rows) m.set(r[c], (m.get(r[c]) || 0) + 1);
+    col.uniques = [...m.entries()].sort((a,b) => b[1]-a[1] || String(a[0]).localeCompare(String(b[0])));
+  }
+  return col.uniques;
+}
+
+async function loadFile(file) {
+  const ext = file.name.split('.').pop().toLowerCase();
+  let matrix;
+  if (ext === 'xlsx' || ext === 'xls') {
+    await ensureXLSX();
+    const wb = XLSX.read(await file.arrayBuffer(), { type:'array', cellDates:false });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    matrix = XLSX.utils.sheet_to_json(ws, { header:1, raw:false, defval:'' });
+  } else {
+    const text = await file.text();
+    matrix = parseDelimited(text, detectDelimiter(text));
+  }
+  return buildDataset(file.name, matrix, file.size);
+}
+function ensureXLSX() {
+  if (window.XLSX) return Promise.resolve();
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+    s.onload = res; s.onerror = () => rej(new Error('Gagal memuat pembaca Excel (perlu internet). Simpan file sebagai CSV/TSV lalu coba lagi.'));
+    document.head.appendChild(s);
+  });
+}
+function addDataset(ds) { S.datasets.push(ds); openDataset(ds.id); }
+
+/* ======================================================================
+   DEMO DATA (fiktif)
+   ====================================================================== */
+function demoDataset() {
+  const H = ['CNO','ClaimNo','SettledDate','MemberNo','PatientName','Membership','Gender','Age','ProductType','ProductTypeName','ClaimType','TreatmentPlace','TipeProvider','ProviderGroup','Doctor','DoctorSpecialty','TreatmentStart','TreatmentFinish','LOS','PrimaryDiagnosisID','PrimaryDiagnosis','Billed','Accepted','Unpaid','ExcessCoy','Remarks','Kategori Diagnosis','AgeGroup','GolonganAHM','Area'];
+  const prov = [['RS Sehat Sentosa','Rumah Sakit','Grup A'],['Klinik Pratama Melati','Klinik','Klinik'],['Optik Terang','Optik','Optik'],['Apotek Bunga','Apotek','Apotek'],['RS Harapan Kita Demo','Rumah Sakit','Grup B'],['Halodoc','Rumah Sakit','Halodoc']];
+  const dx = [['J06','ACUTE UPPER RESPIRATORY INFECTIONS','Sistem Pernapasan'],['A09','DIARRHOEA AND GASTROENTERITIS','Infeksi Sistemik & Penyakit Menular'],['K04.1','NECROSIS OF PULP','Gigi & Mulut'],['H52','DISORDER OF REFRACTION','Mata & Adneksa Mata'],['I10','ESSENTIAL HYPERTENSION','Kardiovaskular & Sistem Sirkulasi'],['M79.1','MYALGIA','Muskuloskeletal & Jaringan Ikat']];
+  const names = ['BUDI SANTOSO','SITI AMINAH','RINA WULANDARI','AGUS PRATAMA','DEWI LESTARI','ANDI WIJAYA','MAYA SARI','RUDI HARTONO','NADIA PUTRI','FAJAR NUGROHO'];
+  const mem = ['1. EMP','2. SPO','3. CHI'], areas = ['Cikarang','Karawang','Pegangsaan','Head Office'];
+  let seed = 7; const rnd = n => { seed = (seed * 9301 + 49297) % 233280; return Math.floor(seed / 233280 * n); };
+  const rows = [H];
+  for (let i = 0; i < 180; i++) {
+    const p = prov[rnd(prov.length)], d = dx[rnd(dx.length)], ip = p[1]==='Rumah Sakit' && rnd(4)===0;
+    const billed = (rnd(40)+1) * (ip ? 250000 : 25000), unpaid = rnd(5)===0 ? Math.round(billed*0.1) : 0;
+    const day = rnd(28)+1, los = ip ? rnd(5)+2 : 1, age = rnd(60)+1;
+    rows.push([9300000+i, `C/08/26${String(i).padStart(5,'0')}`, `8/${Math.min(day+5,31)}/2026`, `X/${String(10000+rnd(90000)).padStart(8,'0')}`,
+      names[rnd(names.length)], mem[rnd(3)], rnd(2)?'Male':'Female', age, ip?'IP':(p[1]==='Optik'?'GL':'OP'), ip?'Inpatient':(p[1]==='Optik'?'Glasses':'Outpatient'),
+      rnd(3)?'Cashless':'Reimbursement', p[0], p[1], p[2], 'dr. Contoh '+(rnd(9)+1), ['Dokter Umum','Spesialis Anak','Dokter Gigi','Spesialis Mata'][rnd(4)],
+      `8/${day}/2026`, `8/${Math.min(day+los-1,31)}/2026`, los, d[0], d[1], billed, billed-unpaid, unpaid, 0,
+      unpaid ? 'Unpaid atas selisih benefit' : '', d[2], age<12?'Anak-anak':age<20?'Remaja':age<40?'Dewasa Muda':'Dewasa Akhir', rnd(2)?'Gol. 1-3':'Gol. 4 up', areas[rnd(4)]]);
+  }
+  return buildDataset('Data contoh (fiktif).tsv', rows.map(r => r.map(String)), 0);
+}
+
+/* ======================================================================
+   NAVIGATION
+   ====================================================================== */
+function setView(v) {
+  S.view = v;
+  $('view-home').classList.toggle('hidden', v !== 'home');
+  $('view-data').classList.toggle('hidden', v !== 'data');
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  if (v === 'home') renderHome();
+  if (v === 'data') renderData(true);
+}
+function openDataset(id) {
+  S.activeId = id;
+  const ds = active();
+  $('nav').classList.remove('hidden');
+  $('dsPill').classList.remove('hidden');
+  $('dsPillText').textContent = `${ds.name} · ${fmtInt(ds.rows.length)} baris · ${ds.headers.length} kolom`;
+  $('globalSearch').value = ds.state.search;
+  $('hideEmpty').checked = ds.state.hideEmpty;
+  $('pageSize').value = ds.state.pageSize;
+  setView('data');
+}
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => setView(b.dataset.view));
+
+/* ======================================================================
+   HOME
+   ====================================================================== */
+function msg(text, kind='info') { $('homeMsg').innerHTML = text ? `<div class="msg ${kind}">${esc(text)}</div>` : ''; }
+function renderHome() {
+  const L = $('fileList');
+  if (!S.datasets.length) { L.innerHTML = '<div class="empty-note">Belum ada file. Unggah file di atas untuk mulai.</div>'; return; }
+  L.innerHTML = `<table class="files"><thead><tr><th>Nama file</th><th>Baris</th><th>Kolom</th><th>Dibuka</th><th></th></tr></thead><tbody>${
+    S.datasets.map(d => `<tr class="${d.id===S.activeId?'is-active':''}">
+      <td><div class="file-name">${esc(d.name)}</div><div class="muted" style="font-size:12px">${d.size ? (d.size/1024/1024).toFixed(2)+' MB' : '—'}${d.id===S.activeId?' · <span class="badge">sedang dibuka</span>':''}</div></td>
+      <td>${fmtInt(d.rows.length)}</td><td>${d.headers.length}</td>
+      <td class="muted">${d.loadedAt.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}</td>
+      <td style="text-align:right;white-space:nowrap"><button class="btn sm primary" data-open="${d.id}">Buka</button> <button class="btn sm danger" data-del="${d.id}">Tutup</button></td>
+    </tr>`).join('')}</tbody></table>`;
+  L.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openDataset(b.dataset.open));
+  L.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    S.datasets = S.datasets.filter(d => d.id !== b.dataset.del);
+    if (S.activeId === b.dataset.del) {
+      S.activeId = null; $('nav').classList.add('hidden'); $('dsPill').classList.add('hidden');
+    }
+    renderHome();
+  });
+}
+async function handleFiles(files) {
+  msg('');
+  $('loading').classList.remove('hidden');
+  await new Promise(r => setTimeout(r, 30));
+  let last = null;
+  for (const f of files) {
+    try { const ds = await loadFile(f); S.datasets.push(ds); last = ds; }
+    catch (e) { msg(`${f.name}: ${e.message}`, 'err'); }
+  }
+  $('loading').classList.add('hidden');
+  if (last) openDataset(last.id);
+}
+$('pickBtn').onclick = () => $('fileInput').click();
+$('fileInput').onchange = e => { handleFiles([...e.target.files]); e.target.value = ''; };
+$('demoBtn').onclick = () => addDataset(demoDataset());
+$('pasteBtn').onclick = () => {
+  const t = $('pasteArea').value;
+  if (!t.trim()) return msg('Tempel data dulu.', 'err');
+  try {
+    const ds = buildDataset($('pasteName').value.trim() || `Data tempelan ${S.datasets.length+1}`, parseDelimited(t, detectDelimiter(t)), t.length);
+    $('pasteArea').value = ''; addDataset(ds);
+  } catch (e) { msg(e.message, 'err'); }
+};
+const drop = $('drop');
+['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => handleFiles([...e.dataTransfer.files]));
+
+/* ======================================================================
+   FILTERING
+   ====================================================================== */
+function matchFilter(ds, f, v) {
+  const col = ds.cols[f.col];
+  switch (f.op) {
+    case 'in': return f.values.has(v);
+    case 'empty': return v === '';
+    case 'notempty': return v !== '';
+    case 'contains': return v.toLowerCase().includes(f.value.toLowerCase());
+    case 'not_contains': return !v.toLowerCase().includes(f.value.toLowerCase());
+  }
+  if (v === '') return false;
+  const a = comparable(col, v), b = filterValue(col, f.value), b2 = filterValue(col, f.value2);
+  switch (f.op) {
+    case 'eq': return col.type === 'text' ? a === String(f.value).toLowerCase() : a === b;
+    case 'neq': return col.type === 'text' ? a !== String(f.value).toLowerCase() : a !== b;
+    case 'gt': return a > b; case 'gte': return a >= b;
+    case 'lt': return a < b; case 'lte': return a <= b;
+    case 'between': return a >= b && a <= b2;
+  }
+  return true;
+}
+function filterValue(col, v) {
+  if (v == null || v === '') return NaN;
+  if (col.type === 'num') return parseFloat(v);
+  if (col.type === 'date') { const [y,m,d] = v.split('-').map(Number); return new Date(y, m-1, d).getTime(); }
+  return String(v).toLowerCase();
+}
+function computeFiltered(ds) {
+  const st = ds.state;
+  const q = st.search.trim().toLowerCase();
+  if (q && !ds.rowText) ds.rowText = ds.rows.map(r => r.join('\u0001').toLowerCase());
+  const quick = Object.entries(st.quick).filter(([,v]) => v.trim()).map(([c,v]) => [+c, v.trim().toLowerCase()]);
+  const idx = [];
+  for (let i = 0; i < ds.rows.length; i++) {
+    const r = ds.rows[i];
+    if (q && !ds.rowText[i].includes(q)) continue;
+    let ok = true;
+    for (const [c, v] of quick) if (!r[c].toLowerCase().includes(v)) { ok = false; break; }
+    if (!ok) continue;
+    for (const f of st.filters) if (!matchFilter(ds, f, r[f.col])) { ok = false; break; }
+    if (ok) idx.push(i);
+  }
+  if (st.sort.col != null) {
+    const c = st.sort.col, col = ds.cols[c], dir = st.sort.dir;
+    idx.sort((x, y) => {
+      const a = ds.rows[x][c], b = ds.rows[y][c];
+      if (a === '' && b === '') return 0; if (a === '') return 1; if (b === '') return -1;
+      const ca = comparable(col, a), cb = comparable(col, b);
+      if (col.type === 'text') return ca.localeCompare(cb, 'id', { numeric:true }) * dir;
+      return (ca - cb) * dir;
+    });
+  }
+  ds.filtered = idx;
+}
+
+/* ======================================================================
+   DATA VIEW
+   ====================================================================== */
+function visibleCols(ds) {
+  return ds.headers.map((_, i) => i).filter(i => !ds.state.hidden.has(i) && !(ds.state.hideEmpty && ds.cols[i].nonEmpty === 0));
+}
+function fmtCell(col, v) {
+  if (v === '') return '';
+  if (col.amount) { const n = parseFloat(v); return isNaN(n) ? v : n.toLocaleString('id-ID'); }
+  return v;
+}
+function renderData(rebuildHead) {
+  const ds = active(); if (!ds) return setView('home');
+  computeFiltered(ds);
+  const st = ds.state, vc = visibleCols(ds);
+  const pages = Math.max(1, Math.ceil(ds.filtered.length / st.pageSize));
+  st.page = Math.min(Math.max(1, st.page), pages);
+  const nFilt = st.filters.length + Object.values(st.quick).filter(v => v.trim()).length + (st.search.trim() ? 1 : 0);
+
+  $('stTotal').textContent = fmtInt(ds.rows.length);
+  $('stFiltered').textContent = fmtInt(ds.filtered.length);
+  $('stCols').textContent = `${vc.length} / ${ds.headers.length}`;
+  $('stFilters').textContent = nFilt;
+  $('colsBtn').textContent = `Kolom (${vc.length}/${ds.headers.length})`;
+
+  renderChips(ds);
+  const thead = $('grid').tHead, tbody = $('grid').tBodies[0];
+  if (rebuildHead || !thead.dataset.sig || thead.dataset.sig !== vc.join(',') + '|' + st.sort.col + st.sort.dir) {
+    thead.dataset.sig = vc.join(',') + '|' + st.sort.col + st.sort.dir;
+    thead.innerHTML = `<tr><th class="rn"><div class="hcell" style="justify-content:flex-end">#</div></th>${vc.map(c =>
+      `<th data-c="${c}"><div class="hcell" data-sort="${c}" title="${esc(ds.headers[c])} · ${ds.cols[c].type} · klik untuk urutkan">${esc(ds.headers[c])}<span class="s">${st.sort.col===c ? (st.sort.dir>0?'▲':'▼') : ''}</span></div></th>`).join('')}</tr>
+      <tr><th class="rn"></th>${vc.map(c => `<th><input class="qf ${st.quick[c] ? 'on' : ''}" data-qf="${c}" placeholder="filter…" value="${esc(st.quick[c]||'')}"></th>`).join('')}</tr>`;
+    thead.querySelectorAll('[data-sort]').forEach(h => h.onclick = () => {
+      const c = +h.dataset.sort;
+      if (st.sort.col === c) { if (st.sort.dir === 1) st.sort.dir = -1; else st.sort.col = null; }
+      else { st.sort.col = c; st.sort.dir = 1; }
+      renderData(true);
+    });
+    let t;
+    thead.querySelectorAll('[data-qf]').forEach(inp => inp.oninput = () => {
+      st.quick[inp.dataset.qf] = inp.value; inp.classList.toggle('on', !!inp.value.trim());
+      clearTimeout(t); t = setTimeout(() => { st.page = 1; renderData(false); }, 220);
+    });
+  }
+
+  const start = (st.page - 1) * st.pageSize, slice = ds.filtered.slice(start, start + st.pageSize);
+  if (!slice.length) {
+    tbody.innerHTML = `<tr><td colspan="${vc.length+1}" style="max-width:none"><div class="no-rows">Tidak ada baris yang cocok dengan filter.</div></td></tr>`;
+  } else {
+    tbody.innerHTML = slice.map((ri, k) => `<tr data-r="${ri}"><td class="rn">${fmtInt(start+k+1)}</td>${vc.map(c => {
+      const v = ds.rows[ri][c], col = ds.cols[c];
+      return v === '' ? '<td class="empty">—</td>' : `<td class="${col.type==='num'?'num':''}" title="${esc(v.length>40?v:'')}">${esc(fmtCell(col, v))}</td>`;
+    }).join('')}</tr>`).join('');
+    tbody.querySelectorAll('tr[data-r]').forEach(tr => tr.onclick = () => openDrawer(+tr.dataset.r));
+  }
+  $('rangeInfo').textContent = ds.filtered.length
+    ? `Menampilkan ${fmtInt(start+1)}–${fmtInt(start+slice.length)} dari ${fmtInt(ds.filtered.length)} baris` + (ds.filtered.length !== ds.rows.length ? ` (difilter dari ${fmtInt(ds.rows.length)})` : '')
+    : '0 baris';
+  $('pgInfo').textContent = `Hal ${st.page} / ${pages}`;
+  $('firstPg').disabled = $('prevPg').disabled = st.page <= 1;
+  $('nextPg').disabled = $('lastPg').disabled = st.page >= pages;
+}
+function describeFilter(ds, f) {
+  const n = ds.headers[f.col];
+  if (f.op === 'in') {
+    const vals = [...f.values].map(v => v === '' ? '(kosong)' : v);
+    return `<b>${esc(n)}</b>: ${esc(vals.slice(0,3).join(', '))}${vals.length>3 ? ` (+${vals.length-3})` : ''}`;
+  }
+  if (f.op === 'empty' || f.op === 'notempty') return `<b>${esc(n)}</b> ${OPS[f.op]}`;
+  if (f.op === 'between') return `<b>${esc(n)}</b> ${esc(f.value)} – ${esc(f.value2)}`;
+  return `<b>${esc(n)}</b> ${OPS[f.op]} "${esc(f.value)}"`;
+}
+function renderChips(ds) {
+  const st = ds.state, el = $('chips'), parts = [];
+  if (st.search.trim()) parts.push(`<span class="chip"><span class="t">Cari: "<b>${esc(st.search.trim())}</b>"</span><button data-x="search">×</button></span>`);
+  st.filters.forEach((f, i) => parts.push(`<span class="chip"><span class="t" data-edit="${i}" title="Klik untuk ubah">${describeFilter(ds, f)}</span><button data-x="f${i}">×</button></span>`));
+  Object.entries(st.quick).forEach(([c, v]) => { if (v.trim()) parts.push(`<span class="chip"><span class="t"><b>${esc(ds.headers[c])}</b> mengandung "${esc(v.trim())}"</span><button data-x="q${c}">×</button></span>`); });
+  el.classList.toggle('hidden', !parts.length);
+  el.innerHTML = parts.join('');
+  el.querySelectorAll('[data-x]').forEach(b => b.onclick = () => {
+    const x = b.dataset.x;
+    if (x === 'search') { st.search = ''; $('globalSearch').value = ''; }
+    else if (x[0] === 'f') st.filters.splice(+x.slice(1), 1);
+    else delete st.quick[x.slice(1)];
+    st.page = 1; renderData(x[0] === 'q');
+  });
+  el.querySelectorAll('[data-edit]').forEach(t => t.onclick = () => openFilterModal(+t.dataset.edit));
+}
+
+let searchT;
+$('globalSearch').oninput = e => { const ds = active(); ds.state.search = e.target.value; clearTimeout(searchT); searchT = setTimeout(() => { ds.state.page = 1; renderData(false); }, 250); };
+$('hideEmpty').onchange = e => { active().state.hideEmpty = e.target.checked; renderData(true); };
+$('pageSize').onchange = e => { const st = active().state; st.pageSize = +e.target.value; st.page = 1; renderData(false); };
+$('firstPg').onclick = () => { active().state.page = 1; renderData(false); };
+$('prevPg').onclick = () => { active().state.page--; renderData(false); };
+$('nextPg').onclick = () => { active().state.page++; renderData(false); };
+$('lastPg').onclick = () => { active().state.page = 1e9; renderData(false); };
+$('resetBtn').onclick = () => {
+  const ds = active();
+  Object.assign(ds.state, { search:'', filters:[], quick:{}, sort:{col:null,dir:1}, page:1, hidden:new Set(), hideEmpty:false });
+  $('globalSearch').value = ''; $('hideEmpty').checked = false; renderData(true);
+};
+$('exportBtn').onclick = () => {
+  const ds = active(), vc = visibleCols(ds);
+  const q = v => /[",\n\r]/.test(v) ? `"${v.replace(/"/g,'""')}"` : v;
+  const lines = [vc.map(c => q(ds.headers[c])).join(',')].concat(ds.filtered.map(ri => vc.map(c => q(ds.rows[ri][c])).join(',')));
+  const blob = new Blob(['﻿' + lines.join('\r\n')], { type:'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = ds.name.replace(/\.[^.]+$/, '') + '_filtered.csv'; a.click(); URL.revokeObjectURL(a.href);
+};
+
+/* ======================================================================
+   OVERLAYS
+   ====================================================================== */
+document.querySelectorAll('.overlay').forEach(o => {
+  o.addEventListener('mousedown', e => { if (e.target === o) closeOverlay(o); });
+  o.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeOverlay(o));
+});
+function closeOverlay(o) { o.classList.add('hidden'); if (o.id === 'colModal') renderData(true); }
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.querySelectorAll('.overlay:not(.hidden)').forEach(closeOverlay);
+  if (!$('drawer').classList.contains('hidden') && (e.key === 'ArrowDown' || e.key === 'ArrowUp') && document.activeElement !== $('drSearch')) {
+    e.preventDefault(); stepDrawer(e.key === 'ArrowDown' ? 1 : -1);
+  }
+});
+
+/* ---------- filter modal ---------- */
+const FM = { col:null, editIndex:null, mode:'in', op:'contains', values:new Set(), value:'', value2:'', valSearch:'' };
+function openFilterModal(editIndex = null) {
+  const ds = active();
+  Object.assign(FM, { col:null, editIndex, mode:'in', op:'contains', values:new Set(), value:'', value2:'', valSearch:'' });
+  if (editIndex != null) {
+    const f = ds.state.filters[editIndex];
+    Object.assign(FM, { col:f.col, mode: f.op === 'in' ? 'in' : 'cond', op: f.op === 'in' ? 'contains' : f.op, values:new Set(f.values||[]), value:f.value||'', value2:f.value2||'' });
+  }
+  $('fmTitle').textContent = editIndex != null ? 'Ubah filter' : 'Tambah filter';
+  $('fmColSearch').value = '';
+  renderFmCols(); renderFmRight();
+  $('filterModal').classList.remove('hidden');
+  setTimeout(() => $('fmColSearch').focus(), 30);
+}
+function renderFmCols() {
+  const ds = active(), q = $('fmColSearch').value.trim().toLowerCase();
+  const typeLbl = { num:'angka', date:'tanggal', text:'teks' };
+  $('fmCols').innerHTML = ds.headers.map((h, i) => (!q || h.toLowerCase().includes(q))
+    ? `<li data-c="${i}" class="${FM.col===i?'sel':''}"><span>${esc(h)}</span><span class="ty">${ds.cols[i].nonEmpty ? typeLbl[ds.cols[i].type] : 'kosong'}</span></li>` : '').join('');
+  $('fmCols').querySelectorAll('li').forEach(li => li.onclick = () => {
+    const c = +li.dataset.c; if (FM.col === c) return;
+    FM.col = c; FM.values = new Set(); FM.value = FM.value2 = ''; FM.valSearch = '';
+    const u = uniques(ds, c), col = ds.cols[c];
+    FM.mode = u.length <= 300 && col.type === 'text' || u.length <= 40 ? 'in' : 'cond';
+    FM.op = col.type === 'text' ? 'contains' : 'gte';
+    renderFmCols(); renderFmRight();
+  });
+}
+$('fmColSearch').oninput = renderFmCols;
+function renderFmRight() {
+  const ds = active(), R = $('fmRight');
+  if (FM.col == null) { R.innerHTML = '<div class="empty-note">Pilih kolom di sebelah kiri.</div>'; $('fmApply').disabled = true; return; }
+  const col = ds.cols[FM.col], u = uniques(ds, FM.col);
+  const canList = u.length <= 2000;
+  let html = `<div style="font-weight:600;color:var(--navy);margin-bottom:4px">${esc(col.name)}</div>
+    <div class="muted" style="font-size:12px;margin-bottom:12px">${fmtInt(col.nonEmpty)} terisi · ${fmtInt(u.length)} nilai unik · tipe ${col.type}</div>
+    <div class="tabs">${canList ? `<button data-mode="in" class="${FM.mode==='in'?'on':''}">Pilih nilai</button>` : ''}<button data-mode="cond" class="${FM.mode==='cond'?'on':''}">Kondisi</button></div>`;
+  if (FM.mode === 'in' && canList) {
+    html += `<div class="row"><input class="input" id="fmValSearch" placeholder="Cari nilai…" style="flex:1" value="${esc(FM.valSearch)}">
+      <button class="btn sm" id="fmSelAll">Pilih yang tampil</button><button class="btn sm" id="fmSelNone">Kosongkan</button></div>
+      <div class="muted" style="font-size:12px;margin-top:6px" id="fmSelCount"></div><div class="vals" id="fmVals"></div>`;
+  } else {
+    const ops = col.type === 'text' ? ['contains','not_contains','eq','neq','empty','notempty'] : ['eq','neq','gt','gte','lt','lte','between','empty','notempty'];
+    if (!ops.includes(FM.op)) FM.op = ops[0];
+    const itype = col.type === 'num' ? 'number' : col.type === 'date' ? 'date' : 'text';
+    html += `<div class="field-label">Operator</div><select class="input" id="fmOp" style="width:100%">${ops.map(o => `<option value="${o}" ${o===FM.op?'selected':''}>${OPS[o]}</option>`).join('')}</select>
+      <div id="fmValWrap" class="${['empty','notempty'].includes(FM.op)?'hidden':''}"><div class="field-label">Nilai</div>
+      <div class="row"><input class="input" id="fmV1" type="${itype}" value="${esc(FM.value)}" style="flex:1">
+      <span class="${FM.op==='between'?'':'hidden'}" id="fmV2wrap">dan <input class="input" id="fmV2" type="${itype}" value="${esc(FM.value2)}"></span></div></div>`;
+  }
+  R.innerHTML = html;
+  R.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { FM.mode = b.dataset.mode; renderFmRight(); });
+  if (FM.mode === 'in' && canList) {
+    const drawVals = () => {
+      const q = FM.valSearch.toLowerCase();
+      const list = u.filter(([v]) => !q || v.toLowerCase().includes(q)).slice(0, 500);
+      $('fmVals').innerHTML = list.map(([v, n]) => `<label><input type="checkbox" data-v="${esc(v)}" ${FM.values.has(v)?'checked':''}><span>${v === '' ? '<i class="muted">(kosong)</i>' : esc(v)}</span><span class="c">${fmtInt(n)}</span></label>`).join('')
+        || '<div class="empty-note">Tidak ada nilai cocok.</div>';
+      $('fmVals').querySelectorAll('input').forEach(cb => cb.onchange = () => { cb.checked ? FM.values.add(cb.dataset.v) : FM.values.delete(cb.dataset.v); updCount(); });
+      updCount();
+      return list;
+    };
+    const updCount = () => { $('fmSelCount').textContent = `${FM.values.size} nilai dipilih`; $('fmApply').disabled = !FM.values.size; };
+    let shown = drawVals();
+    $('fmValSearch').oninput = e => { FM.valSearch = e.target.value; shown = drawVals(); };
+    $('fmSelAll').onclick = () => { shown.forEach(([v]) => FM.values.add(v)); shown = drawVals(); };
+    $('fmSelNone').onclick = () => { FM.values.clear(); shown = drawVals(); };
+  } else {
+    const upd = () => {
+      const needV = !['empty','notempty'].includes(FM.op);
+      $('fmApply').disabled = needV && (FM.value === '' || (FM.op === 'between' && FM.value2 === ''));
+    };
+    $('fmOp').onchange = e => { FM.op = e.target.value; $('fmValWrap').classList.toggle('hidden', ['empty','notempty'].includes(FM.op)); $('fmV2wrap').classList.toggle('hidden', FM.op !== 'between'); upd(); };
+    $('fmV1').oninput = e => { FM.value = e.target.value; upd(); };
+    $('fmV2').oninput = e => { FM.value2 = e.target.value; upd(); };
+    upd();
+  }
+}
+$('fmApply').onclick = () => {
+  const ds = active();
+  const f = FM.mode === 'in' ? { col:FM.col, op:'in', values:new Set(FM.values) } : { col:FM.col, op:FM.op, value:FM.value, value2:FM.value2 };
+  if (FM.editIndex != null) ds.state.filters[FM.editIndex] = f; else ds.state.filters.push(f);
+  ds.state.page = 1;
+  $('filterModal').classList.add('hidden');
+  renderData(false);
+};
+$('addFilterBtn').onclick = () => openFilterModal();
+
+/* ---------- column picker ---------- */
+function renderColPicker() {
+  const ds = active(), q = $('cpSearch').value.trim().toLowerCase(), st = ds.state;
+  $('cpList').innerHTML = ds.headers.map((h, i) => (!q || h.toLowerCase().includes(q))
+    ? `<label><input type="checkbox" data-c="${i}" ${st.hidden.has(i)?'':'checked'}><span>${esc(h)}</span>${ds.cols[i].nonEmpty ? '' : '<span class="ec">kosong</span>'}</label>` : '').join('');
+  $('cpList').querySelectorAll('input').forEach(cb => cb.onchange = () => { cb.checked ? st.hidden.delete(+cb.dataset.c) : st.hidden.add(+cb.dataset.c); cpCount(); });
+  cpCount();
+}
+function cpCount() { const ds = active(); $('cpCount').textContent = `${ds.headers.length - ds.state.hidden.size} dari ${ds.headers.length} kolom dipilih`; }
+$('colsBtn').onclick = () => { $('cpSearch').value = ''; renderColPicker(); $('colModal').classList.remove('hidden'); };
+$('cpSearch').oninput = renderColPicker;
+$('cpAll').onclick = () => {
+  const ds = active(), q = $('cpSearch').value.trim().toLowerCase();
+  ds.headers.forEach((h, i) => { if (!q || h.toLowerCase().includes(q)) ds.state.hidden.delete(i); }); renderColPicker();
+};
+$('cpNone').onclick = () => {
+  const ds = active(), q = $('cpSearch').value.trim().toLowerCase();
+  ds.headers.forEach((h, i) => { if (!q || h.toLowerCase().includes(q)) ds.state.hidden.add(i); }); renderColPicker();
+};
+
+/* ---------- row drawer ---------- */
+let drRow = null;
+function openDrawer(ri) { drRow = ri; renderDrawer(); $('drawer').classList.remove('hidden'); }
+function renderDrawer() {
+  const ds = active(), r = ds.rows[drRow], q = $('drSearch').value.trim().toLowerCase(), hideE = $('drHideEmpty').checked;
+  const pos = ds.filtered.indexOf(drRow);
+  $('drTitle').textContent = `Detail baris ${pos >= 0 ? fmtInt(pos+1) : ''}`;
+  $('drBody').innerHTML = ds.headers.map((h, i) => {
+    const v = r[i];
+    if (hideE && v === '') return '';
+    if (q && !h.toLowerCase().includes(q) && !v.toLowerCase().includes(q)) return '';
+    return `<div class="kv"><div class="k">${esc(h)}</div><div class="v ${v===''?'empty':''}">${v === '' ? '—' : esc(fmtCell(ds.cols[i], v))}</div></div>`;
+  }).join('') || '<div class="empty-note">Tidak ada kolom cocok.</div>';
+  $('drPrev').disabled = pos <= 0; $('drNext').disabled = pos < 0 || pos >= ds.filtered.length - 1;
+}
+function stepDrawer(d) {
+  const ds = active(), pos = ds.filtered.indexOf(drRow), np = pos + d;
+  if (np < 0 || np >= ds.filtered.length) return;
+  drRow = ds.filtered[np]; renderDrawer();
+}
+$('drSearch').oninput = renderDrawer;
+$('drHideEmpty').onchange = renderDrawer;
+$('drPrev').onclick = () => stepDrawer(-1);
+$('drNext').onclick = () => stepDrawer(1);
+
+renderHome();
+</script>
+</body>
+</html>
