@@ -230,6 +230,45 @@
   .chart{width:100%;height:auto;display:block}
   .chart .gl{stroke:#e6ecf5} .chart .ax{font-size:11px;fill:#5b6b86} .chart .dl{font-size:11px;font-weight:700}
   .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;margin-top:6px;justify-content:center}
+  .fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%}
+  .fbar-l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;font-weight:600;margin-right:2px}
+  .fbar-r{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .fchip{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden}
+  .fchip.on{border-color:var(--blue);background:var(--blue-50)}
+  .fchip.miss{opacity:.5}
+  .fchip-b{border:0;background:transparent;display:flex;flex-direction:column;align-items:flex-start;padding:4px 22px 4px 10px;cursor:pointer;text-align:left;position:relative;font:inherit}
+  .fchip-b span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;font-weight:600;white-space:nowrap}
+  .fchip-b b{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+  .fchip.on .fchip-b b{color:var(--navy);font-weight:600}
+  .fchip-b i{position:absolute;right:8px;bottom:7px;font-style:normal;font-size:10px;color:var(--blue)}
+  .fchip-x{border:0;border-left:1px solid var(--line);background:transparent;color:var(--muted);padding:0 8px;cursor:pointer;font-size:15px}
+  .fchip-x:hover{background:#fdecee;color:#c62f3d}
+  .fpop{position:fixed;z-index:80;display:flex;flex-direction:column;gap:8px;padding:12px;box-shadow:0 12px 32px rgba(10,47,107,.22);overflow:hidden}
+  .fpop-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .fpop-h .muted{font-size:12px}
+  .fpop-list{overflow:auto;min-height:60px;max-height:330px;border:1px solid var(--line-2);border-radius:8px;padding:4px;flex:1 1 auto}
+  .fpop-list label{display:flex;gap:8px;align-items:center;padding:5px 6px;border-radius:6px;font-size:13px;cursor:pointer}
+  .fpop-list label:hover{background:var(--blue-50)}
+  .fpop-list label span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fpop-list label small{color:var(--muted);font-size:11px}
+  .fpop-list input{accent-color:var(--blue)}
+  .fpop-list.cols button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:6px 8px;border-radius:6px;font-size:13px;cursor:pointer}
+  .fpop-list.cols button:hover{background:var(--blue-50)}
+  .fpop-list.cols small{display:block;color:var(--muted);font-size:11px}
+  .fpop-g{font-size:10.5px;text-transform:uppercase;color:var(--muted);font-weight:700;padding:6px 8px 2px;letter-spacing:.3px}
+  .fpop-f{display:flex;gap:8px;align-items:center;justify-content:flex-end}
+  .fpop-f .muted{margin-right:auto;font-size:12px}
+  .fpop-more{padding:6px 8px;font-size:12px}
+  .two-title{font-size:17px;font-weight:700;color:var(--navy);border:1px solid transparent;border-radius:6px;padding:3px 6px;background:transparent;min-width:280px;font-family:inherit}
+  .two-title:hover,.two-title:focus{border-color:var(--line);background:#fff;outline:none}
+  .two-opts{gap:8px 4px;margin-bottom:6px;align-items:flex-end}
+  div.fld{margin-right:12px}
+  .two-tg{display:flex;gap:14px;flex-wrap:wrap;padding:6px 0;text-transform:none;letter-spacing:0;font-weight:400}
+  .two .fbar{padding:10px 0;border-top:1px solid var(--line-2);margin-bottom:8px}
+  .two-add{display:flex;gap:10px;margin:4px 0 20px;align-items:center}
+  .pt a.dr{opacity:0;margin-left:8px;font-size:12px} .pt tr:hover a.dr{opacity:1}
+  .pt th.yr{text-align:center}
+  .pt.two-t td.lbl{min-width:160px}
   @media (max-width:1000px){.charts{grid-template-columns:1fr}}
   @media (max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.fb{grid-template-columns:1fr}}
 </style>
@@ -243,6 +282,7 @@
     <button data-view="data">Semua Data</button>
     <i class="sep"></i>
     <button data-view="summary">Ringkasan</button>
+    <button data-view="two">Tabel 2 Tahun</button>
     <button data-view="trend">Tren</button>
     <button data-view="topn">Top-N</button>
     <button data-view="contrib">Top Contributor</button>
@@ -1251,7 +1291,7 @@ const SLICERS = ['ClientGroup','ProductType','Product2','ClaimType','isPrePost3'
 const SLICER_LABEL = { ClientGroup:'Client Group', ProductType:'Product Type', Product2:'Product2', ClaimType:'Claim Type', isPrePost3:'Prepost', PrimaryTreatmentCategory:'Operatif / Non', Category:'Band Amount/Klaim', 'Mapping Kategori All Client':'Kategori Diagnosis' };
 const SLICER_VAL = { isPrePost3: v => v === '0' ? '0 · Non Prepost' : v === '1' ? '1 · Prepost' : v };
 const DIM_OPTIONS = ['PrimaryDiagnosis2','Mapping Kategori All Client','PrimaryMedicalTreatment','TreatmentPlaceChangeClean2','HCP','DoctorSpecialty','Doctor','ProviderCity2','HospitalGroup','TipeProvider','MappedRoomClass2','AgeCategory','Membership','ClaimType','ProductType','Product2','PrimaryTreatmentCategory','Category','ClientGroup','Gender'];
-const DIM_LABEL = { TreatmentPlaceChangeClean2:'Provider', 'Mapping Kategori All Client':'Kategori Diagnosis', PrimaryDiagnosis2:'Diagnosis', PrimaryMedicalTreatment:'Tindakan' };
+const DIM_LABEL = { PrimaryTreatmentCategory:'Treatment Category', TreatmentPlaceChangeClean2:'Provider', 'Mapping Kategori All Client':'Kategori Diagnosis', PrimaryDiagnosis2:'Diagnosis', PrimaryMedicalTreatment:'Tindakan' };
 const dimLabel = d => DIM_LABEL[d] || d;
 const SERIES_COLORS = ['#0a2f6b','#2b8fd6','#f0a020','#1f8a5b','#c62f3d','#7a5cc7'];
 const TOPN_PRESETS = [
@@ -1268,6 +1308,7 @@ const TOPN_PRESETS = [
 ];
 const PAGES = {
   summary: { title:'Ringkasan Klaim', sub:'Claim Summary · perbandingan periode T vs T-1 per produk, kategori diagnosis dan usia', sl:{ isPrePost3:'0' } },
+  two:     { title:'Tabel 2 Tahun', sub:'Amount · Qty · Cost per Claim YTD tahun lalu vs tahun ini, bisa tambah Full Year, %Qty, Claimant dan LOS. Tiap tabel punya filter sendiri.', sl:{} },
   trend:   { title:'Tren Amount · Qty · CPC', sub:'FY Desember dan YTD per Product2, beserta pertumbuhan YoY', sl:{ isPrePost3:'0' } },
   topn:    { title:'Top-N Ranking', sub:'Peringkat diagnosis / kategori / tindakan / provider dengan baris Others dan Grand Total', sl:{ ProductType:'IP', isPrePost3:'0' } },
   contrib: { title:'Top Contributor', sub:'Member dengan nilai klaim terbesar', sl:{} },
@@ -1341,7 +1382,7 @@ const has = (ds, name) => facts(ds).ix[name] != null;
 function anaState(ds, page) {
   ds.ana = ds.ana || {};
   if (!ds.ana[page]) {
-    ds.ana[page] = { sl: { ...PAGES[page].sl }, useData:false, measure:'amo', open:{}, sortBy:'amo', topN:10,
+    ds.ana[page] = { sl: { ...PAGES[page].sl }, slCols: LS.get('slcols:' + page, null) || [...SLICERS], useData:false, measure:'amo', open:{}, sortBy:'amo', topN:10,
       preset:'kat', dims:[...TOPN_PRESETS[0].dims], split:TOPN_PRESETS[0].split, period:'TP', metric:'amo',
       pivots:[{ dims:['Mapping Kategori All Client','PrimaryDiagnosis2'], measure:'amo' }, { dims:['AgeCategory','Membership'], measure:'amo' }],
       statusDim:'PrimaryDiagnosis2', shiftSel:null };
@@ -1354,8 +1395,7 @@ function baseRows(ds, st, skip = []) {
   const F = facts(ds);
   let src = null;
   if (st.useData) { computeFiltered(ds); src = ds.filtered; }
-  const preds = Object.entries(st.sl).filter(([k, v]) => v !== '' && v != null && F.ix[k] != null && !skip.includes(k))
-    .map(([k, v]) => compilePred(ds, { col:F.ix[k], op:'in', values:new Set([v]) }));
+  const preds = fbarPreds(ds, { sel:st.sl }, skip);
   const out = [], n = src ? src.length : ds.n;
   outer: for (let j = 0; j < n; j++) {
     const i = src ? src[j] : j;
@@ -1431,7 +1471,7 @@ function renderAna() {
   bindBasis(ds);
   bindSlicers(ds, page, st);
   const body = $('anaBody');
-  try { ({ summary:pgSummary, trend:pgTrend, topn:pgTopN, contrib:pgContrib, status:pgStatus, shift:pgShift })[page](ds, st, body); }
+  try { ({ summary:pgSummary, two:pgTwo, trend:pgTrend, topn:pgTopN, contrib:pgContrib, status:pgStatus, shift:pgShift })[page](ds, st, body); }
   catch (e) { console.error(e); body.innerHTML = `<div class="msg err">Gagal menghitung: ${esc(e.message)}</div>`; }
 }
 function basisBar(ds) {
@@ -1452,34 +1492,28 @@ function slicerVals(ds, name) {
   const c = col(ds, name); if (c == null) return [];
   return uniques(ds, c).map(([v]) => v).filter(v => v !== '').sort((a, b) => a.localeCompare(b, 'id', { numeric:true }));
 }
+const pageCfg = st => ({ get cols() { return st.slCols; }, set cols(v) { st.slCols = v; }, get sel() { return st.sl; } });
 function slicerBar(ds, page, st) {
-  const items = SLICERS.filter(s => has(ds, s)).map(s => {
-    const vals = slicerVals(ds, s), cur = st.sl[s] ?? '';
-    if (cur && !vals.includes(cur)) vals.unshift(cur);
-    const lab = SLICER_VAL[s] || (v => v);
-    return `<label class="slicer ${cur ? 'on' : ''}"><span>${esc(SLICER_LABEL[s] || s)}</span>
-      <select data-sl="${esc(s)}"><option value="">(Semua)</option>${vals.map(v => `<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(lab(v))}</option>`).join('')}</select></label>`;
-  }).join('');
   const nData = ds.state.filters.length + Object.values(ds.state.quick).filter(v => v.trim()).length + (ds.state.search.trim() ? 1 : 0);
-  return `<div class="card slicers">${items}
-    <div class="slicer-tools">
+  return `<div class="card slicers">${fbarHtml(ds, pageCfg(st), 'pg', `
       <label class="switch" title="Pakai juga filter yang sedang aktif di halaman Semua Data"><input type="checkbox" id="useData" ${st.useData?'checked':''}> Ikut filter Semua Data${nData ? ` (${nData})` : ''}</label>
-      <button class="btn sm ghost" id="slReset">Reset slicer</button>
-    </div></div>`;
+      <button class="btn sm ghost" id="slReset" title="Kembali ke filter bawaan halaman ini">Reset</button>`)}</div>`;
 }
 function bindSlicers(ds, page, st) {
-  document.querySelectorAll('[data-sl]').forEach(s => s.onchange = () => { st.sl[s.dataset.sl] = s.value; renderAna(); });
+  bindFbar(document.querySelector('.slicers'), ds, pageCfg(st), 'pg', () => { LS.set('slcols:' + page, st.slCols); renderAna(); });
   $('useData').onchange = e => { st.useData = e.target.checked; renderAna(); };
   $('slReset').onclick = () => {
     st.sl = page === 'topn' ? { ...(TOPN_PRESETS.find(p => p.id === st.preset) || TOPN_PRESETS[0]).sl } : { ...PAGES[page].sl };
+    st.slCols = [...SLICERS]; LS.set('slcols:' + page, null);
     renderAna();
   };
 }
 /* buka Semua Data dengan filter yang sama */
 function drill(ds, st, extra = [], period = null) {
   const F = facts(ds), filters = [];
-  const conds = Object.entries(st.sl).filter(([k, v]) => v !== '' && F.ix[k] != null).concat(extra.filter(([k]) => F.ix[k] != null));
-  for (const [k, v] of conds) filters.push({ col:F.ix[k], op:'in', values:new Set([v]) });
+  const conds = Object.entries(st.sl).filter(([k, v]) => asArr(v).length && F.ix[k] != null).map(([k, v]) => [k, asArr(v)])
+    .concat(extra.filter(([k]) => F.ix[k] != null).map(([k, v]) => [k, Array.isArray(v) ? v : [v]]));
+  for (const [k, v] of conds) filters.push({ col:F.ix[k], op:'in', values:new Set(v) });
   if (period) {
     const p2 = n => String(n).padStart(2, '0');
     const [y, m1, m2] = period === 'TP' ? [F.maxY, 1, F.maxM] : period === 'T1P' ? [F.maxY-1, 1, F.maxM] : period === 'T1' ? [F.maxY-1, 1, 12] : [null];
@@ -1496,6 +1530,184 @@ function bindTabs(root, name, fn) { root.querySelectorAll(`[data-tabs="${name}"]
 const dimSelect = (attr, cur, allowNone, ds) => `<select class="input sm-input" ${attr}>${allowNone ? `<option value="">(tidak ada)</option>` : ''}${DIM_OPTIONS.filter(d => has(ds, d)).map(d => `<option value="${esc(d)}" ${d===cur?'selected':''}>${esc(dimLabel(d))}</option>`).join('')}</select>`;
 function kpi(label, value, sub, subStyle = '') { return `<div class="card kpi"><div class="k">${label}</div><div class="v">${value}</div>${sub ? `<div class="s" style="${subStyle}">${sub}</div>` : ''}</div>`; }
 const growthTxt = g => `<span class="${g > 0 ? 'up' : g < 0 ? 'down' : ''}">${g > 0 ? '▲' : g < 0 ? '▼' : '■'} ${fP(g)}</span>`;
+
+/* ======================================================================
+   FILTER PILIHAN SENDIRI: bar filter, popover nilai, preset
+   cfg = { cols:[nama kolom], sel:{ kolom: [nilai] } } — kosong = semua nilai
+   ====================================================================== */
+const asArr = v => v == null || v === '' ? [] : Array.isArray(v) ? v : [String(v)];
+const fLabel = c => SLICER_LABEL[c] || DIM_LABEL[c] || c;
+const fVal = (c, v) => v === '' ? '(kosong)' : (SLICER_VAL[c] ? SLICER_VAL[c](v) : v);
+const fPct = v => v == null || isNaN(v) ? '—' : nf1.format(v * 100) + '%';
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem('claims-dash:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('claims-dash:' + k, JSON.stringify(v)); } catch {} },
+};
+const clone = o => JSON.parse(JSON.stringify(o));
+function fbarCols(cfg) {
+  for (const [k, v] of Object.entries(cfg.sel)) if (asArr(v).length && !cfg.cols.includes(k)) cfg.cols.push(k);
+  return cfg.cols;
+}
+function fbarPreds(ds, cfg, skip = []) {
+  const F = facts(ds);
+  return Object.entries(cfg.sel).filter(([k, v]) => asArr(v).length && F.ix[k] != null && !skip.includes(k))
+    .map(([k, v]) => compilePred(ds, { col:F.ix[k], op:'in', values:new Set(asArr(v)) }));
+}
+function fbarHtml(ds, cfg, key, extra = '') {
+  const presets = LS.get('presets', []);
+  const chips = fbarCols(cfg).filter(c => has(ds, c) || asArr(cfg.sel[c]).length).map(c => {
+    const ok = has(ds, c), v = asArr(cfg.sel[c]);
+    const txt = !v.length ? 'Semua' : v.length === 1 ? fVal(c, v[0]) : `${fVal(c, v[0])} +${v.length - 1}`;
+    return `<span class="fchip ${v.length ? 'on' : ''} ${ok ? '' : 'miss'}"><button class="fchip-b" data-fb="${key}" data-fc="${esc(c)}" ${ok ? `title="${esc(v.map(x => fVal(c, x)).join(', ') || 'Semua nilai')}"` : 'disabled title="Kolom tidak ada di file ini"'}><span>${esc(fLabel(c))}</span><b>${esc(txt)}</b><i>▾</i></button><button class="fchip-x" data-fbx="${key}" data-fc="${esc(c)}" title="Buang filter ini">×</button></span>`;
+  }).join('');
+  return `<div class="fbar" data-fbar="${key}">
+    <span class="fbar-l">Filter</span>${chips}
+    <button class="btn sm ghost" data-fbadd="${key}">+ Tambah filter</button>
+    <span class="fbar-r">${extra}
+      <select class="input sm-input" data-fbpre="${key}"><option value="">Pakai preset…</option>${presets.map(p => `<option value="${esc(p.id)}">${esc(p.name)}${p.layout ? ' · tabel' : ''}</option>`).join('')}${presets.length ? '<option value="__del">Hapus preset…</option>' : ''}</select>
+      <button class="btn sm" data-fbsave="${key}">Simpan preset</button>
+      <button class="btn sm ghost" data-fbclr="${key}" title="Kosongkan semua nilai filter">Kosongkan</button></span></div>`;
+}
+/* lay (opsional) = { get(), set(l) } untuk ikut menyimpan tampilan tabel di preset */
+function bindFbar(root, ds, cfg, key, onChange, lay) {
+  const q = a => root.querySelectorAll(`[${a}="${key}"]`);
+  q('data-fb').forEach(b => b.onclick = () => popValues(ds, cfg, b.dataset.fc, b, onChange));
+  q('data-fbx').forEach(b => b.onclick = () => { cfg.cols = cfg.cols.filter(c => c !== b.dataset.fc); delete cfg.sel[b.dataset.fc]; onChange(); });
+  q('data-fbadd').forEach(b => b.onclick = () => popAddCol(ds, cfg, key, b, onChange));
+  q('data-fbclr').forEach(b => b.onclick = () => { for (const k of Object.keys(cfg.sel)) delete cfg.sel[k]; onChange(); });
+  q('data-fbsave').forEach(b => b.onclick = () => popSave(cfg, b, lay, onChange));
+  q('data-fbpre').forEach(s => s.onchange = () => {
+    const v = s.value; s.value = '';
+    if (v === '__del') return popPresets(s, onChange);
+    const p = LS.get('presets', []).find(x => x.id === v); if (!p) return;
+    cfg.cols = [...p.cols];
+    for (const k of Object.keys(cfg.sel)) delete cfg.sel[k];
+    Object.assign(cfg.sel, clone(p.sel));
+    if (p.layout && lay) lay.set(clone(p.layout));
+    onChange();
+  });
+}
+
+/* ---------- popover ---------- */
+const POP = { el:null, off:null, key:null };
+function popClose() {
+  if (POP.el) POP.el.remove();
+  if (POP.off) { document.removeEventListener('mousedown', POP.off, true); document.removeEventListener('keydown', POP.key, true); }
+  POP.el = POP.off = POP.key = null;
+}
+function popOpen(anchor, html, width = 330) {
+  popClose();
+  const el = document.createElement('div');
+  el.className = 'fpop card'; el.style.width = width + 'px'; el.innerHTML = html;
+  document.body.appendChild(el);
+  const r = anchor.getBoundingClientRect();
+  el.style.left = Math.max(8, Math.min(r.left, innerWidth - width - 14)) + 'px';
+  const below = innerHeight - r.bottom - 14;
+  if (below < 300 && r.top > below) { el.style.bottom = (innerHeight - r.top + 6) + 'px'; el.style.maxHeight = (r.top - 14) + 'px'; }
+  else { el.style.top = (r.bottom + 6) + 'px'; el.style.maxHeight = below + 'px'; }
+  POP.el = el;
+  POP.off = e => { if (!el.contains(e.target) && !anchor.contains(e.target)) popClose(); };
+  POP.key = e => { if (e.key === 'Escape') popClose(); };
+  setTimeout(() => { if (POP.el !== el) return; document.addEventListener('mousedown', POP.off, true); document.addEventListener('keydown', POP.key, true); });
+  return el;
+}
+function popValues(ds, cfg, c, anchor, onChange) {
+  const all = uniques(ds, col(ds, c)), sel = new Set(asArr(cfg.sel[c])), MAX = 300;
+  const el = popOpen(anchor, `<div class="fpop-h"><b>${esc(fLabel(c))}</b><span class="muted" data-n></span></div>
+    <input class="input" data-q placeholder="Cari dari ${fmtInt(all.length)} nilai…">
+    <div class="row"><button class="btn sm ghost" data-all>Pilih yang tampil</button><button class="btn sm ghost" data-none>Kosongkan</button></div>
+    <div class="fpop-list" data-l></div>
+    <div class="fpop-f"><span class="muted">Tidak ada yang dipilih = semua</span><button class="btn sm" data-x>Batal</button><button class="btn sm primary" data-ok>Terapkan</button></div>`);
+  const $q = el.querySelector('[data-q]'), $l = el.querySelector('[data-l]'), $n = el.querySelector('[data-n]');
+  let shown = [];
+  const count = () => { $n.textContent = sel.size ? `${fmtInt(sel.size)} dipilih` : 'semua nilai'; };
+  const draw = () => {
+    const s = $q.value.trim().toLowerCase();
+    const hits = s ? all.filter(([v]) => fVal(c, v).toLowerCase().includes(s)) : all;
+    shown = hits.slice(0, MAX);
+    $l.innerHTML = shown.map(([v, n], j) => `<label><input type="checkbox" data-j="${j}" ${sel.has(v) ? 'checked' : ''}><span>${esc(fVal(c, v))}</span><small>${fmtInt(n)}</small></label>`).join('')
+      + (hits.length > MAX ? `<div class="muted fpop-more">${fmtInt(hits.length - MAX)} nilai lain tidak tampil. Ketik untuk mencari.</div>` : '')
+      + (hits.length ? '' : '<div class="muted fpop-more">Tidak ada nilai yang cocok.</div>');
+    count();
+  };
+  $l.onchange = e => { const j = e.target.dataset.j; if (j == null) return; const v = shown[+j][0]; e.target.checked ? sel.add(v) : sel.delete(v); count(); };
+  $q.oninput = draw;
+  $q.onkeydown = e => { if (e.key === 'Enter') el.querySelector('[data-ok]').click(); };
+  el.querySelector('[data-all]').onclick = () => { shown.forEach(([v]) => sel.add(v)); draw(); };
+  el.querySelector('[data-none]').onclick = () => { sel.clear(); draw(); };
+  el.querySelector('[data-x]').onclick = popClose;
+  el.querySelector('[data-ok]').onclick = () => {
+    if (sel.size) cfg.sel[c] = [...sel]; else delete cfg.sel[c];
+    if (!cfg.cols.includes(c)) cfg.cols.push(c);
+    popClose(); onChange();
+  };
+  draw(); $q.focus();
+}
+function popAddCol(ds, cfg, key, anchor, onChange) {
+  const used = new Set(cfg.cols);
+  const pref = [...SLICERS, ...DIM_OPTIONS].filter((c, i, a) => a.indexOf(c) === i && has(ds, c));
+  const rest = ds.headers.filter(h => !pref.includes(h)).sort((a, b) => a.localeCompare(b));
+  const el = popOpen(anchor, `<div class="fpop-h"><b>Tambah filter</b><span class="muted">${fmtInt(ds.headers.length)} kolom</span></div>
+    <input class="input" data-q placeholder="Cari nama kolom…"><div class="fpop-list cols" data-l></div>`, 300);
+  const $q = el.querySelector('[data-q]'), $l = el.querySelector('[data-l]');
+  const draw = () => {
+    const s = $q.value.trim().toLowerCase();
+    const mk = list => list.filter(c => !used.has(c) && (!s || c.toLowerCase().includes(s) || fLabel(c).toLowerCase().includes(s)))
+      .map(c => `<button data-c="${esc(c)}">${esc(fLabel(c))}${fLabel(c) !== c ? `<small>${esc(c)}</small>` : ''}</button>`).join('');
+    const a = mk(pref), b = mk(rest);
+    $l.innerHTML = (a ? `<div class="fpop-g">Sering dipakai</div>${a}` : '') + (b ? `<div class="fpop-g">Semua kolom</div>${b}` : '') || '<div class="muted fpop-more">Tidak ada kolom yang cocok.</div>';
+  };
+  const pick = c => {
+    cfg.cols.push(c); popClose(); onChange();
+    const chip = document.querySelector(`[data-fb="${key}"][data-fc="${CSS.escape(c)}"]`);
+    if (chip) chip.click();
+  };
+  $l.onclick = e => { const b = e.target.closest('[data-c]'); if (b) pick(b.dataset.c); };
+  $q.oninput = draw;
+  $q.onkeydown = e => { if (e.key === 'Enter') { const b = $l.querySelector('[data-c]'); if (b) pick(b.dataset.c); } };
+  draw(); $q.focus();
+}
+function popSave(cfg, anchor, lay, onChange) {
+  const n = Object.values(cfg.sel).filter(v => asArr(v).length).length;
+  const el = popOpen(anchor, `<div class="fpop-h"><b>Simpan preset</b><span class="muted">${cfg.cols.length} filter · ${n} terisi</span></div>
+    <input class="input" data-q placeholder="Nama preset, mis. IP Non Prepost">
+    ${lay ? '<label class="switch"><input type="checkbox" data-lay checked> Ikut simpan tampilan tabel (baris, kolom, urutan)</label>' : ''}
+    <div class="muted" style="font-size:12px">Preset tersimpan di browser ini dan bisa dipakai di semua tabel dan halaman.</div>
+    <div class="fpop-f"><button class="btn sm" data-x>Batal</button><button class="btn sm primary" data-ok>Simpan</button></div>`, 320);
+  const $q = el.querySelector('[data-q]');
+  el.querySelector('[data-x]').onclick = popClose;
+  const save = () => {
+    const name = $q.value.trim(); if (!name) { $q.focus(); return; }
+    const list = LS.get('presets', []), p = { id:'p' + Date.now().toString(36), name, cols:[...cfg.cols], sel:clone(cfg.sel) };
+    if (lay && el.querySelector('[data-lay]').checked) p.layout = lay.get();
+    const same = list.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
+    if (same >= 0) { if (!confirm(`Preset "${list[same].name}" sudah ada. Timpa?`)) return; p.id = list[same].id; list[same] = p; } else list.push(p);
+    LS.set('presets', list); popClose(); onChange();
+  };
+  el.querySelector('[data-ok]').onclick = save;
+  $q.onkeydown = e => { if (e.key === 'Enter') save(); };
+  $q.focus();
+}
+function popPresets(anchor, onChange) {
+  const draw = () => {
+    const list = LS.get('presets', []);
+    el.querySelector('[data-l]').innerHTML = list.map(p => `<label><span>${esc(p.name)}</span><small>${p.cols.length} filter${p.layout ? ' · tabel' : ''}</small><button class="btn sm ghost" data-del="${esc(p.id)}">Hapus</button></label>`).join('') || '<div class="muted fpop-more">Belum ada preset.</div>';
+  };
+  const el = popOpen(anchor, `<div class="fpop-h"><b>Hapus preset</b></div><div class="fpop-list" data-l></div><div class="fpop-f"><button class="btn sm primary" data-x>Selesai</button></div>`, 320);
+  el.querySelector('[data-l]').onclick = e => {
+    const b = e.target.closest('[data-del]'); if (!b) return;
+    e.preventDefault();
+    LS.set('presets', LS.get('presets', []).filter(p => p.id !== b.dataset.del)); draw();
+  };
+  el.querySelector('[data-x]').onclick = () => { popClose(); onChange(); };
+  draw();
+}
+/* pilihan kolom untuk baris tabel */
+function colSelect(ds, attr, cur, allowNone) {
+  const pref = DIM_OPTIONS.filter(d => has(ds, d)), rest = ds.headers.filter(h => !pref.includes(h)).sort((a, b) => a.localeCompare(b));
+  const o = c => `<option value="${esc(c)}" ${c === cur ? 'selected' : ''}>${esc(dimLabel(c))}</option>`;
+  return `<select class="input sm-input" ${attr}>${allowNone ? '<option value="">(tidak ada)</option>' : ''}<optgroup label="Sering dipakai">${pref.map(o).join('')}</optgroup><optgroup label="Semua kolom">${rest.map(o).join('')}</optgroup></select>`;
+}
 
 /* ======================================================================
    1. RINGKASAN (Claim Summary)
@@ -1609,6 +1821,139 @@ function periodPivot(ds, st, idx, pv, el, title) {
   const ea = el.querySelector('[data-expall]');
   if (ea) ea.onclick = () => { if (open.size) open.clear(); else groups.forEach(([k]) => open.add(k)); renderAna(); };
   el.querySelectorAll('tr.exp').forEach(tr => tr.onclick = () => { const k = tr.dataset.k; open.has(k) ? open.delete(k) : open.add(k); renderAna(); });
+}
+
+/* ======================================================================
+   TABEL 2 TAHUN (YTD T-1 vs YTD T, opsi Full Year, %Qty, Claimant, LOS)
+   ====================================================================== */
+const TWO_NEW = (title = 'Per Treatment Category', dim = 'PrimaryTreatmentCategory') =>
+  ({ id:'t' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title, dim, dim2:'', topN:0, sort:'amo',
+     show:{ pq:true, cl:false, los:false, fy:false }, f:{ cols:[], sel:{} } });
+const TWO_MAX_ROWS = 500;
+function twoTables(st) {
+  if (!st.tables) st.tables = LS.get('two-tables', null) || [TWO_NEW()];
+  for (const t of st.tables) { t.f = t.f || { cols:[], sel:{} }; t.show = { pq:true, cl:false, los:false, fy:false, ...t.show }; t.sort = t.sort || 'amo'; }
+  return st.tables;
+}
+const saveTwo = st => LS.set('two-tables', st.tables);
+function pgTwo(ds, st, body) {
+  const tables = twoTables(st), idx = baseRows(ds, st);
+  body.innerHTML = tables.map(t => `<div data-two="${esc(t.id)}"></div>`).join('')
+    + `<div class="two-add"><button class="btn primary" id="twoAdd">+ Tambah tabel</button><button class="btn ghost" id="twoReset">Kembalikan ke 1 tabel bawaan</button>
+       <span class="muted">Susunan tabel dan filternya tersimpan otomatis di browser ini.</span></div>`;
+  tables.forEach(t => twoTable(ds, st, idx, t, body.querySelector(`[data-two="${CSS.escape(t.id)}"]`)));
+  $('twoAdd').onclick = () => { tables.push(TWO_NEW('Tabel baru', has(ds, 'ProductType') ? 'ProductType' : ds.headers[0])); saveTwo(st); renderAna(); };
+  $('twoReset').onclick = () => { if (!confirm('Hapus semua tabel dan kembali ke 1 tabel bawaan?')) return; st.tables = [TWO_NEW()]; saveTwo(st); renderAna(); };
+}
+function twoTable(ds, st, idxBase, t, el) {
+  const F = facts(ds), key = 'tb' + t.id;
+  const redraw = () => { saveTwo(st); twoTable(ds, st, idxBase, t, el); };
+  const preds = fbarPreds(ds, t.f);
+  const idx = preds.length ? idxBase.filter(i => { for (const p of preds) if (!p(i)) return false; return true; }) : idxBase;
+  const dim = has(ds, t.dim) ? t.dim : has(ds, 'ProductType') ? 'ProductType' : ds.headers[0];
+  const dim2 = t.dim2 && has(ds, t.dim2) && t.dim2 !== dim ? t.dim2 : '';
+  /* kelompokkan */
+  const g1 = getS(ds, F.ix[dim]), g2 = dim2 ? getS(ds, F.ix[dim2]) : null, top = new Map(), tot = acc();
+  for (const i of idx) {
+    const a = g1(i); let g = top.get(a); if (!g) top.set(a, g = { x:acc(), kids:new Map() });
+    addRow(ds, g.x, i); addRow(ds, tot, i);
+    if (g2) { const b = g2(i); let x = g.kids.get(b); if (!x) g.kids.set(b, x = acc()); addRow(ds, x, i); }
+  }
+  const S = t.show, hasC = has(ds, 'MemberNo'), hasL = has(ds, 'LOS'), mt = metrics(ds, tot);
+  const B = S.fy ? [1, 2, 3] : [2, 3];
+  const G = [
+    { name:'Amount', v:m => m.amo, f:fN, g:true },
+    { name:'Qty', v:m => m.q, f:fN, g:true },
+    S.pq && { name:'%Qty', v:m => m.q.map((x, b) => mt.q[b] ? x / mt.q[b] : 0), f:fPct, g:false },
+    S.cl && hasC && { name:'Claimant', v:m => m.c, f:fN, g:true },
+    { name:'Cost per Claim', v:m => m.cpc, f:fN, g:true },
+    S.los && hasL && { name:'LOS', v:m => m.los, f:fD, g:true },
+  ].filter(Boolean);
+  const cells = m => G.map(g => { const v = g.v(m);
+    return B.map(b => `<td>${g.f(v[b])}</td>`).join('') + (g.g ? `<td style="${cfStyle(growth(v[3], v[2]))}">${fP(growth(v[3], v[2]))}</td>` : ''); }).join('');
+  /* urutan */
+  const SK = { amo:m => m.amo, q:m => m.q, cl:m => m.c, cpc:m => m.cpc, los:m => m.los }[t.sort];
+  const cmp = (a, b) => SK ? (SK(b[1])[3] - SK(a[1])[3] || SK(b[1])[2] - SK(a[1])[2] || a[0].localeCompare(b[0], 'id', { numeric:true }))
+    : a[0].localeCompare(b[0], 'id', { numeric:true });
+  const ranked = [...top.entries()].map(([k, g]) => [k, metrics(ds, g.x), g]).sort(cmp);
+  const n = t.topN || Math.min(ranked.length, TWO_MAX_ROWS), shown = ranked.slice(0, n), rest = ranked.slice(n);
+  let others = null;
+  if (rest.length) { const rk = new Set(rest.map(r => r[0])); others = acc(); for (const i of idx) if (rk.has(g1(i))) addRow(ds, others, i); }
+  /* baris */
+  st.open[key] = st.open[key] || new Set();
+  const open = st.open[key];
+  const lbl = k => k === '' ? '<i class="muted">(kosong)</i>' : esc(k);
+  const body = shown.map(([k, m, g], r) => {
+    const isOpen = dim2 && open.has(k);
+    let h = `<tr class="${dim2 ? 'exp' : ''}" data-k="${esc(k)}"><td class="lbl">${dim2 ? `<span class="tw">${isOpen ? '▾' : '▸'}</span>` : ''}${lbl(k)}<a href="#" class="dr" data-dr="${r}" title="Lihat baris datanya">↗</a></td>${cells(m)}</tr>`;
+    if (isOpen) h += [...g.kids.entries()].map(([k2, x]) => [k2, metrics(ds, x)]).sort(cmp)
+      .map(([k2, m2]) => `<tr class="kid"><td class="lbl">${lbl(k2)}<a href="#" class="dr" data-dr="${r}" data-dr2="${esc(k2)}" title="Lihat baris datanya">↗</a></td>${cells(m2)}</tr>`).join('');
+    return h;
+  }).join('')
+    + (others ? `<tr class="oth"><td class="lbl">Others (${fmtInt(rest.length)})</td>${cells(metrics(ds, others))}</tr>` : '')
+    + `<tr class="total"><td class="lbl">Total</td>${cells(mt)}</tr>`;
+  /* kepala tabel */
+  const yLab = b => b === 1 ? `${F.maxY - 1}<small>Full Year</small>` : `${b === 2 ? F.maxY - 1 : F.maxY}<small>${F.maxM === 12 ? 'Full Year' : `YTD ${MONTHS[0]}–${MONTHS[F.maxM - 1]}`}</small>`;
+  const grLab = S.fy ? 'Growth<small>YTD</small>' : 'Growth<small>YoY</small>';
+  const head = `<tr><th rowspan="2" class="lbl">${esc(dimLabel(dim))}${dim2 ? ` › ${esc(dimLabel(dim2))}` : ''}</th>${G.map(g => `<th colspan="${B.length + (g.g ? 1 : 0)}" class="grp">${g.name}</th>`).join('')}</tr>
+    <tr>${G.map(g => B.map(b => `<th class="yr">${yLab(b)}</th>`).join('') + (g.g ? `<th class="yr">${grLab}</th>` : '')).join('')}</tr>`;
+  /* kontrol */
+  const lay = !S.cl && !S.los ? '2y' : S.los && !S.cl ? 'l' : S.los && S.cl ? 'lc' : '';
+  const tg = (k, label, ok = true) => `<label class="switch" ${ok ? '' : 'title="Kolom tidak ada di file ini"'}><input type="checkbox" data-tg="${k}" ${S[k] ? 'checked' : ''} ${ok ? '' : 'disabled'}> ${label}</label>`;
+  const sortOpts = [['amo','Amount'],['q','Qty'],['cl','Claimant'],['cpc','Cost per Claim'],['los','LOS'],['name','Nama (A–Z)']];
+  const trunc = !t.topN && ranked.length > TWO_MAX_ROWS;
+  el.innerHTML = `<div class="card panel two">
+    <div class="panel-h"><input class="two-title" data-tt value="${esc(t.title)}" title="Klik untuk ganti judul">
+      <div class="row"><span class="muted">${fmtInt(idx.length)} baris data · ${fmtInt(ranked.length)} ${esc(dimLabel(dim))}</span>
+        <button class="btn sm ghost" data-tup title="Naikkan">▲</button><button class="btn sm ghost" data-tdown title="Turunkan">▼</button>
+        <button class="btn sm ghost" data-tcsv>Unduh CSV</button><button class="btn sm ghost" data-tdup>Duplikat</button><button class="btn sm ghost" data-tdel>Hapus</button></div></div>
+    <div class="row two-opts">
+      <div class="fld"><span>Baris</span>${colSelect(ds, 'data-td1', dim, false)}</div>
+      <div class="fld"><span>Sub-baris</span>${colSelect(ds, 'data-td2', dim2, true)}</div>
+      <div class="fld"><span>Tampilan</span>${segTabs('lay', lay, [['2y','2 Year'],['l','2 Year + LOS'],['lc','2 Year + LOS & Claimant']])}</div>
+      <div class="fld"><span>Kolom</span><div class="two-tg">${tg('fy', `Full Year ${F.maxY - 1}`)}${tg('pq', '%Qty')}${tg('cl', 'Claimant', hasC)}${tg('los', 'LOS', hasL)}</div></div>
+      <div class="fld"><span>Urut</span><select class="input sm-input" data-tsort>${sortOpts.map(([v, l]) => `<option value="${v}" ${v === t.sort ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="fld"><span>Top N</span><select class="input sm-input" data-tn>${[0,5,10,15,20,25,50,100].map(v => `<option value="${v}" ${v === (t.topN || 0) ? 'selected' : ''}>${v || 'Semua'}</option>`).join('')}</select></div>
+    </div>
+    ${fbarHtml(ds, t.f, key)}
+    ${idx.length ? `<div class="pt-wrap tall"><table class="pt two-t"><thead>${head}</thead><tbody>${body}</tbody></table></div>` : '<div class="empty-note">Tidak ada data dengan filter ini.</div>'}
+    <div class="legend-cf"><span><i style="background:#70AD47"></i>0–10%</span><span><i style="background:#FFC000"></i>10–20%</span><span><i style="background:#FF0000"></i>&gt;20%</span>
+      <span class="muted">Growth = YTD ${F.maxY} vs YTD ${F.maxY - 1} · %Qty = porsi Qty terhadap Total · LOS = rata-rata${dim2 ? ' · klik baris untuk rinci' : ''}${trunc ? ` · hanya ${TWO_MAX_ROWS} teratas yang tampil, sisanya di Others` : ''}</span></div>
+  </div>`;
+  /* event */
+  const q = s => el.querySelector(s);
+  q('[data-tt]').onchange = e => { t.title = e.target.value.trim() || 'Tabel'; saveTwo(st); };
+  q('[data-td1]').onchange = e => { t.dim = e.target.value; open.clear(); redraw(); };
+  q('[data-td2]').onchange = e => { t.dim2 = e.target.value; open.clear(); redraw(); };
+  q('[data-tsort]').onchange = e => { t.sort = e.target.value; redraw(); };
+  q('[data-tn]').onchange = e => { t.topN = +e.target.value; redraw(); };
+  bindTabs(el, 'lay', v => { S.los = v !== '2y'; S.cl = v === 'lc'; redraw(); });
+  el.querySelectorAll('[data-tg]').forEach(cb => cb.onchange = () => { S[cb.dataset.tg] = cb.checked; redraw(); });
+  const move = d => { const a = st.tables, i = a.indexOf(t), j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; saveTwo(st); renderAna(); };
+  q('[data-tup]').onclick = () => move(-1);
+  q('[data-tdown]').onclick = () => move(1);
+  q('[data-tdup]').onclick = () => { const c = { ...clone(t), id:TWO_NEW().id, title:t.title + ' (salinan)' }; st.tables.splice(st.tables.indexOf(t) + 1, 0, c); saveTwo(st); renderAna(); };
+  q('[data-tdel]').onclick = () => { if (!confirm(`Hapus tabel "${t.title}"?`)) return; st.tables = st.tables.filter(x => x !== t); saveTwo(st); renderAna(); };
+  q('[data-tcsv]').onclick = () => {
+    const tbl = el.querySelector('table'); if (!tbl) return;
+    const hd = [dimLabel(dim) + (dim2 ? ' > ' + dimLabel(dim2) : '')];
+    G.forEach(g => { B.forEach(b => hd.push(`${g.name} ${b === 1 ? 'FY ' + (F.maxY - 1) : 'YTD ' + (b === 2 ? F.maxY - 1 : F.maxY)}`)); if (g.g) hd.push(`${g.name} Growth`); });
+    const lines = [hd, ...[...tbl.tBodies[0].rows].map(tr => [...tr.cells].map(td => td.textContent.replace('↗', '').replace(/^[▸▾]/, '').trim()))];
+    const csv = '﻿' + lines.map(r => r.map(v => /[",;\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v).join(';')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv' })); a.download = (t.title || 'tabel') + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  bindFbar(el, ds, t.f, key, redraw, {
+    get: () => ({ dim:t.dim, dim2:t.dim2, sort:t.sort, topN:t.topN, show:{ ...t.show } }),
+    set: l => { Object.assign(t, { dim:l.dim, dim2:l.dim2 || '', sort:l.sort || 'amo', topN:l.topN || 0 }); t.show = { ...t.show, ...l.show }; open.clear(); },
+  });
+  el.querySelectorAll('tr.exp').forEach(tr => tr.onclick = e => { if (e.target.closest('a')) return; const k = tr.dataset.k; open.has(k) ? open.delete(k) : open.add(k); redraw(); });
+  el.querySelectorAll('a.dr').forEach(a => a.onclick = e => {
+    e.preventDefault(); e.stopPropagation();
+    const extra = Object.entries(t.f.sel).filter(([, v]) => asArr(v).length).map(([k, v]) => [k, asArr(v)]);
+    extra.push([dim, [shown[+a.dataset.dr][0]]]);
+    if (a.dataset.dr2 != null) extra.push([dim2, [a.dataset.dr2]]);
+    drill(ds, st, extra);
+  });
 }
 
 /* ======================================================================
