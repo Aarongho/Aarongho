@@ -168,6 +168,13 @@
   .slicer select{font-size:13px;text-transform:none;letter-spacing:0;font-weight:400;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:5px 8px;background:#fff;max-width:220px}
   .slicer.on select{border-color:var(--blue);background:var(--blue-50);color:var(--navy);font-weight:600}
   .slicer-tools{margin-left:auto;display:flex;gap:10px;align-items:center}
+  .basis-bar{display:flex;flex-wrap:wrap;gap:18px;align-items:center;padding:10px 14px;margin-bottom:10px;background:linear-gradient(90deg,#f2f6fd,#fff)}
+  .bb{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;font-weight:600}
+  .tabs.basis{margin:0;background:#e3ecfa}
+  .tabs.basis button{text-transform:none;letter-spacing:0;font-size:12.5px}
+  .tabs.basis button.on{background:var(--blue);color:#fff}
+  .tabs.basis button[disabled]{opacity:.4;cursor:not-allowed}
+  .bb-note{margin-left:auto;font-size:12px}
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
   .kpi{padding:14px 16px}
   .kpi .k{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
@@ -501,7 +508,7 @@ function addDataset(ds) { S.datasets.push(ds); openDataset(ds.id); }
    DEMO DATA (fiktif)
    ====================================================================== */
 function demoDataset() {
-  const H = ['CNO','ClaimNo','SettledDate','MemberNo','PatientName','EmpID','Membership','Gender','Age2','ClientGroup','ProductType','Product2','ClaimType','isPrePost3','PrimaryTreatmentCategory','TreatmentPlaceChangeClean2','HCP','DoctorSpecialty','TreatmentStart','LOS','PrimaryDiagnosisID','PrimaryDiagnosis2','PrimaryMedicalTreatment','ClaimPaidNoteAmount','Billed','Accepted','Unpaid','ExcessCoy','ExcessEmp'];
+  const H = ['CNO','ClaimNo','SettledDate','MemberNo','PatientName','EmpID','Membership','Gender','Age2','ClientGroup','ProductType','Product2','ClaimType','isPrePost3','PrimaryTreatmentCategory','TreatmentPlaceChangeClean2','HCP','DoctorSpecialty','TreatmentStart','TreatmentFinish','LOS','PrimaryDiagnosisID','PrimaryDiagnosis2','PrimaryMedicalTreatment','ClaimPaidNoteAmount','Billed','Accepted','Unpaid','ExcessCoy','ExcessEmp'];
   const prov = ['RS Sehat Sentosa','RS Harapan Bunda','RS Mitra Keluarga Demo','RS Cahaya Medika','Klinik Pratama Melati','RS Permata Hati','RS Kasih Ibu Demo','RS Bakti Husada'];
   const dx = [['J06.9','ACUTE UPPER RESPIRATORY INFECTION','konservative',0],['A09','DIARRHOEA AND GASTROENTERITIS','konservative',0],['A91','DENGUE HAEMORRHAGIC FEVER','konservative',0],
     ['K35.8','ACUTE APPENDICITIS','APPENDECTOMY',1],['K80.2','CHOLELITHIASIS','CHOLECYSTECTOMY',1],['J35.0','CHRONIC TONSILLITIS','TONSILLECTOMY',1],['I10','ESSENTIAL HYPERTENSION','konservative',0],
@@ -526,7 +533,7 @@ function demoDataset() {
       const provider = rnd(4) ? mb.prov : prov[rnd(prov.length)];
       rows.push([8000000 + k, `C/${String(m).padStart(2,'0')}/${String(y).slice(2)}${String(k).padStart(6,'0')}`, `${m}/${day + 2}/${y}`, mb.no, mb.name, mb.emp, mb.mem, mb.g, mb.age,
         'PT CONTOH MOTOR (FIKTIF)', pt, pt === 'OP' ? 'OP & Others' : pt, rnd(8) ? 'Cashless' : 'Reimbursement', pre, op ? 'Operatif' : 'Non Operatif', provider,
-        ['Dokter Umum','Spesialis','Sub Spesialis','Klinik'][rnd(4)], ['Penyakit Dalam','Anak','Bedah','Obgyn','THT'][rnd(5)], `${m}/${day}/${y}`, los, d[0], d[1], pt === 'OP' ? 'konservative' : d[2],
+        ['Dokter Umum','Spesialis','Sub Spesialis','Klinik'][rnd(4)], ['Penyakit Dalam','Anak','Bedah','Obgyn','THT'][rnd(5)], `${m}/${day}/${y}`, `${m}/${Math.min(day + los - 1, 28)}/${y}`, los, d[0], d[1], pt === 'OP' ? 'konservative' : d[2],
         amt - unpaid, amt, amt - unpaid, amt - unpaid, unpaid]);
       k++;
     }
@@ -934,7 +941,8 @@ const ICD_MAP = {"Penyebab Eksternal":"V01,V02,V03,V04,V05,V06,V09,V10,V11,V12,V
    ANALISA (halaman ala laporan Power BI)
    Semua dihitung di browser dari dataset yang sedang dibuka.
    Definisi periode mengikuti measure DAX:
-     MaxDate  = MAX(SettledDate) seluruh data
+     MaxDate  = MAX(kolom tanggal terpilih: SettledDate / TreatmentStart / TreatmentFinish)
+     Amount   = SUM(kolom amount terpilih: ClaimPaidNoteAmount / Accepted / Billed)
      T Period = tahun MaxDate, bulan <= bulan MaxDate (YTD)
      T-1 Period = tahun sebelumnya, bulan <= bulan MaxDate
      T-1 / T-2 = setahun penuh
@@ -1007,14 +1015,18 @@ function ymd(v) {
 }
 
 /* ---------- fakta per dataset (cache) ---------- */
+const AMT_OPTS = ['ClaimPaidNoteAmount','Accepted','Billed'];
+const DATE_OPTS = ['SettledDate','TreatmentStart','TreatmentFinish'];
+function basis(ds) { return ds.basis || (ds.basis = { amt:'ClaimPaidNoteAmount', date:'SettledDate' }); }
 function facts(ds) {
-  if (ds.F) return ds.F;
+  const B = basis(ds), key = B.amt + '|' + B.date;
+  if (ds.F && ds.F.key === key) return ds.F;
   const ix = {}; ds.headers.forEach((h, i) => { if (!(h in ix)) ix[h] = i; });
-  const missing = ['SettledDate','ClaimPaidNoteAmount','ClaimNo'].filter(n => !(n in ix));
+  const missing = [B.date, B.amt, 'ClaimNo'].filter(n => !(n in ix));
   const n = ds.rows.length, Y = new Int16Array(n), M = new Int8Array(n), A = new Float64Array(n), L = new Float64Array(n);
   let maxKey = -1, maxY = 0, maxM = 0, maxD = 0;
   if (!missing.length) {
-    const cS = ix.SettledDate, cA = ix.ClaimPaidNoteAmount, cL = ix.LOS;
+    const cS = ix[B.date], cA = ix[B.amt], cL = ix.LOS;
     for (let i = 0; i < n; i++) {
       const r = ds.rows[i], d = ymd(r[cS]);
       if (d) { Y[i] = d[0]; M[i] = d[1]; const k = d[0] * 10000 + d[1] * 100 + d[2]; if (k > maxKey) { maxKey = k; maxY = d[0]; maxM = d[1]; maxD = d[2]; } }
@@ -1023,7 +1035,7 @@ function facts(ds) {
     }
   }
   const years = [...new Set(Y)].filter(y => y > 0).sort();
-  ds.F = { ix, Y, M, A, L, maxY, maxM, maxD, missing, years };
+  ds.F = { key, amtCol:B.amt, dateCol:B.date, ix, Y, M, A, L, maxY, maxM, maxD, missing, years };
   return ds.F;
 }
 const col = (ds, name) => facts(ds).ix[name];
@@ -1106,7 +1118,8 @@ function renderAna() {
   const ds = active(); if (!ds) return setView('home');
   const page = S.view, P = PAGES[page], F = facts(ds), st = anaState(ds, page), V = $('view-ana');
   if (F.missing.length) {
-    V.innerHTML = `<div class="card section"><h1>${esc(P.title)}</h1><div class="msg err">Halaman ini butuh kolom: ${F.missing.map(esc).join(', ')}. Kolom itu tidak ada di file "${esc(ds.name)}".</div></div>`;
+    V.innerHTML = `<div class="card section"><h1>${esc(P.title)}</h1>${basisBar(ds)}<div class="msg err">Halaman ini butuh kolom: ${F.missing.map(esc).join(', ')}. Kolom itu tidak ada di file "${esc(ds.name)}".</div></div>`;
+    bindBasis(ds);
     return;
   }
   const L = periodLabels(ds);
@@ -1114,14 +1127,30 @@ function renderAna() {
   V.innerHTML = `
     <div class="ana-head">
       <div><h1>${esc(P.title)}</h1><div class="muted">${esc(P.sub)}</div></div>
-      <div class="period-box"><div><span>Max SettledDate</span><b>${maxDate}</b></div><div><span>T Period</span><b>${L.TP}</b></div><div><span>T-1 Period</span><b>${L.T1P}</b></div></div>
+      <div class="period-box"><div><span>Max ${esc(F.dateCol)}</span><b>${maxDate}</b></div><div><span>T Period</span><b>${L.TP}</b></div><div><span>T-1 Period</span><b>${L.T1P}</b></div></div>
     </div>
+    ${basisBar(ds)}
     ${slicerBar(ds, page, st)}
     <div id="anaBody"></div>`;
+  bindBasis(ds);
   bindSlicers(ds, page, st);
   const body = $('anaBody');
   try { ({ summary:pgSummary, trend:pgTrend, topn:pgTopN, contrib:pgContrib, status:pgStatus, shift:pgShift })[page](ds, st, body); }
   catch (e) { console.error(e); body.innerHTML = `<div class="msg err">Gagal menghitung: ${esc(e.message)}</div>`; }
+}
+function basisBar(ds) {
+  const B = basis(ds), seg = (name, cur, opts) => `<div class="tabs basis" data-basis="${name}">${opts.map(o => {
+    const ok = ds.headers.includes(o);
+    return `<button data-v="${o}" class="${o===cur?'on':''}" ${ok?'':'disabled title="Kolom tidak ada di file ini"'}>${o}</button>`; }).join('')}</div>`;
+  return `<div class="card basis-bar">
+    <div class="bb"><span>Amount berdasarkan</span>${seg('amt', B.amt, AMT_OPTS)}</div>
+    <div class="bb"><span>Periode berdasarkan</span>${seg('date', B.date, DATE_OPTS)}</div>
+    <div class="muted bb-note">Berlaku di semua halaman analisa</div></div>`;
+}
+function bindBasis(ds) {
+  document.querySelectorAll('[data-basis] button:not([disabled])').forEach(b => b.onclick = () => {
+    basis(ds)[b.closest('[data-basis]').dataset.basis] = b.dataset.v; renderAna();
+  });
 }
 function slicerVals(ds, name) {
   const c = col(ds, name); if (c == null) return [];
@@ -1158,7 +1187,7 @@ function drill(ds, st, extra = [], period = null) {
   if (period) {
     const p2 = n => String(n).padStart(2, '0');
     const [y, m1, m2] = period === 'TP' ? [F.maxY, 1, F.maxM] : period === 'T1P' ? [F.maxY-1, 1, F.maxM] : period === 'T1' ? [F.maxY-1, 1, 12] : [null];
-    if (y) filters.push({ col:F.ix.SettledDate, op:'between', value:`${y}-${p2(m1)}-01`, value2:`${y}-${p2(m2)}-${new Date(y, m2, 0).getDate()}` });
+    if (y) filters.push({ col:F.ix[F.dateCol], op:'between', value:`${y}-${p2(m1)}-01`, value2:`${y}-${p2(m2)}-${new Date(y, m2, 0).getDate()}` });
   }
   if (!st.useData) Object.assign(ds.state, { search:'', quick:{}, filters:[] });
   ds.state.filters.push(...filters);
@@ -1214,7 +1243,7 @@ function pgSummary(ds, st, body) {
 
   body.innerHTML = `
     <div class="kpis">
-      ${kpi(`Amount · ${L.TP}`, fC(m.amo[3]), `${growthTxt(m.yoyA)} vs ${L.T1P}`)}
+      ${kpi(`${esc(F.amtCol)} · ${L.TP}`, fC(m.amo[3]), `${growthTxt(m.yoyA)} vs ${L.T1P}`)}
       ${kpi(`Qty klaim · ${L.TP}`, fN(m.q[3]), `${growthTxt(m.yoyQ)} vs ${L.T1P}`)}
       ${kpi(`Cost per claim · ${L.TP}`, fC(m.cpc[3]), `${growthTxt(m.yoyCpc)} vs ${L.T1P}`)}
       ${kpi(`Claimant · ${L.TP}`, fN(m.c[3]), `${growthTxt(m.yoyC)} vs ${L.T1P}`)}
@@ -1304,7 +1333,7 @@ function pgTrend(ds, st, body) {
   }
   const names = [...series.keys()].sort();
   const val = (z, met) => !z ? null : met === 'amo' ? z.a : met === 'q' ? z.q.size : (z.q.size ? z.a / z.q.size : 0);
-  const met = st.metric, metName = { amo:'Amount Claim Paid', q:'Quantity Claim Paid', cpc:'Cost Per Claim' }[met];
+  const met = st.metric, metName = { amo:`Amount (${F.amtCol})`, q:'Quantity Claim', cpc:`Cost Per Claim (${F.amtCol})` }[met];
   const mk = (prefix, ys) => names.map((s, k) => ({ name:s, color:SERIES_COLORS[k % SERIES_COLORS.length], vals:ys.map(y => val(series.get(s)[prefix + y], met)) }));
   const thr = { amo:0.2117, q:0.1846, cpc:0.176 }[met];
   const cards = names.map(s => {
@@ -1331,7 +1360,7 @@ function pgTrend(ds, st, body) {
       <div class="card panel"><div class="panel-h"><h2>${metName} – FY Dec</h2><span class="muted">${fy.join(', ') || 'tidak ada tahun penuh'}</span></div>${lineChart(fy.map(String), mk('FY', fy), fmt)}</div>
       <div class="card panel"><div class="panel-h"><h2>${metName} – YTD ${MONTHS[F.maxM-1]}</h2><span class="muted">${L.T1P} vs ${L.TP}</span></div>${lineChart(ytdY.map(String), mk('YTD', ytdY), fmt)}</div>
     </div>
-    <div class="card panel"><div class="panel-h"><h2>${metName} – bulanan</h2><span class="muted">per bulan SettledDate</span></div>${lineChart(mLabels, mk('M', mKeys), fmt, true)}</div>
+    <div class="card panel"><div class="panel-h"><h2>${metName} – bulanan</h2><span class="muted">per bulan ${esc(F.dateCol)}</span></div>${lineChart(mLabels, mk('M', mKeys), fmt, true)}</div>
     <div class="card panel"><div class="panel-h"><h2>Tabel ${metName}</h2></div><div class="pt-wrap"><table class="pt">
       <thead><tr><th class="lbl">${esc(sCol || '')}</th>${fy.map(y => `<th>FY ${y}</th>`).join('')}${ytdY.map(y => `<th>YTD ${MONTHS[F.maxM-1]} ${y}</th>`).join('')}<th>%YoY YTD</th></tr></thead>
       <tbody>${tableRows}</tbody></table></div></div>`;
@@ -1448,7 +1477,7 @@ function pgContrib(ds, st, body) {
   if (!has(ds, 'MemberNo')) { body.innerHTML = '<div class="msg err">Butuh kolom MemberNo.</div>'; return; }
   const idx = baseRows(ds, st).filter(i => inPeriod(F, i, st.period));
   const cM = F.ix.MemberNo, cq = F.ix.ClaimNo, cDx = F.ix.PrimaryDiagnosis2 ?? F.ix.PrimaryDiagnosis;
-  const num = ['Billed','Accepted','ExcessCoy','ExcessEmp','Unpaid'].filter(n => has(ds, n));
+  const num = ['ClaimPaidNoteAmount','Billed','Accepted','ExcessCoy','ExcessEmp','Unpaid'].filter(n => has(ds, n) && n !== F.amtCol);
   const info = ['EmpID','Membership','AgeCategory'].filter(n => has(ds, n));
   const map = new Map(); let total = 0;
   for (const i of idx) {
@@ -1481,7 +1510,7 @@ function pgContrib(ds, st, body) {
         <div class="row">${segTabs('per', st.period, PERIOD_OPTS(ds))}
         <select class="input sm-input" id="ctN">${[10,20,50,100,200].map(n => `<option ${n===st.topN?'selected':''}>${n}</option>`).join('')}</select></div></div>
       <div class="pt-wrap tall"><table class="pt rank"><thead><tr><th>#</th><th class="lbl">MemberNo</th>${info.map(c => `<th class="lbl">${c}</th>`).join('')}
-        <th>ClaimPaidNoteAmount</th><th>Qty</th>${num.map(c => `<th>${c}</th>`).join('')}<th>% total</th><th>% kumulatif</th>${cDx != null ? '<th class="lbl">Diagnosis terbesar</th>' : ''}</tr></thead>
+        <th>${esc(F.amtCol)}</th><th>Qty</th>${num.map(c => `<th>${c}</th>`).join('')}<th>% total</th><th>% kumulatif</th>${cDx != null ? '<th class="lbl">Diagnosis terbesar</th>' : ''}</tr></thead>
         <tbody>${rows || `<tr><td colspan="20" class="empty-note">Tidak ada data.</td></tr>`}</tbody></table></div>
       <div class="muted" style="margin-top:8px;font-size:12px">Klik MemberNo untuk melihat semua barisnya di Semua Data.</div>
     </div>`;
