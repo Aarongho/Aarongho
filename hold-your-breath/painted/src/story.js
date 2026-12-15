@@ -335,6 +335,19 @@ export function buildStory(stage, B) {
     g.fillStyle = '#20262b'; g.fillRect(-500, 1500, 2100, 900); fog(g, t, 300, 1700, 0.3, 11, 6);
     ghostGirl(g, 540, 0, 85, t, seg(l, 0, 1.5), { expr: t > 138 ? 'grin' : 'neutral', ground: 1560, headTilt: t > 138 ? -0.12 * seg(t, 138, 139) : 0 }); vignette(g, 0.7); };
 
+  // ================================================================ thumbnail (open the built HTML with #thumb)
+  P.thumb = (g, t) => { cam2(g, 0, [540, 960, 1.0], [540, 960, 1.0]); busInterior(g, t, { speed: 0, dark: 0.7 }).seats();
+    glow(g, 760, 760, 560, C.red, 0.3); fog(g, t, 500, 1600, 0.3);
+    ghostGirl(g, 780, 760, 215, t, 0.88, { expr: 'grin', look: -1, shade: 1, headTilt: -0.22 });
+    figure(g, 400, 1060, 270, { who: 'jake', expr: 'strain', t, sweat: true, shade: -1, arms: { l: [-0.5, 2.3], r: [0.5, 2.3] }, elbows: { l: [-2.2, 4.0], r: [2.2, 4.0] }, hands: { l: { curl: 0.85 }, r: { curl: 0.85 } } });
+    ghostLayer(g, 0.9, q => arm(q, [640, 1130], [690, 1330], 185, 'josie', { curl: 0.2, mirror: -1, rot: 0.9, hint: [790, 1230] }));
+    g.fillStyle = 'rgba(10,14,22,0.18)'; g.fillRect(-200, -200, 1500, 2400); vignette(g, 0.85); };
+  function thumbText(g) { g.save(); g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '700 40px Title'; const ep = 'EPISODE 1', w = g.measureText(ep).width + 60; g.fillStyle = C.red; g.fillRect(540 - w / 2, 92, w, 64); g.fillStyle = '#f4f1ea'; g.fillText(ep, 540, 126);
+    const big = (txt, y, size, col) => { g.font = `700 ${size}px Title`; g.lineJoin = 'round'; g.lineWidth = size * 0.16; g.strokeStyle = '#0b0d10'; g.shadowColor = 'rgba(0,0,0,0.9)'; g.shadowBlur = 30; g.strokeText(txt, 540, y); g.shadowBlur = 0; g.fillStyle = col; g.fillText(txt, 540, y); };
+    big('HOLD YOUR', 270, 150, '#f4f1ea'); big('BREATH', 440, 200, C.yellow);
+    g.font = '700 38px Title'; g.shadowColor = 'rgba(0,0,0,0.9)'; g.shadowBlur = 16; g.fillStyle = '#d6d6cf'; g.fillText('USA  ·  NEW ORLEANS', 540, 580); g.restore(); }
+
   const sets = {};
   for (const [k, fn] of Object.entries(P)) sets[k] = { draw2d: (g, t, shot, l, p) => fn(g, t, l, p) };
 
@@ -366,5 +379,6 @@ export function buildStory(stage, B) {
     g.font = '700 34px Title'; g.fillStyle = '#d6d6cf'; g.fillText('EPISODE 1  ·  NEW ORLEANS', 540, 530); g.restore(); }
   function overlay(g, t) { titleCard(g, t); caption(g, t); }
 
+  if (typeof location !== 'undefined' && location.hash === '#thumb') return { sets, shots: [{ set: 'thumb', dur: 1, name: 'thumb' }], overlay: (g) => thumbText(g), finish: { grain: 0.035, vignette: 0, fadeIn: 0, fadeOut: 0 } };
   return { sets, shots, overlay, finish: { grain: 0.035, vignette: 0, fadeIn: 0.4, fadeOut: 1.2 } };
 }
