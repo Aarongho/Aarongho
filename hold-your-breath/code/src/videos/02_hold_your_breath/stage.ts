@@ -15,6 +15,10 @@ export function stage(f: number): Stage {
       P.push({who: 'jake', p: [4.0, 0, 4.4], act: 'idle', expr: 'surprised', sweat: true, gaze: 'cam'});
       P.push({who: 'josie', p: [3.0, 0, 3.0], act: 'idle', expr: 'smirk', gaze: 'cam'});
       break;
+    case 'thumb':
+      P.push({who: 'jake', p: [4.0, 0, 4.5], act: 'idle', expr: 'shock', sweat: true, gaze: 'cam'});
+      X.push('ghostglow');
+      break;
   }
   autoGaze(P, []);
   return {people: P, carts: [], extra: X, cars: [], meters: [], things: {}, clock: 18, nStoryCars: 0, busX};

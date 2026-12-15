@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:AB;src:url(archivo-black-latin-400-normal.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;background:#0b0a1c;font-family:AB,Impact,sans-serif}
+#base{position:absolute;left:150px;top:120px;width:1080px;height:1920px;filter:saturate(1.15) contrast(1.1) brightness(.78) hue-rotate(-8deg)}
+#shade{position:absolute;inset:0;background:
+  radial-gradient(ellipse 620px 760px at 680px 1120px,rgba(0,0,0,0) 40%,rgba(8,6,28,.85) 100%),
+  linear-gradient(180deg,rgba(10,8,34,.92) 0%,rgba(10,8,34,.35) 30%,rgba(10,8,34,0) 45%,rgba(10,8,34,0) 75%,rgba(10,8,34,.9) 100%)}
+svg{position:absolute;left:0;top:0}
+.title{position:absolute;left:0;right:0;text-align:center;color:#ffd83a;-webkit-text-stroke:22px #120a14;paint-order:stroke fill;line-height:.92;text-shadow:0 12px 0 #120a14}
+#t1{top:120px;font-size:210px;transform:rotate(-4deg)}
+#t2{top:330px;font-size:190px;color:#fff;transform:rotate(-2deg)}
+#tag{position:absolute;left:60px;top:40px;font-size:44px;color:#fff;background:#120a14;padding:10px 22px;transform:rotate(-3deg);letter-spacing:2px}
+#tag b{color:#ff4a4a}
+#badge{position:absolute;right:10px;top:1290px;width:400px;height:300px}
+#badge span{position:absolute;left:0;right:0;text-align:center;color:#fff;-webkit-text-stroke:10px #120a14;paint-order:stroke fill}
+#cap{position:absolute;left:40px;top:1735px;font-size:56px;color:#fff;background:#120a14;padding:12px 26px;transform:rotate(-2deg)}
+#cap i{font-style:normal;color:#ffd83a}
+</style></head><body>
+<img id="base" src="base_jake.png">
+<!-- ghost girl, same style as the cast (ball head, dark ink outline) but pale, glowing, hair over her face -->
+<svg width="1080" height="1920" viewBox="0 0 1080 1920">
+  <defs>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="28" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <radialGradient id="skin" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#f4fbff"/><stop offset=".7" stop-color="#cfe2f2"/><stop offset="1" stop-color="#9db8d6"/></radialGradient>
+    <radialGradient id="aura" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#8fd0ff" stop-opacity=".55"/><stop offset="1" stop-color="#8fd0ff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="300" cy="900" rx="420" ry="520" fill="url(#aura)"/>
+  <g filter="url(#glow)">
+    <!-- dress / shoulders -->
+    <path d="M120 1230 Q300 1120 480 1230 L560 1700 L40 1700 Z" fill="#e8f1f8" stroke="#120a14" stroke-width="12"/>
+    <path d="M150 1300 Q300 1250 450 1300" fill="none" stroke="#9db8d6" stroke-width="10"/>
+    <!-- hair back -->
+    <path d="M95 760 Q90 560 300 520 Q520 520 525 760 L560 1330 Q470 1290 430 1350 L400 1180 L210 1180 L180 1360 Q130 1290 50 1330 Z" fill="#0e0b16" stroke="#120a14" stroke-width="12"/>
+    <!-- head ball -->
+    <ellipse cx="305" cy="900" rx="215" ry="225" fill="url(#skin)" stroke="#120a14" stroke-width="13"/>
+    <!-- eye: hollow black with tiny glowing pupil -->
+    <ellipse cx="365" cy="880" rx="46" ry="58" fill="#05030a"/>
+    <circle cx="372" cy="872" r="11" fill="#e8fbff"/>
+    <!-- dark under-eye -->
+    <path d="M318 945 Q365 965 412 945" fill="none" stroke="#7b8fb0" stroke-width="7"/>
+    <!-- wide thin grin -->
+    <path d="M200 1010 Q300 1075 425 990" fill="none" stroke="#120a14" stroke-width="11" stroke-linecap="round"/>
+    <path d="M226 1022 L232 1040 M262 1036 L266 1054 M300 1042 L302 1060 M338 1038 L338 1056 M376 1024 L374 1042" stroke="#120a14" stroke-width="6" stroke-linecap="round"/>
+    <!-- bangs over the left eye -->
+    <path d="M100 760 Q150 600 320 610 Q460 615 500 720 Q430 690 380 720 Q330 700 300 740 L290 1000 Q250 1060 220 990 Q200 1080 160 1010 Q130 1070 110 990 Z" fill="#0e0b16" stroke="#120a14" stroke-width="12"/>
+    <!-- pale hand reaching toward Jake -->
+    <path d="M470 1240 Q560 1180 640 1170" fill="none" stroke="#120a14" stroke-width="40" stroke-linecap="round"/>
+    <path d="M470 1240 Q560 1180 640 1170" fill="none" stroke="#dbe9f5" stroke-width="22" stroke-linecap="round"/>
+    <g stroke-linecap="round">
+      <path d="M640 1170 Q700 1130 735 1150 M642 1172 Q712 1160 742 1190 M640 1176 Q700 1196 722 1228 M636 1180 Q672 1220 682 1252" stroke="#120a14" stroke-width="26" fill="none"/>
+      <path d="M640 1170 Q700 1130 735 1150 M642 1172 Q712 1160 742 1190 M640 1176 Q700 1196 722 1228 M636 1180 Q672 1220 682 1252" stroke="#dbe9f5" stroke-width="12" fill="none"/>
+    </g>
+  </g>
+</svg>
+<div id="shade"></div>
+<div id="tag">SPOOKY TALES <b>•</b> EP. 1</div>
+<div id="t1" class="title">DON'T</div>
+<div id="t2" class="title">BREATHE</div>
+<div id="badge">
+  <svg width="400" height="300" viewBox="0 0 400 300"><path d="M60 150 Q40 60 140 70 Q170 10 240 50 Q330 20 340 110 Q400 150 340 210 Q350 290 250 260 Q190 310 140 260 Q40 280 60 200 Q0 180 60 150Z M30 60 a14 14 0 1 0 1 0 M370 60 a10 10 0 1 0 1 0 M30 260 a9 9 0 1 0 1 0" fill="#7a2fb0" stroke="#120a14" stroke-width="8"/></svg>
+  <span style="top:85px;font-size:92px">USA</span>
+  <span style="top:185px;font-size:34px">NEW ORLEANS</span>
+</div>
+<div id="cap">He didn't hold his breath<i>...</i></div>
+</body></html>

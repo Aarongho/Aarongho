@@ -152,6 +152,7 @@ export const SetBefore: React.FC<P> = ({d, st}) => (<>
   {Array.from({length: 10}, (_, i) => <Tomb key={'far' + i} d={d} x={-14 + i * 3.1} z={-15 - rnd(i) * 3} w={1.6 + rnd(i + 2)} h={2 + rnd(i + 5) * 1.4} alt={i % 2 === 0} />)}
   <Oak d={d} x={-7.5} z={-1} s={1.2} seed={1} /><Oak d={d} x={8.0} z={-3.5} s={1.35} seed={4} /><Oak d={d} x={-1} z={-17} s={1.6} seed={7} /><Oak d={d} x={13} z={-12} s={1.5} seed={9} />
   <GasLamp d={d} x={-4.6} z={5.6} /><GasLamp d={d} x={4.6} z={5.6} />
+  {st.extra.includes('ghostglow') && <><pointLight position={[3.2, 1.3, 4.6]} intensity={5} distance={3} decay={1.5} color={'#9fd8ff'} /><pointLight position={[3.3, 2.2, 3.2]} intensity={4} distance={3} decay={1.5} color={'#7fb4ff'} /></>}
   {st.busX !== null && <Bus d={d} x={st.busX} z={8.6} />}
 </>);
 export const SetAfter: React.FC<P> = () => null;
