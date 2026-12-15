@@ -59,5 +59,5 @@ voice = os.path.join(HERE, 'voice.mp3')
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', voice, '-i', bed, '-filter_complex',
   '[0:a]aresample=48000,pan=stereo|c0=c0|c1=c0,loudnorm=I=-16:TP=-2:LRA=9,asplit=2[v][sc];'
   '[1:a]aresample=48000,volume=-11dB[b];[b][sc]sidechaincompress=threshold=0.04:ratio=5:attack=20:release=400[bd];'
-  '[v][bd]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95', '-t', str(D), '-ar', '48000', out], check=True)
+  '[v][bd]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95,apad', '-t', str(D), '-ar', '48000', out], check=True)
 print('wrote', out)
