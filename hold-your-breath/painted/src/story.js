@@ -274,12 +274,28 @@ export function buildStory(stage, B) {
     arm(g, [-260, 2300], [560, 1330], 260, 'jake', { curl: 0.85, mirror: 1, rot: 0.2, hint: [60, 1700] });
     arm(g, [1360, 2100], [lerp(1300, 650, k), lerp(1000, 1270, k)], 260, 'leo', { curl: lerp(0.1, 0.75, k), mirror: -1, rot: 0.3, hint: [1150, 1500] }); };
   P.green = (g, t, l, p) => { cam2(g, p, [300, 900, 2.0], [300, 900, 2.05], ease.linear); cemetery(g, t, { dark: 0.25 }); trafficLight(g, 200, 1020, 0.6, t > wt('green') - 0.1 ? 'green' : 'red'); };
-  P.collapse = (g, t, l, p) => { cam2(g, p, [540, 1000, 1.0], [540, 1150, 1.2], ease.in); busInterior(g, t, { speed: 0, dark: 0.35 }).seats();
-    // he stands in the aisle, knees buckle, and he falls sideways onto the floor
-    const f = ease.in(seg(l, 0.15, 1.25)), kn = seg(l, 0.0, 0.5);
-    figure(g, 540, 0, 75, { who: 'jake', expr: 'puff', ex: { mouth: 'line', puff: 0 }, t, ground: 1700, still: true, lean: -1.4 * f, headTilt: -0.3 * f,
-      legs: { l: [-0.75, 11.15 - kn * 0.9], r: [0.75, 11.15 - kn * 0.7] }, knee: { l: 0.45 * kn, r: -0.45 * kn }, arms: { l: [-2.4, 5.5 + f], r: [2.6, 5.0 - f] }, hands: { l: { curl: 0.4 }, r: { curl: 0.4 } } });
-    dim(g, seg(l, 0.6, 1.8), '0,0,0'); };
+  P.collapse = (g, t, l, p) => { // knees buckle, the body sinks, tips sideways and hits the aisle floor; he ends on his side
+    const imp = 0.95, hit = seg(l, imp, imp + 0.12) * (1 - seg(l, imp + 0.25, imp + 0.6));
+    shake(g, t, 9 * hit); cam2(g, p, [540, 1120, 1.05], [520, 1300, 1.12], ease.io);
+    busInterior(g, t, { speed: 0, dark: 0.35 }).seats();
+    const s = 82, floor = 1560, k1 = ease.io(seg(l, 0.0, 0.45)), k2 = ease.in(seg(l, 0.3, imp)), bounce = Math.sin(clamp((l - imp) / 0.3) * Math.PI) * (l > imp ? 1 : 0);
+    const hipStand = [540, floor - 6.15 * s], hipLow = [545, floor - 4.5 * s], hipFloor = [660, floor - 1.05 * s];
+    const hx = lerp(lerp(hipStand[0], hipLow[0], k1), hipFloor[0], k2), hy = lerp(lerp(hipStand[1], hipLow[1], k1), hipFloor[1], k2) - bounce * 14;
+    const th = -(Math.PI / 2 + 0.06) * k2 - 0.06 * Math.sin(l * 9) * (1 - k2) * k1;
+    // feet stay planted on the floor while the body folds and tips; convert their floor positions into the figure's frame
+    const ftk = seg(k2, 0.55, 1), cs = Math.cos(-th), sn = Math.sin(-th);
+    const footW = sd => [lerp(540 + sd * 0.72 * s, hipFloor[0] + (sd < 0 ? 5.0 : 5.4) * s, ftk), lerp(floor - 0.3 * s, floor - (sd < 0 ? 0.45 : 0.8) * s, ftk)];
+    const toLocal = ([wx, wy]) => { const dx = wx - hx, dy = wy - hy; return [(dx * cs - dy * sn) / s, (dx * sn + dy * cs) / s + 5.6]; };
+    const legs = { l: toLocal(footW(-1)), r: toLocal(footW(1)) };
+    const arms = kf(l, [[0, { l: [-1.85, 6.2], r: [1.85, 6.2] }], [0.5, { l: [-2.2, 5.6], r: [2.3, 5.4] }], [imp, { l: [-1.9, -1.8], r: [0.9, 5.4] }], [imp + 0.4, { l: [-1.7, -2.3], r: [1.1, 5.7] }]]);
+    // shadow on the floor grows as he comes down
+    g.save(); g.globalAlpha = 0.25 + 0.3 * k2; ellipse(g, lerp(540, 520, k2), floor + 8, lerp(110, 520, k2), lerp(18, 34, k2), '#0a0c10'); g.restore();
+    g.save(); g.translate(hx, hy); g.rotate(th); g.translate(0, -5.6 * s);
+    figure(g, 0, 0, s, { who: 'jake', expr: 'puff', ex: { mouth: 'line', puff: 0 }, t, full: true, still: true, legs, arms, headTilt: -0.45 * k1 - 0.15 * k2,
+      hands: { l: { curl: 0.35 }, r: { curl: 0.35 } } });
+    g.restore();
+    if (l > imp) { const d = seg(l, imp, imp + 0.7); g.save(); g.globalAlpha = 0.35 * (1 - d); const r = rng(21); for (let i = 0; i < 6; i++) { const x = 250 + r() * 700 + d * (r() - 0.5) * 120, y = floor - 20 - d * 50 * r(), rr = 50 + d * 90; const gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, 'rgba(205,210,205,0.5)'); gr.addColorStop(1, 'rgba(205,210,205,0)'); g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); } g.restore(); }
+    dim(g, seg(l, 1.25, 1.85), '0,0,0'); };
   P.hospital = (g, t, l, p) => { cam2(g, p, [540, 1000, 1.08], [540, 990, 1.0], ease.out); room(g, '#a3aeae', '#7f8686');
     blob(g, [[640, 220], [1000, 220], [1000, 470], [640, 470]], { fill: '#2a2f33', smooth: false, seed: 3 });
     g.save(); g.beginPath(); g.rect(660, 240, 320, 210); g.clip(); g.beginPath();

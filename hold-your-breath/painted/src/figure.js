@@ -93,7 +93,7 @@ export function figure(g, x, y, s, o = {}) {
       g.save(); g.translate(x, o.ground); g.scale(1, 0.16); g.translate(-x, -o.ground); g.fillStyle = gr; g.fillRect(x - 2 * s, o.ground - 2 * s, 4 * s, 4 * s); g.restore(); }
     for (const sd of ['l', 'r']) {
       const k = sd === 'l' ? -1 : 1, H = U(k * P.hip, P.hipY + 0.2), A = U(...legs[sd]);
-      const { E: K, W: An } = ik(H, A, P.thigh * s, P.shin * s, U(k * (P.hip + 0.35) + (o.knee?.[sd] || 0), P.hipY + P.thigh));
+      const { E: K, W: An } = softArm(H, A, P.thigh * s, P.shin * s, U(k * (P.hip + 0.06) + (o.knee?.[sd] || 0), P.hipY + 0.2 + P.thigh));
       const pc = PANTS[who] || '#3f4a5a';
       if (who === 'josie') limb(g, [H, K, An], [0.36 * s, 0.3 * s, 0.24 * s], '#bfc8ca', '#8d999d', seed + 2, 4);
       else limb(g, [H, K, An], [P.legW * s * 1.25, P.legW * s, P.legW * s * 0.9], pc, mix(pc, '#000', 0.3), seed + (k > 0 ? 3 : 4));

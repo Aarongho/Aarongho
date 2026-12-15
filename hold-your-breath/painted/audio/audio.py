@@ -46,7 +46,7 @@ mx.bed(87.9, 107.6, lambda d: rumble(d, 0.35), 0.25, 0.5, 0.5)                  
 mx.sfx(87.9, sweep_noise(1.2, 1500, 400, 0.3), 1)                                  # brakes
 mx.bed(37.5, 61.2, room, 0.25, 1, 1); mx.bed(61.2, 77.4, room, 0.2, 1, 1); mx.bed(109.4, 132.9, room, 0.22, 1, 1)
 mx.sfx(wt('growling') - 0.3, roar(2.2, 0.35, 70), 1, 0.2); mx.sfx(wt('growling') + 1.6, roar(1.6, 0.3, 65), 1, 0.2)
-mx.sfx(wt('collapsed') + 0.25, thud(0.9, 50, 1.0), 1)
+mx.sfx(107.55 + 0.95, thud(1.0, 48, 1.0), 1); mx.sfx(107.55 + 0.95, rustle(0.4, 0.5), 1)
 for k in range(int((121.3 - 110.0) / 0.95)): mx.sfx(110.0 + k * 0.95, bell(1000, 0.25) * 0.5, 0.25, 0.4)   # heart monitor
 mx.sfx(121.35, thud(0.7, 70, 0.5), 1, -0.2); mx.sfx(121.4, creak(0.7, 0.4), 1, -0.2)
 mx.sfx(wt('jake', 0) if False else wt('tilted') - 0.1, creak(0.9, 0.25), 1)
