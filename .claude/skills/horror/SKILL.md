@@ -204,6 +204,14 @@ Two approved looks. Default: **painted cover (matches the video)**. Use the mang
   - a small `USA · CITY` line.
 - Title sits in the top 32%. The face sits in the middle. Keep the bottom 20% free of key detail.
 
+**Make it creepy, not cute (user feedback on Ep 3: "lebih creepy dan serem").** The first Ep 3 cover was too friendly. The approved version (`episode-03-ask-him-first/thumbnail/thumbnail_ep3_creepy.png`) does this:
+- the ghost or cursed object huge and close, filling the middle, lit from below, with dark eye sockets and small red pupils, a stitched or too-wide grin;
+- a dark red-black background, the set only faint behind it;
+- the victim small and see-through (a reflection) or inside a screen the ghost holds, screaming;
+- one story prop that tells the twist (Ep 3: Robert holding a phone that is recording her);
+- cracks, red tint and a vignette of about 0.95;
+- the title's second word in blood red `#c8241f` instead of yellow.
+
 **Manga cover (Ep 1 alternative, made in Canva)**
 
 
@@ -277,6 +285,8 @@ Start from `hold-your-breath/painted/`: copy the folder to `<episode-slug>/paint
 1. **Voice:** the user sends the ElevenLabs mp3.
    - Align the words with pocketsphinx to `src/words.json`.
    - Time every shot and caption from those word times.
+   - Fix by hand any words the aligner stacks on one time (Ep 3: both THUMP-THUMPs landed on 71.5 s).
+   - **Voice too short?** ElevenLabs squeezes `[long pause]` to about 0.5–1 s. If the mp3 is well under 2:40, do not ask for a re-record: insert silence at the pause gaps with `audio/stretch.py` (Ep 3: 2:09 became 2:21) and shift the word times with it. Remind the user to use speed about 0.9 next time.
 2. **Characters:** draw people with `figure()` from `figure.js`.
    - Full limbs with IK, 5-finger hands, `ground:` so the soles touch the floor, contact shadow.
    - Never draw a bust with no arms. Never let feet float.
@@ -320,7 +330,16 @@ Start from `hold-your-breath/painted/`: copy the folder to `<episode-slug>/paint
      - motion: slow creep-in on the face, then a sudden snap (head jerk, void eyes open, grin) on the stinger, with camera shake and a 2–4 frame white or red flash;
      - after the scare: hold the creepy face in near silence while the last line and the audience question play.
    - Plan at least one mid-story jump scare too, in addition to the final one.
-3. Lighting carries mood in every scene: dim the set and add flicker, red danger glow and deep vignettes as tension rises. Never leave a scary scene evenly lit.
+3. **Props, phones and physical actions must behave like the real world (user feedback on Ep 3 v1: the phone drop looked wrong, and the scrolling phone faced the viewer).**
+   - **A screen always faces its user.** From outside we see only the back of the phone (case, camera lens), the fingertips round its edges, and the screen light on the face. While she scrolls, change the colour of that light. Use `phoneBack()` and `gripTips()` from Ep 3 `story.js`.
+   - **To show what is on a screen, cut to a POV shot**, like the camera is the person taking the photo: the phone held in her own hands in the lower frame, forearms rising from the bottom edge, thumbs over the screen edges (`povPhone()` in Ep 3 `story.js`). The user liked the Ep 3 photo-taking shot best: phone in the lower frame and the real scene behind it. To compare a photo with reality, lower the phone out of frame to reveal the real thing, then raise it back.
+   - **The final audience POV** (camera roll and similar) uses the same `povPhone()` with neutral dark sleeves, because those hands are the viewer's.
+   - **Dropped or thrown objects follow physics.** Show the object in the hand in every frame before the drop. It leaves from the hand's exact position and falls faster and faster (gravity), tumbling. It bounces once, slides, and settles flat. After that it stays in the same world position while the character runs on: it never appears in mid-air next to the body. Ep 3 `P.run` is the pattern.
+   - **A phone lying on a bed or table lies flat** (a squashed shape, screen up, light going up). When it buzzes, it shakes. The hand picks it up and turns it to the face.
+   - **Anyone who changes place walks** (knees lift, arms swing; `walk()` in Ep 3 `story.js`). A body sliding sideways with still legs is not allowed.
+   - **Objects that are already in the scene are there from the first frame of the shot.** Reveal them with light or a camera move. Never pop them in when the narration mentions them (Ep 3: the phone in Robert's hand).
+4. **The picture shows the action, even when the narration only asks about it (user feedback on Ep 2).** When the narrator asks "what do you think the children did to Mason?", the ghost kids still visibly walk through Jason on screen, while the voice keeps it a question.
+5. Lighting carries mood in every scene: dim the set and add flicker, red danger glow and deep vignettes as tension rises. Never leave a scary scene evenly lit.
 
 
 ## PART D: UPLOAD PACK (title, caption, hashtags, tags)

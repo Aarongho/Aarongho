@@ -192,6 +192,31 @@ export function buildStory(stage, B) {
     if (kind === 2) { ellipse(g, 540, 820, 120, 110, '#e8c3a4', 6); blob(g, [[420, 740], [660, 740], [680, 860], [600, 800], [480, 800], [400, 860]], { fill: '#6b4630', lw: 5, seed: 48 }); line(g, [[490, 830], [520, 838]], 4); line(g, [[560, 838], [590, 830]], 4); }
     g.restore(); g.fillStyle = 'rgba(40,60,90,0.25)'; g.fillRect(0, 0, w, h); }
 
+  // A phone seen from outside: the screen always faces its user, so we only see the case, the lens, and the light spilling on the face.
+  function phoneBack(g, x, y, w, h, rot, lit = 1) { g.save(); g.translate(x, y); g.rotate(rot);
+    if (lit) glow(g, 0, -h * 0.4, w * 2.4, PHONE, 0.16 * lit);
+    blob(g, [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]], { fill: '#2b3140', shade: '#1b1f28', dx: w * 0.12, lw: Math.max(3, w * 0.05), smooth: false, tex: 0 });
+    rect(g, -w / 2 + w * 0.12, -h / 2 + w * 0.12, w * 0.38, w * 0.38, '#14171c', Math.max(2, w * 0.03)); ellipse(g, -w / 2 + w * 0.31, -h / 2 + w * 0.31, w * 0.1, w * 0.1, '#46557a', 2);
+    if (lit) { g.globalAlpha = 0.55 * lit; line(g, [[-w / 2 - 3, -h / 2 + 4], [-w / 2 - 3, h / 2 - 4]], 3, '#cfe2ff', false); line(g, [[w / 2 + 3, -h / 2 + 4], [w / 2 + 3, h / 2 - 4]], 3, '#cfe2ff', false); }
+    g.restore(); }
+  // fingertips wrapped round the edges of a phone held from behind (drawn on top of the case)
+  function gripTips(g, x, y, w, h, rot, skin = '#e8c3a4') { g.save(); g.translate(x, y); g.rotate(rot); const r = w * 0.09;
+    for (const k of [-1, 1]) for (let i = 0; i < 3; i++) ellipse(g, k * (w / 2 + r * 0.2), h * (0.02 + i * 0.16), r, r * 0.8, skin, 3);
+    g.restore(); }
+  // POV: the phone in YOUR hands, like the camera itself is looking at the screen. Forearms rise from the bottom edge, thumbs on the front.
+  function povPhone(g, x, y, w, h, rot, inner, o = {}) { const s = o.s || w * 0.3, who = o.who || 'mia', sk = o.skin || '#e8c3a4', sh = '#bf977b';
+    // her hands are behind the phone: palms and fingers wrap its back, peeking out at the side edges; forearms rise from the bottom of the frame
+    for (const k of [-1, 1]) { const T = [x + k * (w / 2 - s * 0.12), y + h * 0.26]; arm(g, [T[0] + k * s * 1.0, Math.max(2050, T[1] + s * 4)], T, s, who, { curl: 0.2, mirror: -k, rot: k * 0.15, hint: [T[0] + k * s * 1.5, T[1] + s * 1.8], sleeve: o.sleeve, sleeveSh: o.sleeveSh }); }
+    phoneFrame(g, x, y, w, h, rot, inner);
+    // thumbs on the front, resting over the screen edge
+    const tw = s * 0.2, tl = s * 0.5;
+    for (const k of [-1, 1]) { g.save(); g.translate(x + k * (w / 2 + tw * 0.1), y + h * 0.22); g.rotate(rot - k * 0.7);
+      blob(g, [[-tw / 2, tl * 0.5], [-tw / 2, -tl * 0.35], [0, -tl * 0.5], [tw / 2, -tl * 0.35], [tw / 2, tl * 0.5]], { fill: sk, shade: sh, dx: tw * 0.2, lw: 4, tex: 0 });
+      line(g, [[-tw * 0.28, -tl * 0.28], [tw * 0.28, -tl * 0.28]], 2, 'rgba(60,40,30,0.35)', false); g.restore(); } }
+  // a lateral or frontal walk cycle: knees lift and arms swing whenever a body changes place (k = how much it is walking, 0..1)
+  const walk = (who, t, k, ph = 0) => { const L = legReach(who, 1) - 0.3, a = t * 7 + ph, up = (q) => Math.max(0, Math.sin(a + q)) * 0.8 * k;
+    return { legs: { l: [-0.6 + 0.25 * Math.sin(a) * k, L - up(0)], r: [0.6 - 0.25 * Math.sin(a) * k, L - up(Math.PI)] }, sw: 0.4 * Math.sin(a) * k }; };
+
   // ================================================================ shots
   const P = {};
   const RED = '150,20,24';
@@ -214,14 +239,15 @@ export function buildStory(stage, B) {
     vignette(g, 0.35); };
   // 18.6 inside: the ceiling fan turning, creak... creak..., the class drifting past the exhibits
   P.fan = (g, t, l, p) => { cam2(g, p, [540, 760, 1.0], [540, 820, 1.08]); museum(g, t, { lit: 1, fan: true });
-    [['kid3', 200, 0], ['kid1', 1100, 0.4]].forEach(([w, x0, ph]) => figure(g, x0 + (t - 18.6) * (w === 'kid3' ? 26 : -30), 0, 40, { who: w, expr: 'neutral', t, ground: 1720, shade: 1, look: w === 'kid3' ? -0.6 : 0.5 }));
+    [['kid3', 200, 0], ['kid1', 1100, 0.4]].forEach(([w, x0, ph]) => { const wk = walk(w, t, 1, ph * 6); figure(g, x0 + (t - 18.6) * (w === 'kid3' ? 26 : -30), 0, 40, { who: w, expr: 'neutral', t, ground: 1720, shade: 1, look: w === 'kid3' ? -0.6 : 0.5, legs: wk.legs, arms: { l: [-1.5 - wk.sw, 5.4], r: [1.5 - wk.sw, 5.4] } }); });
     vignette(g, 0.5); };
   // 23.6 Mia, twelve, never without her phone: thumb scrolling, screen light on her face
   P.miaPhone = (g, t, l, p) => { cam2(g, p, [540, 980, 1.0], [540, 960, 1.08]); museum(g, t, { lit: 0.9, case: false, sun: false }); dim(g, 0.15);
     const sc = Math.sin(t * 5) * 0.12;
-    figure(g, 540, 820, 190, { who: 'mia', expr: 'smile', ex: { eye: 'half' }, t, shade: 1, lookY: 0.8, look: 0.1, arms: { l: [-0.2, 4.4], r: [0.7, 4.5 + sc] }, elbows: { l: [-2.2, 4.6], r: [2.2, 4.6] }, hands: { l: { curl: 0.6 }, r: { curl: 0.3, point: true } } });
-    phoneFrame(g, 560, 820 + 4.0 * 190, 150, 270, -0.06, (q, w, h) => { fillAll(q, '#e6edf2'); for (let i = 0; i < 6; i++) { const yy = ((i * 120 - t * 140) % 720 + 720) % 720 - 60; rect(q, 16, yy, w - 32, 96, ['#f2c27a', '#9fc4d8', '#d9705e'][i % 3]); } });
-    glow(g, 560, 1450, 500, PHONE, 0.25); vignette(g, 0.55); };
+    figure(g, 540, 820, 190, { who: 'mia', expr: 'smile', ex: { eye: 'half' }, t, shade: 1, lookY: 0.8, look: 0.1, arms: { l: [-0.3, 3.7], r: [0.6, 3.75 + sc * 0.3] }, elbows: { l: [-2.0, 4.9], r: [2.0, 4.9] }, hands: { l: { curl: 0.7 }, r: { curl: 0.7 } } });
+    const px = 560, py = 820 + 3.45 * 190, sw = Math.sin(t * 5); // her thumb flicks the feed: the colour of the light on her face keeps changing
+    phoneBack(g, px, py, 150, 270, -0.06 + sc * 0.08, 1); gripTips(g, px, py, 150, 270, -0.06 + sc * 0.08, '#e8c3a4');
+    const fc = ['#f2c27a', '#9fc4d8', '#d9705e'][Math.floor(t * 1.6) % 3]; glow(g, 540, 820 + 1.3 * 190, 380, fc, 0.12 + 0.04 * sw); glow(g, 540, 820 + 1.3 * 190, 300, PHONE, 0.12); vignette(g, 0.55); };
   // 27.4 And there he was. Robert. Slow push into the case.
   P.robert = (g, t, l, p) => { cam2(g, p, [760, 900, 1.35], [760, 840, 1.45]); museum(g, t, { lit: 0.85, glint: seg(t, 32.6, 33.4) }); vignette(g, 0.7); };
   // 34.5 Mia raises her phone; Zoe grabs her arm: "Wait. You're supposed to ask him first." "Zoe. He's a doll."
@@ -230,35 +256,42 @@ export function buildStory(stage, B) {
     figure(g, 350, 0, 66, { who: 'zoe', expr: 'worried', say: [38.4, 40.3], t, ground: 1800, shade: 1, look: lerp(0.4, 0.8, grab), arms: { l: [-1.5, 5.4], r: [lerp(1.5, 2.4, grab), lerp(5.4, 3.6, grab)] }, elbows: { r: [lerp(1.2, 2.0, grab), lerp(3.2, 3.0, grab)] }, hands: { r: { curl: lerp(0.3, 0.8, grab) } } });
     figure(g, 520, 0, 66, { who: 'mia', expr: laugh ? 'laugh' : 'smirk', say: [40.9, 42.6], t, ground: 1810, shade: -1, look: t > 38.3 && t < 42.6 ? -0.7 : 0.7, arms: { l: [-1.5, 5.4], r: [lerp(1.5, 2.2, raise), lerp(5.4, 1.4, raise)] }, elbows: { r: [lerp(1.2, 2.8, raise), lerp(3.2, 2.6, raise)] }, hands: { r: { curl: 0.6 } } });
     const hx = 520 + lerp(1.5, 2.2, raise) * 66, hy = 1810 - legReach('mia', 66) + (lerp(5.4, 1.4, raise) - 0.3) * 66;
-    phoneFrame(g, hx + 10, hy - 40, 60, 110, 0.1, (q) => fillAll(q, '#cfe2ff')); vignette(g, 0.55); };
+    phoneBack(g, hx + 10, hy - 40, 60, 110, 0.1, 0.8); gripTips(g, hx + 10, hy - 40, 60, 110, 0.1); vignette(g, 0.55); };
   // 42.8 over Mia's shoulder: Robert in her screen. Flash. Click.
   P.flash = (g, t, l, p) => { cam2(g, p, [760, 1000, 1.25], [760, 990, 1.3]); museum(g, t, { lit: 0.85 });
-    phoneFrame(g, 600, 1500, 460, 820, -0.04, (q, w, h) => { photoRobert(q, w, h, t, 0); q.strokeStyle = 'rgba(255,255,255,0.6)'; q.lineWidth = 2; for (const k of [1, 2]) { q.beginPath(); q.moveTo(w * k / 3, 0); q.lineTo(w * k / 3, h); q.moveTo(0, h * k / 3); q.lineTo(w, h * k / 3); q.stroke(); }
+    povPhone(g, 600, 1500, 460, 820, -0.04, (q, w, h) => { photoRobert(q, w, h, t, 0); q.strokeStyle = 'rgba(255,255,255,0.6)'; q.lineWidth = 2; for (const k of [1, 2]) { q.beginPath(); q.moveTo(w * k / 3, 0); q.lineTo(w * k / 3, h); q.moveTo(0, h * k / 3); q.lineTo(w, h * k / 3); q.stroke(); }
       ellipse(q, w / 2, h - 50, 34, 34, t > 43.9 && t < 44.1 ? '#bbbbbb' : '#ffffff', 4); });
     flash(g, t, 43.1, '255,255,255', 0.5); vignette(g, 0.6); };
   // 46.3 Mia looks down at the photo; behind her, Robert stares straight ahead (not at her)
-  P.compare = (g, t, l, p) => { cam2(g, p, [680, 960, 1.05], [700, 940, 1.12]); museum(g, t, { lit: 0.85 });
-    figure(g, 360, 900, 150, { who: 'mia', expr: 'neutral', t, shade: 1, lookY: 0.9, look: 0.2, arms: { l: [-0.2, 4.4], r: [0.6, 4.5] }, elbows: { l: [-2.2, 4.6], r: [2.2, 4.6] }, hands: { l: { curl: 0.6 }, r: { curl: 0.5 } } });
-    phoneFrame(g, 380, 900 + 4.1 * 150, 170, 300, -0.06, (q, w, h) => photoRobert(q, w, h, t, 1)); glow(g, 380, 1450, 380, PHONE, 0.2); vignette(g, 0.6); };
+  P.compare = (g, t, l, p) => { cam2(g, p, [760, 1000, 1.25], [760, 985, 1.3]); museum(g, t, { lit: 0.85 });
+    const low = ease.io(seg(t, 48.1, 49.3)) * (1 - ease.io(seg(t, 50.6, 51.3)));
+    povPhone(g, 600, 1500 + low * 560, 460, 820, -0.04 + low * 0.06, (q, w, h) => { photoRobert(q, w, h, t, 1); q.fillStyle = 'rgba(8,10,14,0.85)'; q.fillRect(0, 0, w, 64);
+      q.font = '700 30px Title'; q.fillStyle = '#e6edf2'; q.textAlign = 'center'; q.fillText('Photo', w / 2, 44); q.textAlign = 'left'; q.fillText('<', 18, 44); });
+    glow(g, 600, 1500 + low * 560, 420, PHONE, 0.12); vignette(g, 0.6); };
   // 51.4 the photo: he is looking right at her
   P.screen = (g, t, l, p) => { cam2(g, p, [540, 960, 1.0], [540, 930, 1.1]); fillAll(g, '#0c0e12');
-    phoneFrame(g, 540, 960, 900, 1640, 0, (q, w, h) => photoRobert(q, w, h, t, 1)); vignette(g, 0.75); };
+    povPhone(g, 540, 880, 780, 1420, 0, (q, w, h) => photoRobert(q, w, h, t, 1), { s: 210 }); vignette(g, 0.75); };
   // 54.2 "Huh? Weird glitch." She shrugs it off.
   P.glitch = (g, t, l, p) => { cam2(g, p, [540, 980, 1.0], [540, 960, 1.06]); museum(g, t, { lit: 0.85, case: false }); dim(g, 0.1);
     const sh = Math.max(0, Math.sin(seg(t, 55.3, 56.0) * Math.PI));
     figure(g, 540, 860 - sh * 20, 200, { who: 'mia', expr: 'smirk', ex: { brow: 0.25 }, say: [54.4, 56.0], t, shade: 1, look: 0.3, headTilt: 0.06, arms: { l: [-2.2 - sh * 0.6, 6.2 - sh * 2], r: [2.2 + sh * 0.6, 6.2 - sh * 2] } }); vignette(g, 0.55); };
   // 56.3 That night: dark bedroom, the phone buzzes on the pillow and lights her face
-  P.nightBed = (g, t, l, p) => { cam2(g, p, [500, 1150, 1.15], [500, 1120, 1.22]); const on = t > 57.3 ? 1 : 0, bz = t > 57.3 && t < 58.2 ? Math.sin(t * 90) * 3 : 0;
-    miaRoom(g, t, { phone: [520, 1100, on] }); clip(g, [[-500, -500], [1600, -500], [1600, 1290], [-500, 1290]], () => figure(g, 470, 1080, 70, { who: 'mia', expr: t > 58.6 ? 'worried' : 'neutral', ex: t < 57.4 ? { eye: 'closed' } : {}, t, shade: -1, look: 0.4, lookY: 0.4, arms: { l: [-1.6, 3.4], r: [1.6, 3.4] } }), false);
-    blob(g, [[170, 1250], [810, 1250], [840, 1560], [140, 1560]], { fill: '#5a6a86', shade: '#3e4a62', dx: 0, dy: -30, lw: 6, seed: 49 });
-    phoneFrame(g, 600 + bz, 1230, 70, 120, -0.3, (q) => fillAll(q, on ? '#dfe9f2' : '#0a0c10')); vignette(g, 0.75); };
+  P.nightBed = (g, t, l, p) => { cam2(g, p, [500, 1150, 1.15], [500, 1120, 1.22]); const on = t > 57.3 ? 1 : 0, bz = t > 57.3 && t < 58.2 ? Math.sin(t * 90) * 3 : 0, up = ease.io(seg(t, 58.3, 59.1));
+    miaRoom(g, t, { phone: [lerp(600, 520, up), lerp(1240, 1180, up), on] });
+    const hx = lerp(560, 520, up), hy = lerp(1300, 1215, up); // her hand: under the blanket, then holding the phone up near her chin
+    clip(g, [[-500, -500], [1600, -500], [1600, 1290], [-500, 1290]], () => figure(g, 470, 1080, 70, { who: 'mia', expr: t > 58.6 ? 'worried' : 'neutral', ex: t < 57.4 ? { eye: 'closed' } : {}, t, shade: -1, look: 0.4 - 0.3 * up, lookY: 0.4 + 0.3 * up, arms: { l: [-1.6, 3.4], r: [(hx - 470) / 70, (hy - 1080) / 70 + 0.3] } }), false);
+    if (up < 0.5) { blob(g, [[170, 1250], [810, 1250], [840, 1560], [140, 1560]], { fill: '#5a6a86', shade: '#3e4a62', dx: 0, dy: -30, lw: 6, seed: 49 }); }
+    if (up <= 0.02) { g.save(); g.translate(600 + bz, 1300); g.scale(1, 0.34); phoneFrame(g, 0, 0, 80, 140, 0.25, (q) => fillAll(q, on ? '#dfe9f2' : '#0a0c10')); g.restore(); if (on) glow(g, 600, 1290, 220, PHONE, 0.35); }
+    else { const sy = lerp(0.34, 1, Math.min(1, up * 2)); g.save(); g.translate(hx, hy); g.scale(1, sy); phoneBack(g, 0, 0, 62, 110, lerp(0.25, -0.05, up), on); g.restore(); if (up > 0.5) gripTips(g, hx, hy, 62, 110, -0.05); glow(g, 470, 1130, 200, PHONE, 0.25 * up); }
+    if (up >= 0.5) blob(g, [[170, 1250], [810, 1250], [840, 1560], [140, 1560]], { fill: '#5a6a86', shade: '#3e4a62', dx: 0, dy: -30, lw: 6, seed: 49 });
+    vignette(g, 0.75); };
   // 61.8 the gallery: her bedroom, her bed, Mia sleeping: taken from the top of her shelf
   P.gallery = (g, t, l, p) => { cam2(g, p, [540, 960, 1.0], [540, 940, 1.08]); fillAll(g, '#0a0c10');
-    phoneFrame(g, 540, 960, 860, 1600, 0, (q, w, h) => { fillAll(q, '#0e1116'); const tiles = [[62.0, 0], [63.0, 1], [63.9, 2], [65.6, 2]];
+    povPhone(g, 540, 880, 780, 1420, 0, (q, w, h) => { fillAll(q, '#0e1116'); const tiles = [[62.0, 0], [63.0, 1], [63.9, 2], [65.6, 2]];
       tiles.forEach(([at, kind], i) => { const k = ease.out(seg(t, at, at + 0.5)); if (k <= 0) return; const col = i % 2, row = Math.floor(i / 2), tw = (w - 30) / 2, th = tw * 1.3;
         q.save(); q.globalAlpha = k; q.translate(10 + col * (tw + 10), 20 + row * (th + 10) + (1 - k) * 40); clip(q, [[0, 0], [tw, 0], [tw, th], [0, th]], () => photoRoom(q, tw, th, kind, t), false); q.restore(); });
       if (t > 65.6) { const z = ease.io(seg(t, 65.6, 66.6)); q.save(); q.globalAlpha = z; q.fillStyle = 'rgba(0,0,0,0.85)'; q.fillRect(0, 0, w, h); q.translate(0, h * 0.12); photoRoom(q, w, w * 1.3, 2, t); q.restore();
-        q.save(); q.globalAlpha = z; q.font = '700 30px Title'; q.fillStyle = '#e6edf2'; q.textAlign = 'center'; q.fillText('Today 3:12 AM', w / 2, 60); q.restore(); } });
+        q.save(); q.globalAlpha = z; q.font = '700 30px Title'; q.fillStyle = '#e6edf2'; q.textAlign = 'center'; q.fillText('Today 3:12 AM', w / 2, 60); q.restore(); } }, { s: 210 });
     glow(g, 540, 960, 900, PHONE, 0.1); vignette(g, 0.75); };
   // 67.4 her closet: tap... tap... closer. TAP. TAP. (camera creeps toward the dark gap)
   P.closet = (g, t, l, p) => { cam2(g, p, [700, 1020, 1.05], [740, 980, 1.15]); const tapK = [69.9, 70.5, 72.2, 72.8].reduce((m, a) => Math.max(m, 1 - seg(t, a, a + 0.25)) * (t >= 69.9 ? 1 : 0), 0);
@@ -278,8 +311,9 @@ export function buildStory(stage, B) {
   // 77.5 the next morning: Zoe drags Mia back; Miss Lottie by the case, not surprised
   P.museumDay = (g, t, l, p) => { cam2(g, p, [560, 1060, 1.0], [600, 1060, 1.08]); museum(g, t, { lit: 0.8 });
     const w = ease.io(seg(t, 77.6, 80.4));
-    figure(g, lerp(-20, 330, w), 0, 62, { who: 'zoe', expr: 'serious', t, ground: 1800, shade: 1, look: 0.7, arms: { l: [-1.5, 5.4], r: [2.6, 4.4] } });
-    figure(g, lerp(-200, 160, w), 0, 62, { who: 'mia', expr: 'worried', ex: { eye: 'half' }, t, ground: 1790, shade: 1, look: 0.6, lookY: 0.4, arms: { l: [-1.5, 5.4], r: [1.9, 4.6] } });
+    const wk = Math.sin(Math.PI * seg(t, 77.6, 80.4)) ** 0.5, wz = walk('zoe', t, wk), wm = walk('mia', t, wk * 0.8, 2.2);
+    figure(g, lerp(-20, 330, w), 0, 62, { who: 'zoe', expr: 'serious', t, ground: 1800, shade: 1, look: 0.7, legs: wz.legs, arms: { l: [-1.5 - wz.sw, 5.4], r: [2.6, 4.4] } });
+    figure(g, lerp(-200, 160, w), 0, 62, { who: 'mia', expr: 'worried', ex: { eye: 'half' }, t, ground: 1790, shade: 1, look: 0.6, lookY: 0.4, legs: wm.legs, arms: { l: [-1.5 - wm.sw, 5.4], r: [1.9, 4.6] } });
     figure(g, 1010, 0, 58, { who: 'lottie', expr: 'calm', t, ground: 1820, shade: -1, look: lerp(0.2, -0.8, seg(t, 81.0, 82.0)), arms: { l: [-1.6, 5.8], r: [1.6, 5.8] } }); vignette(g, 0.55); };
   // 83.8 Miss Lottie explains (lip sync), the letter wall behind her, warm lamp
   P.lottie = (g, t, l, p) => { cam2(g, p, [540, 980, 1.0], [540, 950, 1.1]); museum(g, t, { lit: 0.75, case: false, sun: false }); glow(g, 860, 500, 600, AMBER, 0.25);
@@ -311,13 +345,20 @@ export function buildStory(stage, B) {
     blob(g, [[-300, 1000], [1400, 1000], [1400, 2200], [-300, 2200]], { fill: '#1e242a', lw: 0, smooth: false }); line(g, [[540, 1000], [540, 2000]], 10, 'rgba(200,190,150,0.25)', false);
     line(g, [[880, 1900], [880, 380]], 14, '#2a3036', false); glow(g, 840, 400, 520, '#f6d58a', 0.3); g.save(); g.globalAlpha = 0.1; blob(g, [[800, 400], [880, 400], [1100, 1900], [580, 1900]], { fill: '#f6d58a', lw: 0, smooth: false, tex: 0 }); g.restore();
     const k = seg(t, 116.6, 122.6), s = lerp(14, 70, k * k), gy = lerp(1040, 2050, k * k), ph2 = t * 11, L = legReach('mia', 1) - 0.3, up = (q) => Math.max(0, Math.sin(ph2 + q)) * 1.4;
-    figure(g, 540 + Math.sin(t * 3) * 10, 0, s, { who: 'mia', expr: 'terror', t, ground: gy, shade: 1, look: 0, legs: { l: [-0.6, L - up(0)], r: [0.6, L - up(Math.PI)] }, arms: { l: [-1.8 - 0.6 * Math.sin(ph2), 4.4], r: [1.8 - 0.6 * Math.sin(ph2), 4.4] } });
-    const dk = seg(t, 120.3, 120.9), dropY = lerp(1040, 2050, seg(120.3, 116.6, 122.6) ** 2);
-    if (t > 120.3) { const ds = lerp(14, 70, seg(120.3, 116.6, 122.6) ** 2); phoneFrame(g, 540 + 2 * ds, dropY - lerp(3.5, 0, ease.in(dk)) * ds, 1.2 * ds, 2.2 * ds, dk * 1.4, (q) => fillAll(q, '#dfe9f2')); glow(g, 540 + 2 * ds, dropY, 200, PHONE, 0.35); }
+    const handAt = (tt) => { const kk = seg(tt, 116.6, 122.6), ss = lerp(14, 70, kk * kk), gg = lerp(1040, 2050, kk * kk), xx = 540 + Math.sin(tt * 3) * 10, a = tt * 11;
+      return [xx + (1.8 - 0.6 * Math.sin(a)) * ss, gg - legReach('mia', ss) + 4.6 * ss, ss, gg]; };
+    const tD = 120.3, tL = tD + 0.42, H0 = handAt(tD), Lx = H0[0] + 0.9 * H0[2], Ly = H0[3] + 0.25 * H0[2], ps = H0[2];
+    const lying = (x, y, sp) => { g.save(); g.translate(x, y); g.scale(1, 0.32); phoneFrame(g, 0, 0, 0.95 * ps, 1.7 * ps, 0.5 + sp, (q) => fillAll(q, '#dfe9f2')); g.restore(); glow(g, x, y, 5 * ps, PHONE, 0.3); };
+    let ground = null; if (t >= tL) { const b = seg(t, tL, tL + 0.3), sl = ease.out(seg(t, tL, tL + 0.9)); ground = [Lx + 0.5 * ps * sl, Ly + 0.15 * ps * sl - Math.sin(Math.PI * b) * 0.35 * ps * (1 - b), 0.3 * sl]; }
+    if (ground) lying(...ground); // on the road, behind her now: she runs on toward us
+    figure(g, 540 + Math.sin(t * 3) * 10, 0, s, { who: 'mia', expr: 'terror', t, ground: gy, shade: 1, look: 0, legs: { l: [-0.6, L - up(0)], r: [0.6, L - up(Math.PI)] }, arms: { l: [-1.8 - 0.6 * Math.sin(ph2), 4.4], r: [1.8 - 0.6 * Math.sin(ph2), 4.4] }, hands: { r: { curl: t < tD ? 0.85 : 0.3 } } });
+    if (t < tD) { const H = handAt(t); phoneBack(g, H[0], H[1] + 0.2 * H[2], 0.9 * H[2], 1.6 * H[2], 0.2 - 0.3 * Math.sin(t * 11), 0.9); gripTips(g, H[0], H[1] + 0.2 * H[2], 0.9 * H[2], 1.6 * H[2], 0.2 - 0.3 * Math.sin(t * 11)); }
+    else if (t < tL) { const u = seg(t, tD, tL), x = lerp(H0[0], Lx, u), y = H0[1] + (Ly - H0[1]) * u * u, spin = u * 5.5; // gravity: slow at the slip, fast at the road
+      g.save(); g.translate(x, y); g.scale(1, Math.max(0.15, Math.abs(Math.cos(spin)))); g.rotate(spin * 0.6); if (Math.cos(spin) > 0) phoneBack(g, 0, 0, 0.9 * ps, 1.6 * ps, 0, 0.6); else phoneFrame(g, 0, 0, 0.9 * ps, 1.6 * ps, 0, (q) => fillAll(q, '#dfe9f2')); g.restore(); }
     vignette(g, 0.75); };
   // 122.7 a week later: Miss Lottie opens the case to dust. Robert holds a phone, camera still on.
   P.dust = (g, t, l, p) => { const push = ease.io(seg(t, 129.0, 133.5)); cam2(g, 0, [lerp(720, 760, push), lerp(1050, 880, push), lerp(1.05, 2.4, push)], [0, 0, 1]);
-    museum(g, t, { lit: 0.7, phone: t > 126.4, rec: t > 130.6, screen: t > 130.6 ? '#2a3a4a' : '#9fb4c4', turn: 0.4, sun: true });
+    museum(g, t, { lit: 0.7, phone: true, rec: t > 130.6, screen: t > 130.6 ? '#2a3a4a' : '#9fb4c4', turn: 0.4, sun: true });
     if (push < 0.9) figure(g, 1150, 0, 58, { who: 'lottie', expr: t > 127.0 ? 'terror' : 'calm', t, ground: 1820, shade: -1, look: -1, arms: { l: [-1.6, 5.8], r: [lerp(1.6, -2.4, seg(t, 124.5, 125.6)), lerp(5.8, 2.6, seg(t, 124.5, 125.6))] }, elbows: { r: [-0.4, 4.2] }, hands: { r: { curl: 0.7 } } });
     vignette(g, 0.7); };
   // 133.9 POV: your camera roll. Every photo: you, in the dark, holding your phone... and Robert a little closer each time. FINAL SCARE.
@@ -326,11 +367,11 @@ export function buildStory(stage, B) {
       glow(q, 540, 900, 700, PHONE, 0.25); ellipse(q, 540, 820, 170, 200, '#20262e'); blob(q, [[300, 1100], [780, 1100], [900, 1500], [180, 1500]], { fill: '#1a1f26', lw: 0 });
       glow(q, 540, 1000, 260, PHONE, 0.5); rect(q, 480, 960, 120, 200, '#cfe2ff'); // you, from behind, holding a phone
       if (n > 0) robert(q, lerp(1000, 690, n), 1200 - n * 200, lerp(40, 110, n), { t, turn: 1, glint: 1 }); q.restore(); };
-    phoneFrame(g, 540, 960, 900, 1640, 0, (q, w, h) => { fillAll(q, '#0a0c10'); q.font = '700 34px Title'; q.fillStyle = '#e6edf2'; q.textAlign = 'left'; q.fillText('Recents', 24, 52);
+    povPhone(g, 540, 880, 780, 1420, 0, (q, w, h) => { fillAll(q, '#0a0c10'); q.font = '700 34px Title'; q.fillStyle = '#e6edf2'; q.textAlign = 'left'; q.fillText('Recents', 24, 52);
       const tw = (w - 40) / 3, th = tw * 1.3, scroll = ease.io(seg(t, 136.0, 139.5)) * th * 1.5;
       for (let i = 0; i < 12; i++) { const col = i % 3, row = Math.floor(i / 3), x = 10 + col * (tw + 10), y = 80 + row * (th + 10) - scroll; if (y > h || y + th < 0) continue;
         q.save(); q.globalAlpha = seg(t, 134.2 + i * 0.12, 134.5 + i * 0.12); q.translate(x, y); clip(q, [[0, 0], [tw, 0], [tw, th], [0, th]], () => viewer(q, tw, th, i / 11), false); q.restore(); }
-      const open = ease.io(seg(t, 139.2, 140.3)); if (open > 0) { q.save(); q.globalAlpha = open; viewer(q, w, h * 0.9, 1.0); q.restore(); } });
+      const open = ease.io(seg(t, 139.2, 140.3)); if (open > 0) { q.save(); q.globalAlpha = open; viewer(q, w, h * 0.9, 1.0); q.restore(); } }, { s: 210, sleeve: '#2e333d', sleeveSh: '#1e2229' });
     if (kL > 0) { g.save(); g.translate(540, 860); g.scale(1 + 3 * ease.out(kL), 1 + 3 * ease.out(kL)); robert(g, 0, 2.62 * 110, 110, { t, turn: 1, glint: 1, talk: 0.9, scary: 1 }); g.restore(); shake(g, t, 14 * (1 - seg(t, lunge + 0.3, lunge + 1.0))); }
     flash(g, t, lunge, RED, 0.2);
     const bk = seg(t, lunge + 0.6, lunge + 1.0); if (bk > 0) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = `rgba(4,5,7,${bk})`; g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.restore();
