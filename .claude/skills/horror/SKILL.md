@@ -170,10 +170,15 @@ Start from `hold-your-breath/painted/`: copy the folder to `<episode-slug>/paint
    - Never draw a bust with no arms. Never let feet float.
    - Falls and collapses: keep the feet planted and buckle the knees, then go down to kneeling, then fall on the side. No rigid plank rotation.
 3. **Ghosts:** draw them through `ghostLayer`, so a see-through body has no overlap seams.
+   - **Real-world scale (user feedback, Ep 2):** people and objects must keep true proportions, e.g. a car must never look smaller than a person.
+     - An adult standing next to a car is about 1.2× the car's roof height. A kid is about 0.85× the roof height.
+     - In `figure()` terms: adult face unit s ≈ 23 × the car's scale (`car()` at s = 1 is about 610 long and 290 tall). Kids: s ≈ 17 × the car's scale.
+     - Scale people by depth when they are nearer the camera, and re-check every shot that has a person and a vehicle or a door.
 4. **Audio** (`audio/audio.py`):
    - D-minor drone, bell lullaby, heartbeat under tension, risers, stingers, ambience, SFX on the word times;
    - voice loudnorm -16, bed at -11 dB with sidechain ducking;
    - `apad`, then trim to the exact video length, so the MP4 never ends early.
+   - Put scare stingers on their own track, mixed *after* the sidechain ducking (Ep 2 `st = Mix(D)` → `stingers.wav`), so the narration never pushes the jump scare down.
 5. **Review:** render, then check every `build/review/contact-*.jpg`. Deliver to `deliver/epN_<slug>.mp4`.
 
 ### Feedback to apply from Episode 2 on (user, after Ep 1 v2)
