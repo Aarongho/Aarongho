@@ -36,7 +36,7 @@ Rotate through twist types and log which one each episode used:
 | Kindness rewarded | the ghost only wanted to be remembered |
 | Loop / repeat | the dare happens again, to the viewer's "next" |
 
-Used so far: Ep 1 possession-that-worked, Ep 2 karma/jealousy.
+Used so far: Ep 1 possession-that-worked (New Orleans), Ep 2 karma/jealousy (San Antonio Ghost Tracks).
 
 ### 3. Structure (240–420 spoken words ≈ 1:00–2:20)
 
