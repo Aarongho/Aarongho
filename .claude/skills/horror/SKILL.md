@@ -199,6 +199,8 @@ Start from `hold-your-breath/painted/`: copy the folder to `<episode-slug>/paint
      - gestures happen on screen (a fist pump rises, a head turns smoothly), never a pose that switches between frames;
      - ambient motion in every set: fog drifting, lights blinking, an engine shudder, keys spinning;
      - never crossfade one background into another inside a shot (the hallway turning into a driveway): cut to a new shot instead.
+   - **Acting follows the script (user feedback on Ep 2 v2).** Expression and body language match each line as it is narrated: a smile that is forced trembles, "shaking" means the body trembles (`tremble`), relief bounces, guilt makes the eyes slide away, a dare comes with a hand gesture.
+   - **Lip sync on every spoken line.** Characters move their mouths ("komat-kamit") only while their own quoted words are spoken, and the mouth closes in the pauses. Pass `say: [from, to]` (seconds from `words.json`) to `figure()`; `sayMouth` sets the mouth shape for shouting (`'shout'`) and `restMouth` sets it between words. The head nods slightly on the syllables.
 2. **The ending must feel like horror, not a calm epilogue.**
    - The ghost-controls-the-hero beat is the climax. Build it with music, lighting and a jump scare:
      - music: the drone drops to near silence before the reveal, then a hard stinger with low boom and dissonant strings;

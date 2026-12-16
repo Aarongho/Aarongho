@@ -11,10 +11,15 @@ function figure(g, x, y, s, o = {}) {
   if (o.still) return figure0(g, x, y, s, o);
   const t = o.t || 0, sd = (o.who || '').length * 1.7 + x * 0.013, br = Math.sin(t * 1.9 + sd), sw = Math.sin(t * 0.55 + sd * 2);
   const look = typeof o.look === 'number' ? o.look + 0.12 * Math.sin(t * 0.45 + sd) : o.look;
+  // lip sync: o.say = [from, to] — the mouth moves only while a word in that window is being spoken, closes in the pauses, head nods on the syllables
+  let o2 = { ...o, look }, sp = false;
+  if (o.say) { const inWin = t >= o.say[0] && t <= o.say[1]; sp = inWin && WORDS.some(w => t >= w.s - 0.02 && t <= w.e + 0.02);
+    o2.talk = sp; if (sp) o2.ex = { ...(o.ex || {}), mouth: o.sayMouth || 'talk' }; else if (inWin && o.restMouth) o2.ex = { ...(o.ex || {}), mouth: o.restMouth }; }
+  const nod = sp ? Math.abs(Math.sin(t * 8.5)) : 0, tr = o.tremble ? Math.sin(t * 41 + sd) * o.tremble * s * 0.02 : 0;
   g.save();
-  if (o.ground != null) { g.translate(x, o.ground); g.rotate(0.012 * sw); g.scale(1, 1 + 0.007 * br); g.translate(-x, -o.ground); }
-  else g.translate(sw * 0.03 * s, br * 0.025 * s);
-  figure0(g, x, y, s, { ...o, look }); g.restore();
+  if (o.ground != null) { g.translate(x + tr, o.ground - nod * 0.06 * s); g.rotate(0.012 * sw); g.scale(1, 1 + 0.007 * br); g.translate(-x, -o.ground); }
+  else g.translate(sw * 0.03 * s + tr, br * 0.025 * s - nod * 0.03 * s);
+  figure0(g, x, y, s, o2); g.restore();
 }
 import WORDS from './words.json';
 
@@ -252,8 +257,8 @@ export function buildStory(stage, B) {
   P.dare = (g, t, l, p) => { cam2(g, p, [540, 1100, 1.0], [560, 1080, 1.12], ease.linear); sky(g, t, { dark: 0.75, y1: 1200 }); treeline(g, 1180, '#1b2124', 8); g.fillStyle = '#2c3133'; g.fillRect(-400, 1180, 1900, 900);
     line(g, [[920, 1700], [920, 520]], 14, '#3a3f44', false); line(g, [[920, 520], [840, 520]], 10, '#3a3f44', false); glow(g, 840, 540, 500, '#f6d58a', 0.35); ellipse(g, 840, 540, 30, 12, '#fff1c0');
     car(g, 640, 1720, 1.85, t, { col: C.yellow });
-    figure(g, 190, 0, 42, { who: 'mason', expr: 'talk', t, talk: t < 42.0, ground: 1760, shade: 1, look: 0.6, arms: { l: [-2.0, 6.0], r: [3.4, 4.3] }, hands: { r: { curl: 0.1, rot: -0.4 } } });
-    figure(g, 900, 0, 42, { who: 'ethan', expr: 'smile', t, ground: 1780, shade: -1, look: -0.7, arms: { l: [-1.9, 6.1], r: [1.9, 6.1] } }); vignette(g, 0.65); };
+    figure(g, 190, 0, 42, { who: 'mason', expr: 'smirk', say: [41.0, 42.7], t, ground: 1760, shade: 1, look: 0.6, arms: { l: [-2.0, 6.0], r: [3.4, 4.3 - 0.6 * ease.io(seg(t, 41.1, 41.6)) * (1 - seg(t, 42.4, 42.9))] }, hands: { r: { curl: 0.1, rot: -0.4 } } });
+    figure(g, 900, 0, 42, { who: 'ethan', expr: 'smile', ex: t > 41.9 ? { brow: 0.35, eye: 'wide' } : {}, t, ground: 1780, shade: -1, look: -0.7, arms: { l: [-1.9, 6.1], r: [1.9, 6.1] } }); vignette(g, 0.65); };
   // 42.8 "Park on the rails. Shift into neutral." gear lever close-up
   P.gear = (g, t, l, p) => { cam2(g, p, [600, 1150, 1.15], [600, 1130, 1.3], ease.linear); fillAll(g, '#262c31'); glow(g, 540, 700, 600, '#8fb0c8', 0.12);
     blob(g, [[-200, 1100], [1280, 1100], [1280, 2000], [-200, 2000]], { fill: '#2a2f33', shade: '#1c2023', dx: 0, dy: -40, smooth: false });
@@ -272,7 +277,7 @@ export function buildStory(stage, B) {
     fog(g, t, 1250, 1600, 0.25); vignette(g, 0.7); };
   // 50.85 "Ethan grinned. Bro, I'm in."
   P.ethanIn = (g, t, l, p) => { cam2(g, p, [540, 1000, 1.0], [540, 980, 1.12], ease.linear); sky(g, t, { dark: 0.75, y1: 1300 }); treeline(g, 1250, '#1b2124', 8); glow(g, 900, 500, 500, '#f6d58a', 0.25);
-    figure(g, 540, 900, 210, { who: 'ethan', expr: t > 52.2 ? 'talk' : 'laugh', talk: t > 52.2 && t < 53.2, t, shade: -1, look: 0.4, arms: { l: [-2.0, 6.2], r: [lerp(2.0, 2.4, ease.out(seg(t, 51.0, 51.6))), lerp(6.2, 0.4, ease.out(seg(t, 51.0, 51.6)))] }, elbows: { r: [lerp(2.4, 3.2, seg(t, 51.0, 51.6)), lerp(4.2, 3.4, seg(t, 51.0, 51.6))] }, hands: { r: { curl: 0.85, rot: 0.4 } } }); vignette(g, 0.6); };
+    figure(g, 540, 900, 210, { who: 'ethan', expr: 'laugh', say: [52.1, 53.4], t, shade: -1, look: 0.4, arms: { l: [-2.0, 6.2], r: [lerp(2.0, 2.4, ease.out(seg(t, 51.0, 51.6))), lerp(6.2, 0.4, ease.out(seg(t, 51.0, 51.6)))] }, elbows: { r: [lerp(2.4, 3.2, seg(t, 51.0, 51.6)), lerp(4.2, 3.4, seg(t, 51.0, 51.6))] }, hands: { r: { curl: 0.85, rot: 0.4 } } }); vignette(g, 0.6); };
   // 53.8 the train schedule on Mason's phone, red underlight
   P.phone = (g, t, l, p) => { cam2(g, p, [540, 900, 1.0], [540, 940, 1.16], ease.linear); fillAll(g, '#11151a');
     figure(g, 540, 760, 200, { who: 'mason', expr: 'serious', ex: { eye: 'half', brow: -0.3, browIn: 0.5 }, t, shade: 1, lookY: 1, look: 0, arms: { l: [-0.3, 4.6], r: [0.6, 4.8] }, elbows: { l: [-2.4, 4.6], r: [2.4, 4.6] }, hands: { l: { curl: 0.6 }, r: { curl: 0.6 } } });
@@ -327,7 +332,7 @@ export function buildStory(stage, B) {
     blob(g, [[-200, 1500], [1280, 1500], [1280, 2100], [-200, 2100]], { fill: C.yellowSh, lw: 5, smooth: false, tex: 0.6 });
     const W = [[60, 300], [1020, 300], [1020, 1320], [60, 1320]]; blob(g, W, { fill: '#1d242b', lw: 10, smooth: false, tex: 0 });
     clip(g, W, () => { glow(g, 1100, 600, 900, '#fff3d0', 0.2 + 0.5 * seg(t, 82, 87)); const pull = t < 83.4 ? Math.sin(t * 18) * 0.3 : 0;
-      figure(g, 520, 700, 210, { who: 'ethan', expr: t > 85.4 ? 'scream' : 'terror', t, shade: -1, look: -0.5, arms: { l: t > 84.2 ? [-1.4, 1.6 + bang * 0.3] : [-2.6, 4.4 + pull], r: [2.2, 4.8] }, elbows: { l: [-3.2, 3.6] }, hands: { l: { curl: t > 84.2 ? 0.9 : 0.5 }, r: { curl: 0.6 } } }); }, false);
+      figure(g, 520, 700, 210, { who: 'ethan', expr: t > 85.4 ? 'scream' : 'terror', say: [85.4, 86.9], sayMouth: 'shout', restMouth: 'O', tremble: 0.6, t, shade: -1, look: -0.5, arms: { l: t > 84.2 ? [-1.4, 1.6 + bang * 0.3] : [-2.6, 4.4 + pull], r: [2.2, 4.8] }, elbows: { l: [-3.2, 3.6] }, hands: { l: { curl: t > 84.2 ? 0.9 : 0.5 }, r: { curl: 0.6 } } }); }, false);
     line(g, [[90, 360], [300, 330]], 10, 'rgba(255,255,255,0.12)'); line(g, [[700, 1280], [1000, 900]], 8, 'rgba(255,255,255,0.08)');
     blob(g, [[820, 1400], [980, 1400], [980, 1450], [820, 1450]], { fill: '#2a2c30', lw: 4, smooth: false, tex: 0 }); vignette(g, 0.6); };
   // 87.0 "Mason didn't move." — face lit by the growing train light from the right
@@ -353,7 +358,7 @@ export function buildStory(stage, B) {
     glow(g, 1080, 900, 700, '#fff3d0', 0.2); vignette(g, 0.65); };
   // 101.4 Ethan stumbles out, shaking
   P.stumble = (g, t, l, p) => { cam2(g, p, [480, 1120, 1.12], [440, 1120, 1.22], ease.linear); crossingSet(g, t, { lights: true, dark: 0.8 }); car(g, 160, 1300, 0.95, t, { col: C.yellow, powder: 1 });
-    const k = ease.out(seg(t, 101.5, 102.8)); figure(g, lerp(380, 560, k), 0, 25, { who: 'ethan', expr: 'terror', t, ground: 1352, shade: 1, look: 0.4, lean: lerp(-0.3, 0.12, k) + Math.sin(t * 30) * 0.02, arms: { l: [-2.8, 4.0], r: [2.4, 4.8] }, hands: { l: { curl: 0.1 }, r: { curl: 0.2 } }, legs: { l: [-1.4, 13.6], r: [1.0, 13.6] } });
+    const k = ease.out(seg(t, 101.5, 102.8)); figure(g, lerp(380, 560, k), 0, 25, { who: 'ethan', expr: 'terror', tremble: 1, t, ground: 1352, shade: 1, look: 0.4, lean: lerp(-0.3, 0.12, k) + Math.sin(t * 30) * 0.02, arms: { l: [-2.8, 4.0], r: [2.4, 4.8] }, hands: { l: { curl: 0.1 }, r: { curl: 0.2 } }, legs: { l: [-1.4, 13.6], r: [1.0, 13.6] } });
     fog(g, t, 900, 1300, 0.35, 4, 30); vignette(g, 0.65); };
   // 103.55 trunk close-up: handprints appear — ten (107.44), twenty (108.2), dozens (109.0)
   P.trunk = (g, t, l, p) => { cam2(g, p, [720, 1100, 2.2], [700, 1120, 2.55], ease.linear); sky(g, t, { dark: 0.85, y1: 1100 }); g.fillStyle = '#25292b'; g.fillRect(-400, 1100, 1900, 900);
@@ -361,11 +366,11 @@ export function buildStory(stage, B) {
     glow(g, 760, 1200, 260, '#f0f2ff', 0.08 * n); vignette(g, 0.75); };
   // 110.2 "They saved me, Mason! They're real!"
   P.thanks = (g, t, l, p) => { cam2(g, p, [540, 1060, 1.0], [540, 1040, 1.1], ease.linear); crossingSet(g, t, { lights: true, dark: 0.8, bucks: false }); dim(g, 0.2);
-    figure(g, 330, 0, 64, { who: 'mason', expr: 'worried', t, ground: 1780, shade: -1, look: 0.6, arms: { l: [-1.8, 6.0], r: [1.8, 6.0] } });
-    figure(g, 700, 0, 64, { who: 'ethan', expr: 'laugh', ex: { tears: 1 }, t, ground: 1790, shade: 1, look: -0.6, arms: { l: [-4.6, 2.3], r: [-2.2, 2.6] }, elbows: { l: [-2.8, 4.2], r: [0.2, 4.0] }, hands: { l: { curl: 0.4 }, r: { curl: 0.5 } } }); vignette(g, 0.6); };
+    figure(g, 330, 0, 64, { who: 'mason', expr: 'worried', t, ground: 1780, shade: -1, look: lerp(0.6, -0.4, ease.io(seg(t, 111.7, 112.4))), arms: { l: [-1.8, 6.0], r: [1.8, 6.0] } });
+    figure(g, 700, 0, 64, { who: 'ethan', expr: 'laugh', ex: { tears: 1 }, say: [110.3, 112.6], t, ground: 1790 - Math.abs(Math.sin(t * 6.5)) * 10, shade: 1, look: -0.6, arms: { l: [-4.6, 2.3], r: [-2.2, 2.6] }, elbows: { l: [-2.8, 4.2], r: [0.2, 4.0] }, hands: { l: { curl: 0.4 }, r: { curl: 0.5 } } }); vignette(g, 0.6); };
   // 112.65 "Mason forced a smile. Wow... crazy, bro."
   P.forced = (g, t, l, p) => { cam2(g, p, [540, 960, 1.0], [540, 940, 1.25], ease.linear); crossingSet(g, t, { lights: true, dark: 0.85, bucks: false }); dim(g, 0.35);
-    figure(g, 540, 980, 220, { who: 'mason', expr: t > 114.4 ? 'talk' : 'smile', ex: { eye: 'half', brow: 0.25, browIn: 0.5 }, talk: t > 114.4 && t < 116, t, sweat: true, shade: -1, look: -0.5, arms: { l: [-2.0, 6.2], r: [2.0, 6.2] } }); redWash(g, t, 0.15); vignette(g, 0.75); };
+    figure(g, 540, 980, 220, { who: 'mason', expr: 'smile', ex: { eye: 'half', brow: 0.25, browIn: 0.5 }, say: [114.4, 116.4], t, sweat: true, tremble: t < 114.4 ? 0.25 : 0, shade: -1, look: -0.5, arms: { l: [-2.0, 6.2], r: [2.0, 6.2] } }); redWash(g, t, 0.15); vignette(g, 0.75); };
   // Mason's driveway at night
   function driveway(g, t, o = {}) { sky(g, t, { dark: 0.85, y1: 1000 }); g.fillStyle = '#20262b'; g.fillRect(-400, 1000, 1900, 1000);
     blob(g, [[-200, 400], [700, 400], [700, 1080], [-200, 1080]], { fill: '#3a4148', shade: '#2a3036', dx: 20, smooth: false }); blob(g, [[-260, 420], [250, 180], [760, 420]], { fill: '#2b2f34', smooth: false });
