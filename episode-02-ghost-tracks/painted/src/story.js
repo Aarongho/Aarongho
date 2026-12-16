@@ -5,12 +5,22 @@
 // ghost children rush Mason while the audience question plays, ending on a lunge at the camera (~149.7 s).
 import { keys, seg, ease, lerp, clamp, wobble, rng } from './kit.js';
 import { C, OL, person, hand, blob, line, path, stroke, ellipse, rect, fillAll, clip, sky, fog, rain, glow, vignette, X, mix, rgba, brushTex } from './paint.js';
-import { figure, arm, legReach, drawHand } from './figure.js';
+import { figure as figure0, arm, legReach, drawHand } from './figure.js';
+// living figures: every non-ghost body breathes, sways from the feet and lets its gaze drift, so no shot is a still picture
+function figure(g, x, y, s, o = {}) {
+  if (o.still) return figure0(g, x, y, s, o);
+  const t = o.t || 0, sd = (o.who || '').length * 1.7 + x * 0.013, br = Math.sin(t * 1.9 + sd), sw = Math.sin(t * 0.55 + sd * 2);
+  const look = typeof o.look === 'number' ? o.look + 0.12 * Math.sin(t * 0.45 + sd) : o.look;
+  g.save();
+  if (o.ground != null) { g.translate(x, o.ground); g.rotate(0.012 * sw); g.scale(1, 1 + 0.007 * br); g.translate(-x, -o.ground); }
+  else g.translate(sw * 0.03 * s, br * 0.025 * s);
+  figure0(g, x, y, s, { ...o, look }); g.restore();
+}
 import WORDS from './words.json';
 
 const SHOTS = [
   [0.0, 'crossing'], [5.1, 'carStops'], [9.0, 'masonFace'], [11.5, 'legendBus'], [15.65, 'legendToy'], [17.5, 'signs'], [20.3, 'ghostPush'],
-  [24.0, 'friends'], [27.1, 'ethanGets'], [34.5, 'masonSmile'], [39.1, 'dare'], [42.8, 'gear'], [45.0, 'powder'], [50.85, 'ethanIn'],
+  [24.0, 'friends'], [27.1, 'ethanGets'], [32.2, 'carGift'], [34.5, 'masonSmile'], [39.1, 'dare'], [42.8, 'gear'], [45.0, 'powder'], [50.85, 'ethanIn'],
   [53.8, 'phone'], [59.45, 'fuse'], [63.7, 'rollOn'], [72.25, 'clock'], [74.6, 'key'], [78.3, 'horn'],
   [81.85, 'door'], [87.0, 'masonStill'], [90.7, 'trainComing'], [92.75, 'roll'], [98.15, 'trainPass'], [101.4, 'stumble'], [103.55, 'trunk'],
   [110.2, 'thanks'], [112.65, 'forced'], [116.4, 'driveHome'], [120.15, 'saw'], [128.3, 'inside'], [130.4, 'upstairs'], [133.25, 'window'],
@@ -179,18 +189,19 @@ export function buildStory(stage, B) {
   const P = {};
   const RED = '150,20,24';
   // 0.0  hook: the crossing at night, red lights blinking
-  P.crossing = (g, t, l, p) => { cam2(g, p, [540, 1060, 1.0], [540, 1120, 1.22], ease.linear); crossingSet(g, t, { lights: true }); redWash(g, t, 0.06); vignette(g, 0.6); };
+  P.crossing = (g, t, l, p) => { cam2(g, p, [540, 1060, 1.0], [540, 1120, 1.22], ease.linear); crossingSet(g, t, { lights: true });  fog(g, t, 1000, 1450, 0.28, 3, 6); redWash(g, t, 0.06); vignette(g, 0.6); };
   // 5.1  "if your car stops on the tracks... something pushes you off"
   P.carStops = (g, t, l, p) => { cam2(g, p, [540, 1180, 1.22], [560, 1200, 1.4], ease.linear); crossingSet(g, t, { lights: true });
-    const push = ease.io(seg(t, 7.6, 9.2)) * 140; car(g, 540 - push, 1300, 0.95, t, { col: '#6d7376', colSh: '#4b5053', roll: -push });
-    const a = seg(t, 7.0, 7.7) * 0.55; for (let i = 0; i < 3; i++) ghostKid(g, ['gk1', 'gk2', 'gk3'][i], 860 + i * 52 - push, 0, 17, t, a * (1 - i * 0.2), { ground: 1330, arms: { l: [-2.6, 2.6], r: [-1.5, 2.8] }, hands: { l: { curl: 0 }, r: { curl: 0 } }, lean: -0.25 });
+    const ent = ease.out(seg(t, 5.1, 7.0)), push = ease.io(seg(t, 7.6, 9.2)) * 140, cx = 540 - push - 1000 * (1 - ent);
+    car(g, cx, 1300 + 3 * Math.sin(seg(t, 6.7, 7.3) * Math.PI), 0.95, t, { col: '#6d7376', colSh: '#4b5053', roll: cx - 540, lights: t < 7.0 });
+    const gk = ease.out(seg(t, 6.6, 8.0)), a = gk * 0.55; for (let i = 0; i < 3; i++) ghostKid(g, ['gk1', 'gk2', 'gk3'][i], 860 + i * 52 - push + 110 * (1 - gk) * (1 + i * 0.3), 0, 17, t, a * (1 - i * 0.2), { ground: 1330, arms: { l: [-2.6, 2.6], r: [-1.5, 2.8] }, hands: { l: { curl: 0 }, r: { curl: 0 } }, lean: -0.25 });
     redWash(g, t, 0.06); vignette(g, 0.65); };
   // 9.0  "Mason was betting... it wasn't true."  red pulse on his face; title card on top
   P.masonFace = (g, t, l, p) => { cam2(g, p, [540, 980, 1.05], [540, 1000, 1.2], ease.linear); crossingSet(g, t, { lights: true, bucks: false }); dim(g, 0.35);
     figure(g, 540, 1040, 200, { who: 'mason', expr: 'smirk', t, look: -0.3, shade: -1, arms: { l: [-2.0, 6.2], r: [2.0, 6.2] } }); redWash(g, t, 0.22); vignette(g, 0.75); };
   // 11.5 legend flashback: the bus stalled on the rails, a train light far away (desaturated, sepia-cold)
   P.legendBus = (g, t, l, p) => { cam2(g, p, [540, 1120, 1.0], [540, 1120, 1.16], ease.linear); crossingSet(g, t, { lights: false, dark: 0.55 });
-    g.save(); g.translate(540, 1300); g.scale(0.72, 0.72); schoolBus(g); g.restore();
+    g.save(); g.translate(540 + Math.sin(t * 41) * 1.6, 1300 + Math.abs(Math.sin(t * 23)) * 2); g.scale(0.72, 0.72); schoolBus(g); g.restore();
     trainHead(g, t, seg(t, 13.0, 15.6) * 0.55); dim(g, 0.18, '60,52,40'); vignette(g, 0.7); };
   function schoolBus(g) { // old bus side view, front left
     blob(g, [[-470, -40], [-470, -200], [-430, -230], [-330, -235], [-320, -330], [-280, -360], [430, -360], [450, -330], [450, -40]], { fill: '#c49a3c', shade: '#8e6c22', dx: 0, dy: -24, seed: 3, smooth: false });
@@ -206,28 +217,35 @@ export function buildStory(stage, B) {
     streetSign(g, 330, 1500, 0.85, 'Bobbie Allen', 'Cindy Sue'); streetSign(g, 800, 1620, 0.7, 'Laura Lee', 'Richey Otis'); glow(g, 950, 600, 300, '#f6d58a', 0.18); vignette(g, 0.65); };
   // 20.3 "...the children still push every car to safety"
   P.ghostPush = (g, t, l, p) => { cam2(g, p, [560, 1180, 1.3], [520, 1180, 1.42], ease.linear); crossingSet(g, t, { lights: true });
-    const push = ease.io(seg(t, 21.0, 24.0)) * 260; car(g, 600 - push, 1300, 0.95, t, { col: '#5e6a70', colSh: '#434c51', roll: -push, tail: true });
-    const a = 0.55 * seg(t, 20.3, 21.2); ['gk1', 'gk2', 'gk3', 'gk2'].forEach((w, i) => ghostKid(g, w, 900 + i * 46 - push + (i === 3 ? 20 : 0), 0, 17 + (i % 2), t, a, { ground: 1336 + (i % 2) * 4, arms: { l: [-2.7, 2.5], r: [-1.7, 2.7] }, hands: { l: { curl: 0 }, r: { curl: 0 } }, lean: -0.3, legs: { l: [-1.2, 11.0], r: [0.7, 11.0] } }));
+    const push = ease.io(seg(t, 21.3, 24.0)) * 260, gk = ease.out(seg(t, 20.2, 21.6)); car(g, 600 - push, 1300, 0.95, t, { col: '#5e6a70', colSh: '#434c51', roll: -push, tail: true });
+    const a = 0.55 * gk; ['gk1', 'gk2', 'gk3', 'gk2'].forEach((w, i) => ghostKid(g, w, 900 + i * 46 - push + (i === 3 ? 20 : 0) + 120 * (1 - gk) * (1 + i * 0.25), 0, 17 + (i % 2), t, a, { ground: 1336 + (i % 2) * 4, arms: { l: [-2.7, 2.5], r: [-1.7, 2.7] }, hands: { l: { curl: 0 }, r: { curl: 0 } }, lean: -0.3, legs: { l: [-1.2, 11.0], r: [0.7, 11.0] } }));
     redWash(g, t, 0.05); vignette(g, 0.65); };
   // 24.0 best friends since first grade (school hallway, daylight)
   P.friends = (g, t, l, p) => { cam2(g, p, [540, 1060, 1.12], [540, 1040, 1.0], ease.io); hallway(g, t, 0.6);
     figure(g, 380, 0, 64, { who: 'mason', expr: 'smile', t, ground: 1700, shade: -1, look: 0.4, arms: { l: [-2.0, 6.0], r: [4.4, 1.9] }, elbows: { r: [3.2, 4.0] }, hands: { r: { curl: 0.2 } } });
     figure(g, 690, 0, 64, { who: 'ethan', expr: 'laugh', t, ground: 1710, shade: 1, look: -0.3, arms: { l: [-1.95, 6.1], r: [2.6, 4.9] }, hands: { r: { curl: 0.6 } } }); vignette(g, 0.4); };
   // 27.1 "But lately, Ethan got everything." scholarship letter (29.7), jersey (30.6), the yellow car with a bow (32.3); Mason behind him
-  P.ethanGets = (g, t, l, p) => { cam2(g, p, [540, 980, 1.0], [600, 1000, 1.08], ease.linear); hallway(g, t, 0.4); dim(g, 0.08 * seg(t, 30, 34));
-    const k3 = ease.out(seg(t, 32.2, 33.0)); if (k3 > 0) { g.save(); g.globalAlpha = k3; sky(g, t, { dark: 0.1, y1: 1300 }); treeline(g, 1300, '#55605a', 4); g.fillStyle = '#6c7270'; g.fillRect(-400, 1300, 1900, 900); g.translate(0, (1 - k3) * 40); car(g, 640, 1660, 2.0, t, { col: C.yellow }); blob(g, [[640, 1100], [590, 1040], [640, 1070], [690, 1040]], { fill: C.red, shade: C.redDk, dx: 6, lw: 4 }); g.restore(); }
+  P.ethanGets = (g, t, l, p) => { cam2(g, p, [540, 980, 1.0], [600, 1000, 1.08], ease.linear); hallway(g, t, 0.4); dim(g, 0.06 * seg(t, 30, 32));
     figure(g, 250, 0, 58, { who: 'mason', expr: 'smile', t, ground: 1690, shade: -1, look: 0.6, arms: { l: [-2.0, 6.0], r: [2.0, 6.0] } });
-    const hold = t < 30.5 ? 'letter' : t < 32.2 ? 'jersey' : 'keys';
-    figure(g, 520, 0, 70, { who: 'ethan', expr: 'laugh', t, ground: 1760, shade: 1, look: -0.2, arms: { l: [-2.0, 6.0], r: [2.5, 1.0] }, elbows: { r: [3.4, 3.6] }, hands: { r: { curl: 0.55, rot: -0.3 } } });
-    const hx = 520 + 2.5 * 70, hy = 1760 - legReach('ethan', 70) + 0.7 * 70;
+    const hold = t < 30.5 ? 'letter' : 'jersey';
+    const up = ease.io(seg(t, 28.9, 29.6)) * ease.io(clamp(Math.abs(t - 30.5) / 0.4)), ar = [lerp(1.9, 2.5, up), lerp(5.6, 1.0, up)];
+    figure(g, 520, 0, 70, { who: 'ethan', expr: 'laugh', t, ground: 1760, shade: 1, look: -0.2, arms: { l: [-2.0, 6.0], r: ar }, elbows: { r: [lerp(2.6, 3.4, up), lerp(3.0, 3.6, up)] }, hands: { r: { curl: 0.55, rot: -0.3 } } });
+    const hx = 520 + ar[0] * 70, hy = 1760 - legReach('ethan', 70) + (ar[1] - 0.3) * 70;
     if (hold === 'letter') { g.save(); g.translate(hx + 20, hy - 70); g.rotate(0.1); blob(g, [[-60, -80], [60, -80], [60, 80], [-60, 80]], { fill: '#efece2', shade: '#c9c4b5', dx: 8, smooth: false, lw: 4 }); g.font = '700 16px Title'; g.fillStyle = '#2a2a2e'; g.textAlign = 'center'; g.fillText('SCHOLARSHIP', 0, -50); for (let i = 0; i < 5; i++) line(g, [[-40, -20 + i * 18], [40, -20 + i * 18]], 2, 'rgba(40,40,46,0.5)', false); ellipse(g, 30, 55, 14, 14, '#b3242a'); g.restore(); }
     if (hold === 'jersey') { g.save(); g.translate(hx + 30, hy - 40); blob(g, [[-90, -90], [-40, -110], [40, -110], [90, -90], [120, -40], [80, -20], [70, 110], [-70, 110], [-80, -20], [-120, -40]], { fill: '#2f4466', shade: '#1f2e47', dx: 12, smooth: false }); g.font = '700 70px Title'; g.fillStyle = C.yellow; g.textAlign = 'center'; g.fillText('7', 0, 50); g.restore(); }
-    if (hold === 'keys') { g.save(); g.translate(hx + 10, hy + 20); line(g, [[0, 0], [10, 40]], 3, '#c9c9c9'); blob(g, [[0, 40], [30, 40], [30, 90], [0, 90]], { fill: '#2a2a2e', smooth: false, lw: 3, tex: 0 }); g.restore(); }
     vignette(g, 0.45); };
+  // 32.2 "Even a car for his sixteenth birthday." driveway in daylight: the yellow car with a red bow, Ethan spinning the keys, Mason watching
+  P.carGift = (g, t, l, p) => { cam2(g, p, [560, 1120, 1.0], [600, 1110, 1.08], ease.linear); sky(g, t, { dark: 0.1, y1: 1260 }); treeline(g, 1240, '#55605a', 4); g.fillStyle = '#6c7270'; g.fillRect(-400, 1240, 1900, 900);
+    car(g, 640, 1720, 1.85, t, { col: C.yellow }); blob(g, [[640, 1190], [580, 1120], [640, 1160], [700, 1120]], { fill: C.red, shade: C.redDk, dx: 6, lw: 4 });
+    figure(g, 190, 0, 42, { who: 'mason', expr: 'smile', t, ground: 1760, shade: 1, look: 0.7, arms: { l: [-2.0, 6.0], r: [2.0, 6.0] } });
+    figure(g, 900, 0, 42, { who: 'ethan', expr: 'laugh', t, ground: 1780, shade: -1, look: -0.5, arms: { l: [-1.9, 6.1], r: [2.4, 0.6] }, elbows: { r: [3.2, 3.4] }, hands: { r: { curl: 0.7 } } });
+    const kx = 900 + 2.4 * 42, ky = 1780 - legReach('ethan', 42) + 0.3 * 42, sp = t * 9; g.save(); g.translate(kx, ky); g.rotate(sp);
+    ellipse(g, 0, 18, 14, 14, 'rgba(0,0,0,0)', 3); line(g, [[0, 18], [0, 52]], 4, '#d9d9d2'); blob(g, [[-10, 52], [10, 52], [10, 84], [-10, 84]], { fill: '#2a2a2e', smooth: false, lw: 3, tex: 0 }); g.restore();
+    glow(g, 300, 400, 700, '#fff2c8', 0.18); vignette(g, 0.4); };
   // 34.5 Mason smiles every time... and hates him a little more every day (Ethan turns away, smile drops, light goes cold)
   P.masonSmile = (g, t, l, p) => { cam2(g, p, [560, 960, 1.0], [520, 940, 1.25], ease.linear); hallway(g, t, 0.4 * (1 - seg(t, 36.6, 38.5)));
     const drop = seg(t, 36.7, 37.4); dim(g, 0.45 * seg(t, 36.6, 38.5));
-    figure(g, 880, 1200, 130, { who: 'ethan', expr: 'smile', t, shade: 1, look: drop > 0.5 ? 1 : -0.6, headTilt: 0.1 * drop, arms: { l: [-2.0, 6.2], r: [2.0, 6.2] } });
+    figure(g, 880, 1200, 130, { who: 'ethan', expr: 'smile', t, shade: 1, look: lerp(-0.6, 1, ease.io(drop)), headTilt: 0.1 * drop, arms: { l: [-2.0, 6.2], r: [2.0, 6.2] } });
     figure(g, 420, 1000, 190, { who: 'mason', expr: drop > 0.5 ? 'serious' : 'smile', ex: drop > 0.5 ? { brow: -0.35, browIn: 0.6, eye: 'half', iris: 0.45 } : {}, t, shade: -1, look: 0.8, arms: { l: [-2.0, 6.2], r: [2.0, 6.2] } });
     if (drop > 0) { g.save(); g.globalAlpha = drop * 0.3; g.fillStyle = 'rgba(120,20,24,1)'; g.fillRect(-500, -500, 2100, 2900); g.restore(); } vignette(g, 0.4 + 0.4 * drop); };
   // 39.1 "So one night, Mason said, Let's try the Ghost Tracks."  by the yellow car under a street lamp
@@ -254,7 +272,7 @@ export function buildStory(stage, B) {
     fog(g, t, 1250, 1600, 0.25); vignette(g, 0.7); };
   // 50.85 "Ethan grinned. Bro, I'm in."
   P.ethanIn = (g, t, l, p) => { cam2(g, p, [540, 1000, 1.0], [540, 980, 1.12], ease.linear); sky(g, t, { dark: 0.75, y1: 1300 }); treeline(g, 1250, '#1b2124', 8); glow(g, 900, 500, 500, '#f6d58a', 0.25);
-    figure(g, 540, 900, 210, { who: 'ethan', expr: t > 52.2 ? 'talk' : 'laugh', talk: t > 52.2 && t < 53.2, t, shade: -1, look: 0.4, arms: { l: [-2.0, 6.2], r: [2.4, 0.4] }, elbows: { r: [3.2, 3.4] }, hands: { r: { curl: 0.85, rot: 0.4 } } }); vignette(g, 0.6); };
+    figure(g, 540, 900, 210, { who: 'ethan', expr: t > 52.2 ? 'talk' : 'laugh', talk: t > 52.2 && t < 53.2, t, shade: -1, look: 0.4, arms: { l: [-2.0, 6.2], r: [lerp(2.0, 2.4, ease.out(seg(t, 51.0, 51.6))), lerp(6.2, 0.4, ease.out(seg(t, 51.0, 51.6)))] }, elbows: { r: [lerp(2.4, 3.2, seg(t, 51.0, 51.6)), lerp(4.2, 3.4, seg(t, 51.0, 51.6))] }, hands: { r: { curl: 0.85, rot: 0.4 } } }); vignette(g, 0.6); };
   // 53.8 the train schedule on Mason's phone, red underlight
   P.phone = (g, t, l, p) => { cam2(g, p, [540, 900, 1.0], [540, 940, 1.16], ease.linear); fillAll(g, '#11151a');
     figure(g, 540, 760, 200, { who: 'mason', expr: 'serious', ex: { eye: 'half', brow: -0.3, browIn: 0.5 }, t, shade: 1, lookY: 1, look: 0, arms: { l: [-0.3, 4.6], r: [0.6, 4.8] }, elbows: { l: [-2.4, 4.6], r: [2.4, 4.6] }, hands: { l: { curl: 0.6 }, r: { curl: 0.6 } } });

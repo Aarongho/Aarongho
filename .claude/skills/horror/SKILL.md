@@ -193,6 +193,12 @@ Start from `hold-your-breath/painted/`: copy the folder to `<episode-slug>/paint
    - **Shake:** none outside scares. During danger, keep it light (2–4).
    - **Framing:** keep the same camera framing for repeated shots of the same place, so cutting back reads instantly.
    - **Jump scares are the exception:** hard cut, snap zoom, camera shake and a 2–4 frame white or red flash.
+   - **Never a slideshow, never a "spawn" (user feedback on Ep 2 v2: the first minute felt like a slideshow of pictures, with things popping in).** A held still picture with a slow zoom reads as a slideshow. Something must move in every shot:
+     - every body breathes, sways from the feet and lets its gaze drift (Ep 2 `figure()` wrapper in `story.js`);
+     - nothing appears from nowhere: cars drive in and brake, ghosts drift in from the dark while fading, props are lifted into frame by a hand and swapped while the arm is lowered;
+     - gestures happen on screen (a fist pump rises, a head turns smoothly), never a pose that switches between frames;
+     - ambient motion in every set: fog drifting, lights blinking, an engine shudder, keys spinning;
+     - never crossfade one background into another inside a shot (the hallway turning into a driveway): cut to a new shot instead.
 2. **The ending must feel like horror, not a calm epilogue.**
    - The ghost-controls-the-hero beat is the climax. Build it with music, lighting and a jump scare:
      - music: the drone drops to near silence before the reveal, then a hard stinger with low boom and dissonant strings;
