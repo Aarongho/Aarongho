@@ -1,35 +1,56 @@
 # Episode 3: Ask Him First
 
-- **Region:** USA, Key West, Florida. Robert the Doll at the old fort museum (Fort East Martello). Visitors are told to ask his permission before taking a photo. The museum keeps a wall of apology letters from people who didn't ask.
-- **Twist type:** loop / repeat. Mia's apology works, but the curse moves on to the viewer: the last photo is of "someone exactly like you", watching Robert's face.
-- **Previous twists:** Ep 1 possession that worked, Ep 2 karma / jealousy backfire. Different type: OK.
-- **Length:** 323 spoken words, about 1:45 to 1:55.
-- **Cast:**
-  - Mia (12, phone always out, yellow hoodie as the accent colour);
-  - Zoe (12, her careful best friend);
-  - Miss Lottie (old museum guide, Southern voice);
-  - Robert (antique doll, straw-stuffed, white sailor suit, holds a small toy lion; his head tilts).
-- **Accent:** Mia's yellow hoodie. Red only for the camera's recording dot and the danger glow.
+Written with the user's guide (`.claude/skills/horror/references/panduan-cerita-horor.md`).
 
-## Beats (rough times, re-time from the voice mp3)
+| | |
+|---|---|
+| Series | World Ghost Stories (USA arc) |
+| Place | Key West, Florida: the small museum where Robert the Doll sits in a glass case (Fort East Martello) |
+| Seed | Robert the Doll legend (folk legend) + phone photo gallery (modern tech) |
+| Twist | 14 Living object (the doll moves, speaks and keeps her phone). Last two Shorts used 4 and 5. |
+| Ending | Ambiguous: Mia gets away, but Robert has her phone, camera still on |
+| Explainer | Miss Lottie, the museum guide (Ep 1 had grandma) |
+| Hook type | Strange habit (a wall of apology letters) |
+| Question type | Self-check (Ep 1 and Ep 2 were choice of action) |
+| Cast | Mia (12, phone always in hand, a bit cocky), Zoe (her careful best friend), Miss Lottie (old guide, Southern), Robert |
+| Length | 319 spoken words, 8 long pauses + 6 short pauses; about 2:40–2:55 with pauses |
 
-Pacing follows the skill: calm held shots, clean cuts in the pauses, slow fades only for time jumps. Only the scares are fast.
+## Hook (2 sentences, no rule, no spoiler)
 
-| Time | Beat | Picture | Scare / lighting plan |
-|---|---|---|---|
-| 0:00 | Hook: the doll in a glass case, the rule, "Mia didn't." | Slow push on the glass case in a dim museum room; Robert sits still | One warm spotlight, deep shadows |
-| 0:10 | Title card | ASK HIM / FIRST | Over the held case shot |
-| 0:12 | Legend: over 100 years old, straw, sailor suit, bad luck follows you home | Slow pan across Robert (stitched face, toy lion) | Dust in the spotlight |
-| 0:22 | Setup: class trip, Zoe taps the sign, Mia laughs, flash, "Content." | Wide: Mia with phone up, Zoe pointing at the sign | The phone's flash lights the whole case white for 2 frames |
-| 0:36 | That night: a sailor suit on her shelf in the selfie | Phone screen fills the frame; the camera slowly pushes into the corner of the photo | Cold blue phone light |
-| 0:45 | Mirror selfie: Robert in the hallway, then behind her shoulder, but the mirror shows only Mia | Over-the-shoulder at the mirror; cut to the phone photo | **Mid jump scare:** "right behind her shoulder", snap zoom on Robert's face in the photo, stinger |
-| 0:56 | Deleted, they come back, closer, head tilted | Camera roll grid: Robert closer in each tile, head tilting | Low drone, slow push |
-| 1:06 | Miss Lottie and the wall of letters: "if his head tilts... that means no." | Wall of letters (slow pan), then Miss Lottie | Warm but dim |
-| 1:22 | The apology letter under the glass; Robert's head stays still | Mia's hand slides the letter in; hold on Robert | Silence, ticking clock |
-| 1:32 | False relief: photos gone, Mia laughs; buzz, one new photo | Mia in bed, warm lamp; the phone lights up | Lamp warmth, then cold |
-| 1:40 | Not Mia: someone in the dark holding a phone, staring at Robert: you | The photo: a viewer's silhouette lit by a phone, Robert's face on their screen | Lights die, phone glow only |
-| 1:48 | Question: "Did you ask Robert's permission before you watched this?" | **Final scare:** Robert's face fills the frame and his head TILTS with a crack, flash, then holds in the dark | Near silence, then a stinger; hold during the question |
+In a tiny museum in Key West, Florida... there's an old doll sitting in a glass case. And the wall beside him is covered with hundreds of letters... every single one saying sorry. [pause]
 
-## Audience question
+## Six beats and picture plan
 
-"So... did you ask Robert's permission before you watched this? Tell me in the comments... before his head tilts."
+| Beat | Narration | Picture (smooth held shots, living figures, lip sync) |
+|---|---|---|
+| Hook | doll in glass case; wall of sorry letters | slow push past the wall of letters to the glass case; dust in a sunbeam |
+| 1 Atmosphere | hot, sticky afternoon, salt and old wood, fan creaks, Mia + phone | class walking in, fan turning, Mia scrolling as she walks |
+| 2 First strange thing | Robert described; Zoe "ask him first"; flash, click; in the photo he's looking at her; "Huh? Weird glitch." | Zoe's lips move on her line; flash fills the room; phone screen close-up: Robert's eyes turned to camera |
+| 3 Second strange thing | phone buzzes; photos of her sleeping, taken from the shelf; tap tap in the closet, closer; heartbeat | dark bedroom lit by the phone; photos slide in one by one; closet door; camera creeps toward it |
+| 4 Explanation | Miss Lottie: Robert belonged to a boy 100 years ago; write a letter, say sorry, mean it | Miss Lottie talking with lip sync, warm lamp light, wall of letters behind her |
+| 5 Climax | Mia writes the letter, slides it under the glass; creeeak; Robert's head turns; the ghost line | letter slides under the glass; hold; head turns slowly with a creak (**scare**: music drops out, stinger on the turn) |
+| 6 Aftermath | Mia runs into the dark, loses her phone; a week later Robert is holding a phone, camera still on | Mia running down the night street; cut to the case at dawn: straw hand holding a phone, red recording dot |
+| Closing | "go check your camera roll... are you sure you took every single one of those photos?" | phone camera view facing the viewer; Robert's face rises into the corner of the frame (**final jump scare**) |
+
+## Ghost line (bold, 11 words)
+
+**"You took my picture without asking... so now, I keep yours."**
+
+## Sounds (5 kinds)
+
+Fan creak (creak... creak...), camera (Flash. Click.), steps (tap... tap... TAP. TAP.), heart (THUMP-THUMP), the head turn (Creeeak).
+
+## Checklist (guide Bagian 11)
+
+- [x] Hook is 2 sentences: normal + strange, no spoiler
+- [x] Hook is not a rule
+- [x] Narration has the 6 beats
+- [x] At least 3 kinds of sound (5)
+- [x] One bold ghost line, 11 words
+- [x] The ending leaves a mystery (whose camera is still on?)
+- [x] The question ties back to the hook (photos without asking)
+- [x] 290–320 words (319) with 8–10 pauses (8 long)
+- [x] Twist differs from the last 2 stories (Ep 1: 4, Ep 2: 5, Ep 3: 14)
+- [x] No BIP title, plot or twist (Robert the Doll is a real Key West legend)
+- [ ] Timed on the mp3: at most 2:59 (check when the voice arrives)
+- [x] Added to the log (SKILL.md Part A section 9)
