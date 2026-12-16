@@ -338,14 +338,33 @@ export function buildStory(stage, B) {
     vignette(g, 0.85); };
 
   // ================================================================ thumbnail (open the built HTML with #thumb)
-  P.thumb = (g, t) => { cam2(g, 0, [790, 860, 1.9], [790, 860, 1.9]); museum(g, 3.3, { lit: 0.5, turn: 1, tilt: -0.12, glint: 1, scary: 1, phone: true, rec: true, screen: '#2a3a4a', sun: false });
-    g.fillStyle = `rgba(${RED},0.22)`; g.fillRect(-500, -500, 2100, 2900);
-    g.save(); g.setTransform(g.canvas.width / 1080, 0, 0, g.canvas.width / 1080, 0, 0); figure(g, 250, 1500, 190, { who: 'mia', expr: 'terror', t: 3.3, sweat: true, shade: 1, look: 1, arms: { l: [-2.0, 6.2], r: [2.0, 6.2] } }); g.restore(); vignette(g, 0.85); };
+  P.thumb = (g, t) => { const T = 3.3; cam2(g, 0, [540, 960, 1], [540, 960, 1]); fillAll(g, '#0a0607');
+    g.save(); g.globalAlpha = 0.4; letterWall(g, T, -300, 1400, 0.4); g.restore(); dim(g, 0.55, '24,4,6');
+    vgrad(g, 0, 1920, [[0, 'rgba(0,0,0,0.75)'], [0.45, 'rgba(0,0,0,0.15)'], [1, 'rgba(0,0,0,0.6)']]);
+    // her reflection in the glass, terrified, see-through
+    ghostLayer(g, 0.3, q => figure(q, 200, 1150, 120, { who: 'mia', expr: 'scream', t: T, still: true, shade: 1, look: 0.8, arms: { l: [-2.0, 6.2], r: [2.0, 6.2] } }));
+    // Robert, huge, lit from below by the phone he is holding
+    const S = 330, BY = 840 + 2.62 * S; robert(g, 560, BY, S, { t: T, turn: 1, tilt: -0.2, glint: 1, scary: 1, phone: true, screen: '#0b0d10' });
+    const hx = 560, hy = BY - 2.62 * S;
+    vgrad(g, hy - 1.0 * S, hy + 0.2 * S, [[0, 'rgba(10,2,4,0.9)'], [0.6, 'rgba(10,2,4,0.35)'], [1, 'rgba(10,2,4,0)']]);   // lit from below: the top of his head falls into shadow
+    vgrad(g, hy + 0.9 * S, 1920, [[0, 'rgba(8,3,5,0)'], [0.5, 'rgba(8,3,5,0.7)'], [1, 'rgba(8,3,5,0.9)']]);             // the suit sinks into the dark
+    for (const sd of [-1, 1]) { const px = hx + sd * 0.27 * S, py = hy + 0.02 * S; ellipse(g, px, py, 0.2 * S, 0.22 * S, 'rgba(0,0,0,0.55)'); ellipse(g, px, py, 0.13 * S, 0.13 * S, '#050304'); ellipse(g, px, py + 0.01 * S, 0.045 * S, 0.045 * S, '#ff2a1a'); glow(g, px, py, 0.5 * S, '#ff2a1a', 0.55); }
+    // what is on his phone: a photo of Mia, screaming, recording
+    const rh = [560 + 0.3 * S, BY - 0.75 * S]; phoneFrame(g, rh[0] - 0.25 * S, rh[1] - 0.35 * S, 0.72 * S, 1.32 * S, -0.08, (q, w, h) => { fillAll(q, '#1a2230'); q.save(); q.translate(w / 2, h * 0.36); q.scale(w / 700, w / 700);
+      figure(q, 0, 0, 200, { who: 'mia', expr: 'scream', t: T, still: true, shade: 1, look: 0, arms: { l: [-2.0, 6.2], r: [2.0, 6.2] } }); q.restore(); q.fillStyle = 'rgba(80,120,170,0.25)'; q.fillRect(0, 0, w, h);
+      ellipse(q, w - 26, 26, 11, 11, '#e8281e'); q.font = '700 22px Title'; q.fillStyle = '#ffffff'; q.textAlign = 'right'; q.fillText('REC', w - 44, 34); });
+    glow(g, rh[0] - 0.25 * S, rh[1] - 0.9 * S, 650, PHONE, 0.3); ellipse(g, rh[0], rh[1], 0.2 * S, 0.22 * S, '#8a7660', 4);
+    // the glass is cracked from the inside
+    { const cx = 210, cy = 760, r = rng(12); g.save(); g.strokeStyle = 'rgba(235,240,245,0.7)'; g.lineCap = 'round';
+      for (let i = 0; i < 11; i++) { let a = i / 11 * Math.PI * 2 + r() * 0.3, x = cx, y = cy; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 7; k++) { a += (r() - 0.5) * 0.5; x += Math.cos(a) * (50 + r() * 70); y += Math.sin(a) * (50 + r() * 70); g.lineTo(x, y); } g.stroke(); }
+      for (const rr of [60, 140]) { g.lineWidth = 2; g.beginPath(); for (let i = 0; i <= 12; i++) { const a = i / 12 * Math.PI * 2, q = rr * (0.8 + r() * 0.4); i ? g.lineTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q) : g.moveTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q); } g.stroke(); }
+      ellipse(g, cx, cy, 18, 18, 'rgba(235,240,245,0.5)'); g.restore(); }
+    g.fillStyle = 'rgba(150,20,24,0.18)'; g.fillRect(-500, -500, 2100, 2900); vignette(g, 0.95); };
   function thumbText(g) { g.save(); g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = '700 40px Title'; const ep = 'EPISODE 3', w = g.measureText(ep).width + 60; g.fillStyle = C.red; g.fillRect(540 - w / 2, 92, w, 64); g.fillStyle = '#f4f1ea'; g.fillText(ep, 540, 126);
     const big = (txt, y, size, col) => { g.font = `700 ${size}px Title`; g.lineJoin = 'round'; g.lineWidth = size * 0.16; g.strokeStyle = '#0b0d10'; g.shadowColor = 'rgba(0,0,0,0.9)'; g.shadowBlur = 30; g.strokeText(txt, 540, y); g.shadowBlur = 0; g.fillStyle = col; g.fillText(txt, 540, y); };
-    big('ASK HIM', 270, 170, '#f4f1ea'); big('FIRST', 450, 200, AMBER);
-    g.font = '700 38px Title'; g.shadowColor = 'rgba(0,0,0,0.9)'; g.shadowBlur = 16; g.fillStyle = '#d6d6cf'; g.fillText('USA  ·  KEY WEST, FLORIDA', 540, 590); g.restore(); }
+    big('ASK HIM', 270, 170, '#f4f1ea'); big('FIRST', 450, 210, '#c8241f');
+    g.font = '700 38px Title'; g.shadowColor = 'rgba(0,0,0,0.9)'; g.shadowBlur = 16; g.fillStyle = '#d6d6cf'; g.fillText('USA  ·  KEY WEST, FLORIDA', 540, 1840); g.restore(); }
 
   const sets = {};
   for (const [k, fn] of Object.entries(P)) sets[k] = { draw2d: (g, t, shot, l, p) => fn(g, t, l, p) };
