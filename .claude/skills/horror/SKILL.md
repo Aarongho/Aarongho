@@ -36,7 +36,7 @@ Rotate through twist types and log which one each episode used:
 | Kindness rewarded | the ghost only wanted to be remembered |
 | Loop / repeat | the dare happens again, to the viewer's "next" |
 
-Used so far: Ep 1 possession-that-worked (New Orleans), Ep 2 karma/jealousy (San Antonio Ghost Tracks).
+Used so far: Ep 1 possession-that-worked (New Orleans), Ep 2 karma/jealousy (San Antonio Ghost Tracks), Ep 3 loop to the viewer (Key West, Robert the Doll).
 
 ### 3. Structure (240–420 spoken words ≈ 1:00–2:20)
 
@@ -183,11 +183,16 @@ Start from `hold-your-breath/painted/`: copy the folder to `<episode-slug>/paint
 
 ### Feedback to apply from Episode 2 on (user, after Ep 1 v2)
 
-1. **Smooth transitions, no hard "cut cut" feel.**
-   - Every shot change needs motion continuity: keep the camera moving through the cut (end a push-in, start the next shot already moving), or match on shape or action.
-   - Use dissolves of at least 0.5 s between scenes, light-flicker or blackout transitions for scares, and whip pans for sudden moments.
-   - No shot under about 1.5 s unless it is a deliberate jump scare.
-   - Never jump between two static framings of the same subject.
+1. **Pacing and shot changes like the user's "Do Not Count Us" reference (calm, smooth, normal pace; only jump scares are fast).**
+   This replaced the Ep 2 v1 approach, which the user rejected as still choppy: dissolves on every cut, big eased zooms and whip pans.
+   - **Cut placement:** clean cuts, placed in the pause between spoken sentences, never mid-sentence. Snap every shot start to the middle of the nearest gap between words in `words.json` (`snapCut()` in Ep 2 `story.js`).
+   - **Fades:** no dissolves between ordinary shots. Use a slow fade through black (0.8–1.2 s) only for a jump in time or place ("that afternoon", "one night", flashback, "drove home", lights dying).
+   - **Shot length:** hold each shot 3–8 s. Avoid shots under about 2 s except jump scares.
+   - **Change inside the shot:** let things happen within the held shot instead of cutting: handprints appear one by one, a light goes out, a car rolls in.
+   - **Camera:** one slow, constant-speed move per shot (linear pan or push). At most about 10% zoom and about 90 units of travel per shot (`cam2` clamps this). No ease-in-out zooms.
+   - **Shake:** none outside scares. During danger, keep it light (2–4).
+   - **Framing:** keep the same camera framing for repeated shots of the same place, so cutting back reads instantly.
+   - **Jump scares are the exception:** hard cut, snap zoom, camera shake and a 2–4 frame white or red flash.
 2. **The ending must feel like horror, not a calm epilogue.**
    - The ghost-controls-the-hero beat is the climax. Build it with music, lighting and a jump scare:
      - music: the drone drops to near silence before the reveal, then a hard stinger with low boom and dissonant strings;

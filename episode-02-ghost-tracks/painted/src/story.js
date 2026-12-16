@@ -9,25 +9,31 @@ import { figure, arm, legReach, drawHand } from './figure.js';
 import WORDS from './words.json';
 
 const SHOTS = [
-  [0.0, 'crossing'], [5.1, 'carStops'], [9.0, 'masonFace'], [11.5, 'legendBus'], [15.65, 'legendToy'], [17.4, 'signs'], [20.3, 'ghostPush'],
+  [0.0, 'crossing'], [5.1, 'carStops'], [9.0, 'masonFace'], [11.5, 'legendBus'], [15.65, 'legendToy'], [17.5, 'signs'], [20.3, 'ghostPush'],
   [24.0, 'friends'], [27.1, 'ethanGets'], [34.5, 'masonSmile'], [39.1, 'dare'], [42.8, 'gear'], [45.0, 'powder'], [50.85, 'ethanIn'],
-  [53.8, 'phone'], [59.45, 'fuse'], [63.7, 'rollOn'], [69.95, 'masonWatch'], [72.25, 'clock'], [74.6, 'key'], [78.3, 'horn'],
-  [81.85, 'door'], [87.0, 'masonStill'], [88.5, 'trainComing'], [92.75, 'roll'], [98.15, 'trainPass'], [101.4, 'stumble'], [103.55, 'trunk'],
+  [53.8, 'phone'], [59.45, 'fuse'], [63.7, 'rollOn'], [72.25, 'clock'], [74.6, 'key'], [78.3, 'horn'],
+  [81.85, 'door'], [87.0, 'masonStill'], [90.7, 'trainComing'], [92.75, 'roll'], [98.15, 'trainPass'], [101.4, 'stumble'], [103.55, 'trunk'],
   [110.2, 'thanks'], [112.65, 'forced'], [116.4, 'driveHome'], [120.15, 'saw'], [128.3, 'inside'], [130.4, 'upstairs'], [133.25, 'window'],
   [138.6, 'underBed'], [145.0, 'swarm'],
 ];
 const END = 153.6;
 // how each shot comes in: dissolves by default (no hard cuts), dips to black between places, white/red flashes on scares, whips on sudden moves
-const CUT_IN = {
-  legendBus: ['dip', 0.7, '#0b0d10'], legendToy: ['dip', 0.35, '#f4f1ea'], friends: ['dip', 0.7, '#0b0d10'], dare: ['dip', 0.7, '#0b0d10'],
-  phone: ['dip', 0.6, '#0b0d10'], rollOn: ['dip', 0.7, '#0b0d10'], door: ['whip', 0.3], trainComing: ['whip', 0.3], trainPass: ['dip', 0.3, '#f4f1ea'],
-  driveHome: ['dip', 0.8, '#0b0d10'], upstairs: ['dip', 0.5, '#0b0d10'], underBed: ['dip', 0.9, '#050608'], swarm: ['dip', 0.25, '#8a1016'],
-  masonStill: ['dissolve', 0.3], inside: ['dissolve', 0.4],
+const CUT_IN = { // [type, seconds, colour]. Anything not listed is a clean cut placed in a narration pause.
+  legendBus: ['dip', 1.0, '#0b0d10'], legendToy: ['dip', 0.7, '#0b0d10'], friends: ['dip', 1.0, '#0b0d10'], dare: ['dip', 1.0, '#0b0d10'],
+  phone: ['dip', 0.9, '#0b0d10'], fuse: ['dip', 0.9, '#0b0d10'], rollOn: ['dip', 1.0, '#0b0d10'], driveHome: ['dip', 1.2, '#0b0d10'],
+  upstairs: ['dip', 0.8, '#0b0d10'], underBed: ['dip', 1.2, '#050608'], trainPass: ['dip', 0.25, '#f4f1ea'], swarm: ['dip', 0.25, '#8a1016'],
 };
+// cut points snap to the middle of the nearest pause between spoken words, so a cut never lands mid-sentence
+const NOSNAP = new Set(['inside', 'trainPass', 'swarm']);
+function snapCut(t0) { let best = t0, bd = 0.9;
+  for (let i = 0; i + 1 < WORDS.length; i++) { const a = WORDS[i].e, b = WORDS[i + 1].s; if (b - a < 0.12) continue; const m = (a + b) / 2, d = Math.abs(m - t0); if (d < bd) { bd = d; best = m; } }
+  return best; }
 
 export function buildStory(stage, B) {
   // ================================================================ camera + helpers (1080x1920 units)
-  const cam2 = (g, p, a, b, e = ease.io) => { const k = e(clamp(p)), x = lerp(a[0], b[0], k), y = lerp(a[1], b[1], k), z = lerp(a[2], b[2], k);
+  const cam2 = (g, p, a, b) => { const k = clamp(p), lim = (u, v, m) => u + clamp(v - u, -m, m);
+    b = [lim(a[0], b[0], 90), lim(a[1], b[1], 90), lim(a[2], b[2], 0.1)];
+    const x = lerp(a[0], b[0], k), y = lerp(a[1], b[1], k), z = lerp(a[2], b[2], k);
     g.translate(540, 960); g.scale(z, z); g.translate(-x, -y); };
   const shake = (g, t, amt) => g.translate(wobble(t * 23, 1) * amt, wobble(t * 19, 2) * amt);
   const dim = (g, a, col = '12,16,22') => { if (a <= 0) return; g.fillStyle = `rgba(${col},${a})`; g.fillRect(-3000, -3000, 8000, 8000); };
@@ -267,7 +273,7 @@ export function buildStory(stage, B) {
     arm(g, [1350, 600], [600, 1170 - pull * 260], 170, 'mason', { curl: lerp(0.35, 0.75, seg(t, 61.2, 61.7)), mirror: -1, rot: 0.6, hint: [1050, 1200] });
     dim(g, 0.15); g.fillStyle = `rgba(${RED},0.12)`; g.fillRect(-500, -500, 2100, 2900); vignette(g, 0.8); };
   // 63.7 12:05 — Ethan rolls onto the tracks; neutral, engine off, powder on the trunk
-  P.rollOn = (g, t, l, p) => { cam2(g, p, [540, 1120, 1.08], [540, 1160, 1.2], ease.linear); crossingSet(g, t, { lights: false });
+  P.rollOn = (g, t, l, p) => { cam2(g, p, [520, 1140, 1.1], [610, 1160, 1.2]); crossingSet(g, t, { lights: false });
     const k = ease.out(seg(t, 65.4, 67.0)), x = lerp(-300, 540, k); car(g, x, 1300, 0.95, t, { col: C.yellow, roll: x * 0.9, lights: t < 68.1, tail: t < 68.1, powder: seg(t, 68.7, 69.4) });
     figure(g, 1000, 0, 30, { who: 'mason', expr: 'neutral', t, ground: 1460, shade: -1, look: -1, arms: { l: [-1.6, 5.6], r: [1.6, 5.6] } });
     clockTag(g, '12:05', seg(t, 63.8, 64.3) * (1 - seg(t, 66, 66.5))); vignette(g, 0.7); };
@@ -298,7 +304,7 @@ export function buildStory(stage, B) {
   // 78.3 12:10 — far away, a train horn (the light appears down the rails)
   P.horn = (g, t, l, p) => { cam2(g, p, [540, 900, 1.6], [540, 900, 1.25], ease.io); crossingSet(g, t, { lights: t > 79.7, dark: 0.82 }); trainHead(g, t, 0.08 + 0.12 * seg(t, 79.6, 81.8)); car(g, 540, 1300, 0.95, t, { col: C.yellow, powder: 1 }); clockTag(g, '12:10', seg(t, 78.4, 78.8) * (1 - seg(t, 80.5, 81))); redWash(g, t, t > 79.7 ? 0.1 : 0); vignette(g, 0.75); };
   // 81.85 door stuck, banging on the window: "MASON! HELP ME!"  (the train light grows on the right)
-  P.door = (g, t, l, p) => { const bang = [84.35, 84.75, 85.0].reduce((m, b) => Math.max(m, 1 - seg(t, b, b + 0.18)) * (t >= 84.35 ? 1 : 0), 0); shake(g, t, 3 + 6 * bang);
+  P.door = (g, t, l, p) => { const bang = [84.35, 84.75, 85.0].reduce((m, b) => Math.max(m, 1 - seg(t, b, b + 0.18)) * (t >= 84.35 ? 1 : 0), 0); shake(g, t, 4 * bang);
     cam2(g, p, [540, 960, 1.0], [540, 940, 1.15], ease.linear); fillAll(g, C.yellow);
     blob(g, [[-200, 1500], [1280, 1500], [1280, 2100], [-200, 2100]], { fill: C.yellowSh, lw: 5, smooth: false, tex: 0.6 });
     const W = [[60, 300], [1020, 300], [1020, 1320], [60, 1320]]; blob(g, W, { fill: '#1d242b', lw: 10, smooth: false, tex: 0 });
@@ -311,10 +317,10 @@ export function buildStory(stage, B) {
     figure(g, 540, 940, 220, { who: 'mason', expr: 'neutral', ex: { eye: 'half', brow: -0.2 }, t, still: true, shade: -1, look: 0.9, arms: { l: [-2.0, 6.2], r: [2.0, 6.2] } });
     g.save(); const gr = g.createLinearGradient(1100, 0, 300, 0); gr.addColorStop(0, `rgba(255,243,208,${0.55 * seg(t, 87, 88.5)})`); gr.addColorStop(1, 'rgba(255,243,208,0)'); g.fillStyle = gr; g.fillRect(-500, -500, 2100, 2900); g.restore(); vignette(g, 0.8); };
   // 88.5 headlights, horn screaming, rails shaking
-  P.trainComing = (g, t, l, p) => { const k = seg(t, 88.5, 92.75); shake(g, t, 3 + 12 * k); cam2(g, p, [540, 1100, 1.0], [540, 1120, 1.12], ease.linear); crossingSet(g, t, { lights: true, dark: 0.85, shine: '#fff3d0' }); trainHead(g, t, 0.25 + 0.55 * k);
+  P.trainComing = (g, t, l, p) => { const k = seg(t, 88.5, 92.75); shake(g, t, 2 + 8 * k); cam2(g, p, [540, 1100, 1.0], [540, 1120, 1.12], ease.linear); crossingSet(g, t, { lights: true, dark: 0.85, shine: '#fff3d0' }); trainHead(g, t, 0.25 + 0.55 * k);
     car(g, 540, 1300, 0.95, t, { col: C.yellow, powder: 1 }); redWash(g, t, 0.12); vignette(g, 0.6); };
   // 92.75 the car begins to roll, slowly, uphill, off the tracks (ghost children faint behind it)
-  P.roll = (g, t, l, p) => { const k = ease.io(seg(t, 93.6, 97.9)); shake(g, t, 6); cam2(g, p, [540, 1150, 1.15], [470, 1150, 1.2], ease.linear); crossingSet(g, t, { lights: true, dark: 0.85, shine: '#fff3d0' }); trainHead(g, t, 0.82 + 0.1 * seg(t, 92.75, 98));
+  P.roll = (g, t, l, p) => { const k = ease.io(seg(t, 93.6, 97.9)); shake(g, t, 2); cam2(g, p, [540, 1150, 1.15], [470, 1150, 1.2], ease.linear); crossingSet(g, t, { lights: true, dark: 0.85, shine: '#fff3d0' }); trainHead(g, t, 0.82 + 0.1 * seg(t, 92.75, 98));
     const x = lerp(540, 60, k); car(g, x, 1300 - k * 20, 0.95, t, { col: C.yellow, powder: 1, roll: x });
     const a = 0.5 * seg(t, 93.4, 94.4); ['gk1', 'gk2', 'gk3', 'gk1'].forEach((w, i) => ghostKid(g, w, x + 315 + i * 46, 0, 17, t, a, { ground: 1336 - k * 20, arms: { l: [-2.7, 2.5], r: [-1.7, 2.7] }, hands: { l: { curl: 0 }, r: { curl: 0 } }, lean: -0.3, legs: { l: [-1.2, 11.0], r: [0.7, 11.0] } }));
     redWash(g, t, 0.1); vignette(g, 0.6); };
@@ -427,10 +433,10 @@ export function buildStory(stage, B) {
 
   const sets = {};
   for (const [k, fn] of Object.entries(P)) sets[k] = { draw2d: (g, t, shot, l, p) => fn(g, t, l, p) };
+  const AT = SHOTS.map(([at, name], i) => i === 0 || NOSNAP.has(name) ? at : snapCut(at));
   const shots = SHOTS.map(([at, name], i) => {
-    const dur = (SHOTS[i + 1] ? SHOTS[i + 1][0] : END) - at, s = { set: name, dur, name };
-    const c = CUT_IN[name] || (i > 0 ? ['dissolve', 0.5] : null);
-    if (c) s.in = { type: c[0], dur: c[1], color: c[2] || '#0b0d10' };
+    const dur = (AT[i + 1] ?? END) - AT[i], s = { set: name, dur, name };
+    const c = CUT_IN[name]; if (c && i > 0) s.in = { type: c[0], dur: c[1], color: c[2] || '#0b0d10' };
     return s;
   });
 
