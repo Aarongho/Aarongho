@@ -52,5 +52,5 @@ Fan creak (creak... creak...), camera (Flash. Click.), steps (tap... tap... TAP.
 - [x] 290–320 words (319) with 8–10 pauses (8 long)
 - [x] Twist differs from the last 2 stories (Ep 1: 4, Ep 2: 5, Ep 3: 14)
 - [x] No BIP title, plot or twist (Robert the Doll is a real Key West legend)
-- [ ] Timed on the mp3: at most 2:59 (check when the voice arrives)
+- [x] Timed on the mp3: 2:09 raw, pauses stretched to 2:21, video 2:24 (under 2:59; next time ElevenLabs speed ~0.9 to reach 2:40)
 - [x] Added to the log (SKILL.md Part A section 9)
