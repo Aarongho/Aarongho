@@ -10,67 +10,179 @@ Four parts. Do the part the user asked for. A full new episode runs A, then C on
 
 ## PART A: SCRIPT
 
-One episode = one standalone urban legend, told as a 1–2 minute Short. Take the **story format** of World Ghost Stories / Spooky Tales in the School, never their art.
+One episode = one standalone story, told as a narrated Short of **about 2:40–2:55, never over 2:59**. Take the **story format** of World Ghost Stories / Spooky Tales in the School, never their titles, plots, twists or art.
 
-### 1. Pick the episode
+**The user's guide is the rulebook:** `references/panduan-cerita-horor.md` ("Panduan Membuat Cerita Horor Narasi", 16 Dec 2026). Read it before writing any script. This part applies it to the Shorts. Where they disagree, the guide wins.
 
-- **Region**: one country per arc (USA first, then Russia, UK, Japan, etc.). Each episode gets a real city and a real local legend, superstition or place (e.g. New Orleans cemetery breath rule, San Antonio Ghost Tracks).
-- **Title**: new every episode, 2–4 words, punchy, can be a rule or command ("Hold Your Breath", "The Ghost Tracks").
-- **Cast**: kids or teens, 2–4 named characters, plus one adult who knows the legend (grandma, shop owner, janitor).
+**Language:** the narration language follows the arc. The USA arc is narrated in English, so the guide's Indonesian rules are applied in English. Swap the sound words for English ones (section 6). Write in Indonesian only when the user asks for it.
 
-### 2. Twist variety (most important rule)
+### 0. The formula (never changes)
 
-Never reuse the same twist type twice in a row. Banned as a default: "someone goes missing" and "a person who wasn't supposed to be there". Rules do not have to be time-based.
+1. **Hook:** one strange thing, no spoiler.
+2. **Narration in 6 beats:** atmosphere, first strange thing, second strange thing, explanation, climax, aftermath.
+3. **Closing:** what mystery is left, then one question to the listener.
 
-Rotate through twist types and log which one each episode used:
+Targets:
+- 290–320 spoken words.
+- 8–10 pauses of about 2 s each.
+- **Check the real mp3 length.** ElevenLabs reads about 150 words a minute, faster than the guide's 110. If the voice comes back under about 2:30, slow it down with ElevenLabs speed about 0.9, or add `[long pause]`. If it comes back over 2:59, cut words.
 
-| Type | Example |
+### 1. Pick the series
+
+| | World Ghost Stories | Spooky Tales in the School |
+|---|---|---|
+| Setting | city, village, old house, river, forest, street | classroom, lockers, library, hall, bathroom, school bus |
+| Cast | kids, teens, sometimes adults | students, teachers, janitor |
+| Ghost source | the country's legend, tradition, festival | school legend, a student from long ago |
+| Explainer | grandma, grandpa, old local, guide | senior teacher, janitor, older student |
+| Flavour | culture, mystic, old | everyday, relatable |
+
+Region: one country per arc (USA first). Each episode gets a real city and a real local legend, tradition or place.
+
+### 2. Find the seed
+
+Seed = something specific to that country or place + one thing that is not normal.
+- Take one from: a folk legend or creature, or a tradition or festival.
+- Combine it with one from: an everyday object, modern tech (notification, photo gallery, voice note, CCTV, GPS, smart speaker, class group chat), or a place.
+
+Folk legends are safe to use; book plots are not.
+
+### 3. Twist type (choose before writing)
+
+**The same twist type must not appear in 3 stories in a row.** Also never use "someone goes missing" or "a person who wasn't supposed to be there" as the twist (the user's standing rule).
+
+| No | Twist type | Used in (the guide's stories, then the Shorts) |
+|---|---|---|
+| 1 | Wrong count (one more or one less) | Foto Kelas, Koin di Pinggir Jalan |
+| 2 | Identity swap (name, face, place taken) | Lembar Jawaban Nilai 100, Boneka Terkecil |
+| 3 | The helper was the ghost | Gadis di Bus Sekolah |
+| 4 | The person closest isn't really them | Hantu Tanpa Wajah; Shorts Ep 1 Hold Your Breath (possession that "worked") |
+| 5 | Karma (greed, lying, mocking, bullying) | Mangkuk Nasi Kelima, Meja Paling Belakang, Gundukan Tanah; Shorts Ep 2 The Ghost Tracks |
+| 6 | Repeats or waits again | Surat di Loker Sepatu, Suara Bagpipe |
+| 7 | Trapped since long ago | Ruang Hukuman, Panggilan dari Loker |
+| 8 | Evidence left behind (prints, photo, message) | Tangisan di Tepi Sungai |
+| 9 | It follows you home | Perempuan Bermasker |
+| 10 | Lonely ghost wants a friend | Anak Berkostum Hantu |
+| 11 | Victim passes on (saved, but someone else is next) | Gundukan Tanah (partly) |
+| 12 | Wrong time (it all happened in the past) | not yet |
+| 13 | The main character is the ghost | not yet |
+| 14 | Living object (a dead thing moves or talks) | Shorts Ep 3 Ask Him First |
+
+### 4. Hook: two sentences, no spoiler
+
+The first sentence is a normal situation. The second is one strange thing. Then stop and pause.
+
+Rotate the kind of strange thing:
+- **a number that doesn't match:** five bowls, a family of four;
+- **an object in the wrong place:** incense still burning beside the coins;
+- **wrong time:** the paper had yellowed as if kept for years;
+- **a strange habit:** in twenty years the gardener never flattened it.
+
+The hook must never be:
+- a spoiler of the character's action;
+- a spoiler of the twist;
+- **a rule** ("never walk there after dark", "there's one rule");
+- a naming of the ghost.
+
+Quick test: if the listener can guess the ending from the hook, change the hook.
+
+### 5. Six beats (about 310 words)
+
+| Beat | Content | Words | Tip |
+|---|---|---|---|
+| 1. Atmosphere | place, time, weather, smell, sound | ~40 | all senses, not only sight |
+| 2. First strange thing | small oddity; the character shrugs it off | ~50 | the character asks "Huh? What's that?" |
+| 3. Second strange thing | escalation, closer and more personal | ~60 | sounds + heartbeat |
+| 4. Explanation | an older person tells where it comes from | ~50 | 2–3 sentences |
+| 5. Climax | the ghost appears and speaks (the bold line) | ~50 | pause before and after the ghost line |
+| 6. Aftermath | saved or not, but mystery remains | ~30 | never 100% solved |
+| Closing | last news, then the question | ~30 | ties back to the hook |
+
+### 6. Slow delivery
+
+- One sentence, one action. Ellipses are breaths.
+- Repeat a sound to build tension: the first one soft, the second one closer.
+- Use at least 3 different kinds of sound per story, and vary them between episodes.
+- Pause after the hook, before the ghost appears, after the ghost line, and before the closing question.
+
+English sound bank:
+
+| Use | Sounds |
 |---|---|
-| Possession that "worked" | Ep 1: Jake survives, but the ghost now answers for him |
-| Karma / jealousy backfire | Ep 2: Mason sabotages his friend; ghosts save the friend and expose Mason |
-| Cursed object | the thing you kept is keeping you |
-| Wrong rescuer | the helper was the ghost all along |
-| Rule misunderstood | they followed the rule, but the rule meant something else |
-| Recording reveals | CCTV / phone / class photo shows what was really there |
-| Swap / reflection | the one who came back is the copy |
-| Kindness rewarded | the ghost only wanted to be remembered |
-| Loop / repeat | the dare happens again, to the viewer's "next" |
+| Heart | THUMP-THUMP, BA-DUM, DUM… DUM… |
+| Steps | Tap… tap…, Tock… tock…, Shff… shff…, Creak… creak… |
+| Doors, things | Creeeak, SKREEE, BANG!, Click, CLANG! |
+| Light | Pop!, Bzzzt…, Click |
+| Ghost voice | Hee-hee-hee…, Hoo… hoo…, Shhhh… |
+| Nature | Whooo, Drip… drip…, Splash!, Caw! |
 
-Used so far: Ep 1 possession-that-worked (New Orleans), Ep 2 karma/jealousy (San Antonio Ghost Tracks), Ep 3 loop to the viewer (Key West, Robert the Doll).
+### 7. The ghost line
 
-### 3. Structure (240–420 spoken words ≈ 1:00–2:20)
+The climax line: **bold in `script.md`**, at most about 15 words. It points to the character's mistake, then asks for something or threatens. Example: "You broke my home… and you never asked."
 
-1. **Hook (first 1–2 lines, under 5 s)**: the rule or legend + a broken rule. "In New Orleans, every kid knows one rule… Jake didn't."
-2. **Legend**: what locals say happens, in 1–2 sentences.
-3. **Setup**: characters, the dare or the motive, one funny or human moment.
-4. **Escalation in 3 beats** ("On Monday… On Tuesday… On Wednesday…"), each one creepier and concrete (cold breath, changed handwriting, dog growling).
-5. **The adult explains the fix / the danger**, in their own voice.
-6. **Climax**: a countdown or race, physical detail, a single spoken line from the ghost.
-7. **False relief**, then **twist** (per section 2), ending on a creepy line of dialogue.
-8. **Question to audience**, always last: one direct question + "Tell me in the comments." Example: "Would you have held your breath… or is someone already in there somewhere?"
+### 8. The closing question
 
-Style: short sentences, present-tense punch, ellipses for pauses, numbers spelled out for counting, sensory details over explanation. Kid-safe gore level (scary, not graphic).
+One question that ties back to the hook. Core formula: "If [the hook's trigger happened to you]… would you [do what the character did]?"
 
-### 4. Deliverables
+Rotate between the five types:
+- **choice of action:** "…would you pick it up?";
+- **self-check:** "Have you ever counted… how many are in there?";
+- **doubt:** "…are you sure it's really far away?";
+- **moral reflection:** "Have you ever lied to your teacher?";
+- **answer dilemma:** "What answer would you give?".
+
+For the Shorts, add "Tell me in the comments."
+
+### 9. Stay fresh: matrix, rotation, log
+
+- **Matrix:** pick a country, place, object, explainer, twist and ending. At least 3 of these must differ from the last story.
+- **Rotate:**
+  - twist: never the same in 3 stories in a row;
+  - ending: saved / not saved / ambiguous / repeats / saved but changed / someone else is the victim;
+  - explainer: not grandma every time;
+  - characters: age, gender and personality;
+  - hook type;
+  - question type.
+- **Never copy the books:** not the BIP titles, plots or twists, only the way they tell a story.
+- **Log:** the guide's earlier stories are in the reference file (section 9C). Add a row for each Shorts episode here as soon as its script is written:
+
+| # | Title | Series | Place | Object | Twist | Ending | Explainer | Hook type | Question type |
+|---|---|---|---|---|---|---|---|---|---|
+| Ep 1 | Hold Your Breath | World | New Orleans, USA | breath / cemetery | 4 the person closest isn't him (possession) | saved but changed | grandma | rule (old style) | choice of action |
+| Ep 2 | The Ghost Tracks | World | San Antonio, USA | car + baby powder | 5 karma | not saved (ambiguous) | locals | rule (old style) | choice of action |
+| Ep 3 | Ask Him First | World | Key West, USA | doll + phone camera | 14 living object | ambiguous | museum guide | strange habit | self-check |
+
+### 10. Deliverables
 
 Write into `<episode-slug>/`:
 
-1. `script.md`: title, episode number, region/city, twist type, beat list with rough times.
-2. `elevenlabs_paste.txt`: **only** the spoken text with tags, nothing else, ready to paste. No headers, no notes, no stage directions.
+1. `script.md`: title, episode number, series, seed, twist type, ending, hook type, question type, word count, the 6-beat plan with rough times, the **bold ghost line**, and the checklist from section 11 ticked.
+2. `elevenlabs_paste.txt`: **only** the spoken text with tags, nothing else, ready to paste. No headers, no notes, no stage directions, no bold.
 
 ### ElevenLabs v3 tags
 
-Put tags in square brackets before the line they colour. Use: `[whispers]`, `[serious]`, `[mysterious]`, `[storytelling]`, `[mischievously]`, `[laughs]`, `[nervous]`, `[curious]`, `[uneasy]`, `[tense]`, `[building tension]`, `[dramatic]`, `[faster, panicked]`, `[frantic]`, `[shouting]`, `[calm, soft]`, `[sad, emotional]`, `[relieved]`, `[excited]`, `[whispers sweetly, creepy]`, `[inhales deeply]`, `[short pause]`, `[long pause]`. Character voices: `[old woman voice, serious, Southern accent]`, `[little girl voice]`.
+Put tags in square brackets before the line they colour.
 
-One tag cluster per paragraph is enough; tag every emotional shift. Dialogue in quotes. Sound words written out ("HAAAAH!", "Click. Click.").
+- **Emotion:** `[whispers]`, `[serious]`, `[mysterious]`, `[storytelling]`, `[mischievously]`, `[laughs]`, `[nervous]`, `[curious]`, `[uneasy]`, `[tense]`, `[building tension]`, `[dramatic]`, `[faster, panicked]`, `[frantic]`, `[shouting]`, `[calm, soft]`, `[sad, emotional]`, `[relieved]`, `[excited]`, `[whispers sweetly, creepy]`, `[inhales deeply]`, `[slowly]`.
+- **Pauses:** `[short pause]`, `[long pause]`. The guide's `[jeda]` becomes `[long pause]`.
+- **Character voices:** e.g. `[old woman voice, serious, Southern accent]`, `[little girl voice]`.
 
-### 5. Check before delivering
+Tag every emotional shift. Dialogue goes in quotes. Sound words are written out.
 
-- Hook says the rule and the broken rule within 2 lines.
-- Twist type differs from the previous episode's.
-- Ends with a question to the audience.
-- Word count 240–420.
-- Paste file has no non-spoken text.
+### 11. Checklist before delivering (the guide's, all must pass)
+
+- [ ] Hook is exactly 2 sentences: normal + strange, no spoiler.
+- [ ] Hook is not a rule.
+- [ ] Narration has the 6 beats.
+- [ ] At least 3 different kinds of sound.
+- [ ] One bold ghost line, at most about 15 words.
+- [ ] The ending leaves a mystery.
+- [ ] The closing question ties back to the hook.
+- [ ] 290–320 words, with 8–10 pauses.
+- [ ] The twist differs from the last 2 stories (check the log).
+- [ ] No title, plot or twist from the BIP books.
+- [ ] Timed: at most 2:59 (estimate from words; confirm on the mp3).
+- [ ] The story is added to the log (section 9).
 
 ## PART B: THUMBNAIL
 
