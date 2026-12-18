@@ -1,0 +1,9 @@
+import { createStage, makeFilm, boot, createPaint } from './kit.js';
+import { buildStory } from './story.js';
+import B from './beats.json';
+
+const stage = createStage({ video: { width: 1080, height: 1920, fps: B.fps, duration: B.duration }, exposure: 1.0 });
+stage.manga = createPaint(stage);
+const story = buildStory(stage, B);
+const film = makeFilm(stage, story);
+boot(film, stage, story);
