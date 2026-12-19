@@ -54,7 +54,7 @@ Folk legends are safe to use; book plots are not.
 | No | Twist type | Used in (the guide's stories, then the Shorts) |
 |---|---|---|
 | 1 | Wrong count (one more or one less) | Foto Kelas, Koin di Pinggir Jalan |
-| 2 | Identity swap (name, face, place taken) | Lembar Jawaban Nilai 100, Boneka Terkecil |
+| 2 | Identity swap (name, face, place taken) | Lembar Jawaban Nilai 100, Boneka Terkecil; Shorts Ep 4 One Second Late (the reflection takes his place) |
 | 3 | The helper was the ghost | Gadis di Bus Sekolah |
 | 4 | The person closest isn't really them | Hantu Tanpa Wajah; Shorts Ep 1 Hold Your Breath (possession that "worked") |
 | 5 | Karma (greed, lying, mocking, bullying) | Mangkuk Nasi Kelima, Meja Paling Belakang, Gundukan Tanah; Shorts Ep 2 The Ghost Tracks |
@@ -151,6 +151,7 @@ For the Shorts, add "Tell me in the comments."
 | Ep 1 | Hold Your Breath | World | New Orleans, USA | breath / cemetery | 4 the person closest isn't him (possession) | saved but changed | grandma | rule (old style) | choice of action |
 | Ep 2 | The Ghost Tracks | World | San Antonio, USA | car + baby powder | 5 karma | not saved (ambiguous) | locals | rule (old style) | choice of action |
 | Ep 3 | Ask Him First | World | Key West, USA | doll + phone camera | 14 living object | ambiguous | museum guide | strange habit | self-check |
+| Ep 4 | One Second Late | World | Salar de Uyuni, Bolivia | salt-flat mirror + jeep | 2 identity swap (doppelgänger reflection) | went home "a little different" | guide + locals | wrong time (reflection one second late) | self-check (raise your hand at the screen) |
 
 ### 10. Deliverables
 
@@ -307,6 +308,16 @@ Start from `hold-your-breath/painted/`: copy the folder to `<episode-slug>/paint
 
 *Sound*
 - A continuous ambient bed (sea, wind, low drone) under the whole narration. It never drops to digital silence; pauses sit at about -28 dB, not -60.
+
+#### Ep 4 lessons: camera always moving, mirrors and reflections
+
+- **The camera never stops** (user: "kuncinya kamera nya selalu bergerak"). Every shot has one slow linear move (push, pan or tilt, clamped to about 120 units and 0.12 zoom), plus a faint hand-held drift from a global shot clock (`NOW`): a few px of `wobble`, never a shake. Use a real shake only for a scare.
+- **People react like real life** (user: "cara manusianya bereaksi just like in real life"). A reaction is a small chain, not one pose: look down, freeze, look up at the other person, then speak. Fear shows in the body first (hands curl, breathing speeds up, tremble), then the face.
+- **Mirror shots.** Draw the sky, then the same sky flipped about the horizon, then a thin water tint and wind ripples. Reflect each object about its own ground line (`reflect(g, G, draw)`), drawn before the real object.
+- **Looking down into water** (POV feet, over-the-shoulder) shows only stars. Fill the frame first, so no grey band shows when the camera moves.
+- **A lagging reflection** is the same pose function called at `t - 1`. Plan the poses as functions of time, so the double can replay them late. For "it stays behind", move the person sideways, so the gap is obvious in 9:16.
+- **Clues by absence.** Once something is wrong, take the reflection away (the run, at the door). Viewers notice it without narration.
+- **Quiet stingers.** In a soft story, use a low swell plus one glass tone, and keep one hard stinger for the final frame. Each music note gets an echo one second late (theme mirrors the twist).
 
 ### Pipeline
 
