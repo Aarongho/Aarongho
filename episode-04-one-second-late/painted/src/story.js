@@ -80,7 +80,21 @@ export function buildStory(stage, B) {
     g.restore(); line(g, [[-3000, HY], [5000, HY]], 2, o.day ? 'rgba(255,255,255,0.5)' : 'rgba(170,170,220,0.35)', false); }
   // draw an object and (first) its reflection about its own ground line G. refl(q) draws the reflected copy.
   function downSky(g, t) { fillAll(g, '#03040b'); nightSky(g, t, 2700); dim(g, 0.12); }
-  function reflect(g, G, drawRefl, a = 0.88) { if (!drawRefl) return; g.save(); g.globalAlpha = a; g.translate(0, 2 * G); g.scale(1, -1); drawRefl(g); g.restore(); }
+  // A real water reflection: drawn upside down about the object's own ground line G on a separate canvas, then made darker and
+  // colder, softened, and copied back in thin horizontal bands that slide sideways with the ripples (more the further below the waterline).
+  const RC = {};
+  function offCanvas(g, k) { const c = g.canvas; let o = RC[k]; if (!o || o.width !== c.width || o.height !== c.height) { o = RC[k] = document.createElement('canvas'); o.width = c.width; o.height = c.height; } return o; }
+  function reflect(g, G, draw, o = {}) { if (!draw) return;
+    const A = offCanvas(g, 'a'), q = A.getContext('2d'), W = A.width, H = A.height, sc = W / 1080, m = g.getTransform();
+    q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, W, H); q.setTransform(m); q.translate(0, 2 * G); q.scale(1, -1); draw(q);
+    q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = o.tint || 'rgba(12,18,44,0.28)'; q.fillRect(0, 0, W, H); q.globalCompositeOperation = 'source-over';
+    const Bc = offCanvas(g, 'b'), b = Bc.getContext('2d'); b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, W, H); b.filter = `blur(${(o.blur ?? 1.8) * sc}px)`; b.drawImage(A, 0, 0); b.filter = 'none';
+    const gy = o.all ? 0 : Math.max(0, Math.floor(m.d * G + m.f)), step = Math.max(2, Math.round(3 * sc)), amp = o.ripple ?? 1;
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+    for (let y = gy; y < H; y += step) { const d = o.all ? 0.4 : (y - gy) / H;
+      const dx = (Math.sin(y / (8 * sc) + NOW * 2.4) * (0.8 + 9 * d) + Math.sin(y / (27 * sc) - NOW * 1.1) * 2.5) * sc * amp;
+      g.globalAlpha = (o.a ?? 0.96) * (1 - 0.25 * Math.min(1, d * 1.6)); g.drawImage(Bc, 0, y, W, step, dx, y, W, step); }
+    g.restore(); }
   function splashRing(g, x, G, w, t, a = 0.5) { for (let k = 0; k < 2; k++) { const ph = (t * 0.6 + k * 0.5) % 1; ellipse(g, x, G, w * (0.6 + ph), w * (0.6 + ph) * 0.14, null, 2, `rgba(200,210,240,${a * (1 - ph)})`); } }
 
   // the guide's old 4x4, side view, nose to the left. (x, y) = ground under the middle, s = scale (1 ≈ 620 long)
@@ -185,11 +199,13 @@ export function buildStory(stage, B) {
     figure(g, 540, 880, 210, { who: 'mateo', expr: 'terror', ex: { mouth: 'O' }, t, shade: 1, look: 0, lookY: 0.9, tremble: 0.5, sweat: true, arms: { l: [-1.3, 4.6 + br], r: [1.3, 4.6 + br] }, hands: { l: { curl: 0.9 }, r: { curl: 0.9 } } });
     g.fillStyle = `rgba(120,10,20,${0.12 * beat})`; g.fillRect(-500, -500, 2100, 2900); vignette(g, 0.85); };
   // 43.3 over his shoulder, looking down: his reflection is not moving with him. It stares up. Then it tilts its head, on its own.
-  P.notMoving = (g, t, l, p) => { cam2(g, p, [540, 1000, 1.0], [540, 1100, 1.1]); downSky(g, t);
-    const tilt = ease.io(seg(t, 44.9, 45.9)) * 0.28;
-    g.save(); g.globalAlpha = 0.9; figure(g, 560, 0, 70, { who: 'mateo', t: 37.9, ground: 1500, still: true, expr: 'neutral', ex: { eye: 'open' }, look: 0, lookY: 0.4, headTilt: tilt, arms: { l: [-1.6, 5.4], r: [1.6, 5.4] } }); g.restore();
-    g.save(); g.globalAlpha = 0.3; vgrad(g, 0, 1920, [[0, 'rgba(10,14,30,0.5)'], [1, 'rgba(10,14,30,0)']]); g.restore();
-    backView(g, 300 + 6 * Math.sin(t * 1.3), 1660, 170, t); vignette(g, 0.8); };
+  P.notMoving = (g, t, l, p) => { cam2(g, p, [560, 900, 1.0], [480, 1000, 1.06]); const HY = 420, G = 880;
+    nightSky(g, t, HY); mirror(g, t, HY, q => nightSky(q, t, HY));
+    const tilt = ease.io(seg(t, 44.9, 45.9)) * 0.3;
+    reflect(g, G, q => figure(q, 400, 0, 56, { who: 'mateo', t: 37.9, ground: G, still: true, expr: 'neutral', look: 0.3, lookY: -0.2, headTilt: tilt, arms: { l: [-1.6, 5.4], r: [1.6, 5.4] } }), { a: 0.95 });
+    splashRing(g, 400, G, 60, t + 0.4, 0.15);
+    figure(g, 720, 0, 56, { who: 'mateo', t, ground: G + 6, shade: -1, expr: 'terror', ex: { mouth: 'press' }, say: [43.55, 45.65], sayMouth: 'talk', look: -0.8, lookY: 0.9, tremble: 0.35, arms: { l: [-1.3, 4.8], r: [1.6, 5.2] }, hands: { l: { curl: 0.9 }, r: { curl: 0.9 } } });
+    splashRing(g, 720, G + 6, 60, t, 0.35); dim(g, 0.1); vignette(g, 0.8); };
   // 46.0 insert: the guide's hand turns the headlight switch on the dashboard
   P.switch = (g, t, l, p) => { cam2(g, p, [540, 960, 1.05], [560, 940, 1.12]); fillAll(g, '#101216'); brushTex(g, -200, -200, 1500, 2400, 7, 0.35);
     blob(g, [[-200, 700], [1300, 640], [1300, 1500], [-200, 1500]], { fill: '#2a2826', shade: '#1a1918', dx: 0, dy: -30, lw: 6, smooth: false, seed: 81 });
@@ -214,7 +230,8 @@ export function buildStory(stage, B) {
     vignette(g, 0.75); };
   // 55.4 at the passenger door: his hand on the handle... he stops, and slowly looks down
   P.door = (g, t, l, p) => { cam2(g, p, [600, 1050, 1.0], [560, 1010, 1.1]); const HY = 760, G = 1500; nightSky(g, t, HY); mirror(g, t, HY, q => nightSky(q, t, HY));
-    reflect(g, G, q => jeep(q, 700, G, 1.9, t, { lights: 1, tail: true })); jeep(g, 700, G, 1.9, t, { lights: 1, tail: true });
+    const go = ease.in(seg(t, 57.7, 59.2)); reflect(g, G, q => jeep(q, 700 - 1100 * go, G, 1.9 * (1 - 0.25 * go), t, { lights: 1, tail: true, roll: go * 900 }));
+    jeep(g, 700, G, 1.9, t, { lights: 1, tail: true });
     const down = ease.io(seg(t, 56.8, 58.2)), reach = ease.io(seg(t, 55.5, 56.1));
     figure(g, 320, 0, 37, { who: 'mateo', expr: down > 0.5 ? 'terror' : 'worried', t, ground: G + 30, shade: -1, look: lerp(0.8, 0.2, down), lookY: lerp(0, 1, down), headTilt: 0.06 * down, tremble: 0.3,
       arms: { l: [-1.6, 5.4], r: [lerp(1.6, 3.6, reach), lerp(5.4, 2.6, reach)] }, hands: { r: { curl: 0.7 } } });
@@ -222,15 +239,12 @@ export function buildStory(stage, B) {
   // 58.7 POV down into the mirror: in the reflection the jeep is already driving away, tail lights shrinking into the stars
   P.refJeep = (g, t, l, p) => { cam2(g, p, [540, 1000, 1.0], [540, 1060, 1.08]); downSky(g, t);
     const k = ease.in(seg(t, 59.2, 63.4)), js = lerp(1.0, 0.25, k), jy = lerp(700, 1500, k), jx = lerp(560, 640, k);
-    g.save(); g.translate(jx, jy); g.scale(1, -1); jeep(g, 0, 0, js, t, { lights: 1, tail: true, roll: t * 300, flip: true }); g.restore(); glow(g, jx + 300 * js, jy + 150 * js, 260 * js + 60, TAIL, 0.3);
-    blob(g, [[-200, -100], [1300, -100], [1300, 300], [-200, 300]], { fill: '#141518', lw: 0, smooth: false }); for (const wx of [250, 830]) ellipse(g, wx, 260, 120, 120, '#141518'); // the real jeep, still right here at the top edge
+    reflect(g, jy, q => jeep(q, jx, jy, js, t, { lights: 1, tail: true, roll: t * 300, flip: true }), { all: true, tint: 'rgba(12,18,44,0.3)' }); glow(g, jx + 300 * js, jy + 150 * js, 260 * js + 60, TAIL, 0.25);
     myFeet(g, t, 540, 1720, 110); vignette(g, 0.8); };
   // 63.5 closer, inside the reflection: Mateo is already in the front seat, smiling, waving at him
   P.wave = (g, t, l, p) => { cam2(g, p, [540, 940, 1.0], [540, 900, 1.12]); downSky(g, t); dim(g, 0.1);
     const wv = Math.sin(t * 5) * 0.5, smile = seg(t, 66.6, 67.4);
-    jeep(g, 900, 1600, 2.6, t, { tail: true, inside: (q) => { fillAll(q, '#1a2030'); figure(q, -100, -250, 44, { who: 'mateo', expr: 'smile', ex: { eye: smile > 0.5 ? 'void' : 'open', mouth: smile > 0.5 ? 'grin' : 'smile' }, t, shade: 1, look: 0.4, arms: { r: [1.6, 5.4], l: [-1.0 + wv * 0.35, -0.7] }, elbows: { l: [-2.0, 1.6] }, hands: { l: { curl: 0.05 } } }); } });
-    // ripples sliding over the picture, so it reads as a reflection in water
-    g.save(); g.globalAlpha = 0.25; for (let i = 0; i < 22; i++) { const y = 200 + i * 80 + Math.sin(t + i) * 10; line(g, [[-200 + ((i * 97 + t * 40) % 600), y], [400 + ((i * 97 + t * 40) % 600), y]], 2, '#c8d4f0', false); } g.restore();
+    reflect(g, 960, q => jeep(q, 720, 1480, 1.9, t, { tail: true, inside: (q) => { fillAll(q, '#1a2030'); figure(q, -100, -250, 44, { who: 'mateo', expr: 'smile', ex: { eye: smile > 0.5 ? 'void' : 'open', mouth: smile > 0.5 ? 'grin' : 'smile' }, t, shade: 1, look: 0.4, arms: { r: [1.6, 5.4], l: [-1.0 + wv * 0.35, -0.7] }, elbows: { l: [-2.0, 1.6] }, hands: { l: { curl: 0.05 } } }); } }), { all: true, tint: 'rgba(12,18,44,0.3)', ripple: 1.4 });
     if (smile > 0) { g.fillStyle = `rgba(90,10,20,${0.15 * smile})`; g.fillRect(-500, -500, 2100, 2900); }
     vignette(g, 0.85); };
   // 68.5 dawn: the jeep drives across the mirror, its reflection exactly under it now
@@ -262,14 +276,14 @@ export function buildStory(stage, B) {
     nightSky(g, T, HY); g.save(); g.globalCompositeOperation = 'multiply'; vgrad(g, -400, HY, [[0, '#2a0608'], [1, '#8a2a30']]); g.restore();
     mirror(g, T, HY, q => nightSky(q, T, HY)); g.save(); g.globalCompositeOperation = 'multiply'; vgrad(g, HY, 2000, [[0, '#6a1a22'], [1, '#1a0406']]); g.restore();
     // the reflection: huge, upside down under the horizon, grinning with empty eyes and waving
-    g.save(); g.translate(0, 2 * HY); g.scale(1, -1);
-    figure(g, 560, 0, 112, { who: 'mateo', t: T, ground: HY, still: true, expr: 'grin', look: 0, lookY: 0, headTilt: 0.12, arms: { l: [-1.6, 5.4], r: [2.8, -1.4] }, elbows: { r: [3.2, 1.4] }, hands: { r: { curl: 0.05, rot: -0.2 } } });
+    g.save(); g.beginPath(); g.rect(-500, HY, 2100, 2000); g.clip(); g.translate(0, 2 * HY); g.scale(1, -1);
+    figure(g, 560, 0, 150, { who: 'mateo', t: T, ground: 1940, still: true, expr: 'grin', look: 0, lookY: 0, headTilt: 0.12, arms: { l: [-1.6, 5.4], r: [2.8, -1.4] }, elbows: { r: [3.2, 1.4] }, hands: { r: { curl: 0.05, rot: -0.2 } } });
     g.restore();
-    glow(g, 560, 1650, 520, '#ff2a1a', 0.18); for (const [x, y] of THUMB_EYES) { ellipse(g, x, y, 15, 15, '#ff2a1a'); glow(g, x, y, 60, '#ff2a1a', 0.6); }
+    glow(g, 580, 1500, 560, '#ff2a1a', 0.22); for (const [x, y] of THUMB_EYES) { glow(g, x, y, 70, '#ff2a1a', 0.55); ellipse(g, x, y, 9, 9, '#ff3a22'); ellipse(g, x - 2, y - 2, 3, 3, '#ffd0c0'); }
     // the real Mateo: tiny, on the horizon line, looking down at it
     figure(g, 560, 0, 19, { who: 'mateo', t: T, ground: HY, still: true, expr: 'terror', look: 0, lookY: 0.9, arms: { l: [-1.6, 5.4], r: [1.6, 5.4] } });
     splashRing(g, 560, HY, 40, T, 0.6); vignette(g, 0.95, '10,2,4'); };
-  const THUMB_EYES = [];
+  const THUMB_EYES = [[532, 1345], [628, 1340]];
   function thumbText(g) { g.save(); g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = '700 40px Title'; const ep = 'EPISODE 4', w = g.measureText(ep).width + 60; g.fillStyle = C.red; g.fillRect(540 - w / 2, 92, w, 64); g.fillStyle = '#f4f1ea'; g.fillText(ep, 540, 126);
     const big = (txt, y, size, col) => { g.font = `700 ${size}px Title`; g.lineJoin = 'round'; g.lineWidth = size * 0.16; g.strokeStyle = '#0b0d10'; g.shadowColor = 'rgba(0,0,0,0.9)'; g.shadowBlur = 30; g.strokeText(txt, 540, y); g.shadowBlur = 0; g.fillStyle = col; g.fillText(txt, 540, y); };
@@ -277,7 +291,7 @@ export function buildStory(stage, B) {
     g.font = '700 38px Title'; g.shadowColor = 'rgba(0,0,0,0.9)'; g.shadowBlur = 16; g.fillStyle = '#d6d6cf'; g.fillText('SALAR DE UYUNI  ·  BOLIVIA', 540, 1840); g.restore(); }
 
   const sets = {};
-  for (const [k, fn] of Object.entries(P)) sets[k] = { draw2d: (g, t, shot, l, p) => fn(g, t, l, p) };
+  for (const [k, fn] of Object.entries(P)) sets[k] = { draw2d: (g, t, shot, l, p) => { NOW = t; return fn(g, t, l, p); } };
   const AT = SHOTS.map(([at, name], i) => i === 0 || NOSNAP.has(name) ? at : snapCut(at));
   const shots = SHOTS.map(([at, name], i) => {
     const dur = (AT[i + 1] ?? END) - AT[i], s = { set: name, dur, name };
