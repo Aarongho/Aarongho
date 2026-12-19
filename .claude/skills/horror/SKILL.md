@@ -280,14 +280,31 @@ Start from `hold-your-breath/painted/`: copy the folder to `<episode-slug>/paint
 - Title card at about 6 s.
 - 1080x1920, 24 fps.
 
-**Details from the reference frames of "Do Not Count Us" (youtu.be/mkxaM-PiIN8; YouTube blocks downloads here, so only 4 still frames were studied; ask the user to upload the mp4 to study its motion):**
-- **Faces carry the horror.** Semi-realistic adults: heavy eyelids, eye bags, wrinkles, shaded nose, irises with a highlight, pale lips. The emotion reads from the eyes alone. Keep kids simpler, but give them eyelids and an iris highlight.
-- **Characters touch each other** on screen: a hand clamps over a mouth, a hand grips a shoulder or holds a pen to a sign. Draw the contact (fingers on the face), not two separate poses.
-- **Framing:** mostly medium close-ups, two people shoulder to shoulder, the town or room soft behind them in fog. One wide establishing shot per place.
-- **Palette:** desaturated grey-blue and brown, low contrast, soft fog. The single bright accent belongs to the danger or the ghost (the yellow raincoat). Warm lantern light is the only warm colour at night.
-- **Ghosts:** faceless hoods (a black void where the face should be), standing in a line that fades into fog, each with a small warm lantern.
-- **Signs and written rules** appear as props in the world (hand-painted board, snow falling) instead of as text overlays.
-- **Captions:** small, white serif, one line at the bottom, sentence case. They never cover a face.
+**The target look and motion: "Do Not Count Us" (youtu.be/mkxaM-PiIN8). The user sent the full mp4 and said "aku mau kayak gini". Studied in full: 194 s, 1920x1080, 24 fps, about 50–60 shots.**
+
+*Story telling in pictures*
+- **One picture per narration phrase.** Shots are 2–5 s (mean about 4 s; only a few long held shots of 7–14 s). Each phrase gets its own literal image: "Nineteen houses" shows the row of houses, "one shop" the shop, "one boat" the boat, "the church clock had hands, but no numbers" a close-up of the clock.
+- **Lots of insert shots of objects:** a pencil on a brass hook, shop shelves with no prices, tally marks on a wall, names in a register, a bell, a radio, a teapot. Objects carry the clues. Plan about one insert for every two character shots.
+- **Rules and warnings are physical props in the world**: a hand-painted wooden sign, letters appearing word by word as the narrator reads them, or repainted by a hand in a later season.
+- **The hook is a flash-forward** of the scariest image (the line of hooded figures and the one in the main character's coat), then a fade to black, then "My name is …" in daylight.
+- **POV body shots:** the camera looks down at the narrator's own sleeves, hands and feet ("I looked down. Yellow sleeves.").
+- **The scare is quiet**: a lantern goes out with every number counted, the screen goes black on the last one, then a single light is still burning. Darkness and absence scare more than a jump.
+- **The ending reveal is shown as a wide pattern** (a line of identical yellow coats, a rack of coats), then the dock is empty, then the question to the viewer.
+
+*Look*
+- Flat cel shading with thick dark outlines, watercolour-paper grain, soft fog bands.
+- Desaturated grey-blue by day, deep navy by night. The main character's colour (the yellow raincoat) is the only saturated colour. Lantern light is the only warm light.
+- Faces semi-realistic with eyelids, bags and wrinkles. Ghosts are faceless hoods with a black void.
+- Captions: small (about 28 px at 1080 high, about 2.6% of the height), white bold serif with a soft shadow, one line, bottom centre.
+
+*Motion (limited animation that never stops)*
+- **Every shot has a slow linear camera move:** a push-in of about 3–6%, or a slow pan across shelves or house fronts. Nothing is ever a frozen still.
+- **Characters move little**, mostly breathing, a blink, the mouth when speaking, and one clear gesture per shot (a hand over a mouth, a hand raised, pouring tea).
+- **Small moving details carry the life of the shot:** the lantern sways and its flame flickers, steam rises, clock hands tick, fog drifts, snow falls, lights go out one by one.
+- **Fades through black** only for a jump in time or place (hook to story, day to night, dawn), plus a slow fade at the very end. Everything else is a clean cut on the narration pause.
+
+*Sound*
+- A continuous ambient bed (sea, wind, low drone) under the whole narration. It never drops to digital silence; pauses sit at about -28 dB, not -60.
 
 ### Pipeline
 
