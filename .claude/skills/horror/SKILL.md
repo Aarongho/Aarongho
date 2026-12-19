@@ -280,6 +280,15 @@ Start from `hold-your-breath/painted/`: copy the folder to `<episode-slug>/paint
 - Title card at about 6 s.
 - 1080x1920, 24 fps.
 
+**Details from the reference frames of "Do Not Count Us" (youtu.be/mkxaM-PiIN8; YouTube blocks downloads here, so only 4 still frames were studied; ask the user to upload the mp4 to study its motion):**
+- **Faces carry the horror.** Semi-realistic adults: heavy eyelids, eye bags, wrinkles, shaded nose, irises with a highlight, pale lips. The emotion reads from the eyes alone. Keep kids simpler, but give them eyelids and an iris highlight.
+- **Characters touch each other** on screen: a hand clamps over a mouth, a hand grips a shoulder or holds a pen to a sign. Draw the contact (fingers on the face), not two separate poses.
+- **Framing:** mostly medium close-ups, two people shoulder to shoulder, the town or room soft behind them in fog. One wide establishing shot per place.
+- **Palette:** desaturated grey-blue and brown, low contrast, soft fog. The single bright accent belongs to the danger or the ghost (the yellow raincoat). Warm lantern light is the only warm colour at night.
+- **Ghosts:** faceless hoods (a black void where the face should be), standing in a line that fades into fog, each with a small warm lantern.
+- **Signs and written rules** appear as props in the world (hand-painted board, snow falling) instead of as text overlays.
+- **Captions:** small, white serif, one line at the bottom, sentence case. They never cover a face.
+
 ### Pipeline
 
 1. **Voice:** the user sends the ElevenLabs mp3.
