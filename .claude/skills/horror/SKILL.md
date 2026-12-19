@@ -282,6 +282,8 @@ Start from `hold-your-breath/painted/`: copy the folder to `<episode-slug>/paint
 
 **The target look and motion: "Do Not Count Us" (youtu.be/mkxaM-PiIN8). The user sent the full mp4 and said "aku mau kayak gini". Studied in full: 194 s, 1920x1080, 24 fps, about 50–60 shots.**
 
+**Format stays vertical 9:16 Shorts (user's decision after studying this reference).** Translate the 16:9 compositions to vertical: stack the subject over the setting (a sign over the sea, a face over the town), use tall insert shots, and for line-ups pan sideways along the row instead of showing it all at once. Keep captions one line where possible, 50–54 px at 1920 high.
+
 *Story telling in pictures*
 - **One picture per narration phrase.** Shots are 2–5 s (mean about 4 s; only a few long held shots of 7–14 s). Each phrase gets its own literal image: "Nineteen houses" shows the row of houses, "one shop" the shop, "one boat" the boat, "the church clock had hands, but no numbers" a close-up of the clock.
 - **Lots of insert shots of objects:** a pencil on a brass hook, shop shelves with no prices, tally marks on a wall, names in a register, a bell, a radio, a teapot. Objects carry the clues. Plan about one insert for every two character shots.
