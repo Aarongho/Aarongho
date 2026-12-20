@@ -55,7 +55,7 @@ Folk legends are safe to use; book plots are not.
 |---|---|---|
 | 1 | Wrong count (one more or one less) | Foto Kelas, Koin di Pinggir Jalan |
 | 2 | Identity swap (name, face, place taken) | Lembar Jawaban Nilai 100, Boneka Terkecil; Shorts Ep 4 One Second Late (the reflection takes his place) |
-| 3 | The helper was the ghost | Gadis di Bus Sekolah |
+| 3 | The helper was the ghost | Gadis di Bus Sekolah; Shorts Ep 5 Don't Sleep |
 | 4 | The person closest isn't really them | Hantu Tanpa Wajah; Shorts Ep 1 Hold Your Breath (possession that "worked") |
 | 5 | Karma (greed, lying, mocking, bullying) | Mangkuk Nasi Kelima, Meja Paling Belakang, Gundukan Tanah; Shorts Ep 2 The Ghost Tracks |
 | 6 | Repeats or waits again | Surat di Loker Sepatu, Suara Bagpipe |
@@ -152,6 +152,7 @@ For the Shorts, add "Tell me in the comments."
 | Ep 2 | The Ghost Tracks | World | San Antonio, USA | car + baby powder | 5 karma | not saved (ambiguous) | locals | rule (old style) | choice of action |
 | Ep 3 | Ask Him First | World | Key West, USA | doll + phone camera | 14 living object | ambiguous | museum guide | strange habit | self-check |
 | Ep 4 | One Second Late | World | Salar de Uyuni, Bolivia | salt-flat mirror + jeep | 2 identity swap (doppelgänger reflection) | went home "a little different" | guide + locals | wrong time (reflection one second late) | self-check (raise your hand at the screen) |
+| Ep 5 | Don't Sleep | World | Amazon River, Brazil | hammock + riverboat railing | 3 the helper was the ghost | saved by the crew, ghost still in the river | crew member | strange habit (stranger talks all night) | self-check (last voice before sleep) |
 
 ### 10. Deliverables
 
@@ -318,6 +319,8 @@ Start from `hold-your-breath/painted/`: copy the folder to `<episode-slug>/paint
 - **Looking down into water** (POV feet, over-the-shoulder) shows only stars. Fill the frame first, so no grey band shows when the camera moves.
 - **A lagging reflection** is the same pose function called at `t - 1`. Plan the poses as functions of time, so the double can replay them late. For "it stays behind", move the person sideways, so the gap is obvious in 9:16.
 - **Clues by absence.** Once something is wrong, take the reflection away (the run, at the door). Viewers notice it without narration.
+- **Lying people and leaning people** (Ep 5). `figure()` is frontal and `person()` is a bust, so a rotated bust in a hammock reads as a box. In a hammock, show only the head (`body: false`) resting tilted on the cloth edge, with the front lip of the hammock covering the rest. Someone bent far over a railing is unreadable from behind. Film it from the water side instead: head and arms hanging over the rail in front of the hull, and the rescuer behind on the deck.
+- **Tiptoe** reads only from the side: rotate the shoe about the toe, and keep the leg vertical down to the moved ankle.
 - **Quiet stingers.** In a soft story, use a low swell plus one glass tone, and keep one hard stinger for the final frame. Each music note gets an echo one second late (theme mirrors the twist).
 
 ### Pipeline
