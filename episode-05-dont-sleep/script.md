@@ -25,8 +25,8 @@ Script written by the user (pasted in chat); picture plan by Claude in the "Do N
 | 10.9 | starts telling stories | top-down close on his face in the hammock, lips murmuring |
 | 13.0 | lean toward the railing | top-down: your hammock edges toward the rail side, head turned to him |
 | 17.4 | about the river | black river, the moon broken up in it |
-| 19.4 | the pink dolphins | pink backs roll up and slide under |
-| 21.3 | never feel the water close over them | underwater: a sleeping face sinks calmly, bubbles, light rays |
+| 19.4 | the pink dolphins | two pink river dolphins leap out of the black water in arcs and splash back in |
+| 21.3 | never feel the water close over them | underwater: a sleeping man sinks calmly, whole body, arms drifting up, bubbles, light rays |
 | 26.4 | "Don't sleep. Talk to me. I'll keep you safe." | top-down close on him in the hammock, lip sync |
 | 31.7 | So you talk. All night. | you chatting, eyes getting heavy |
 | 34.3 | The river hums below you | low under the hull, the wake rolling |

@@ -185,10 +185,14 @@ export function buildStory(stage, B) {
     const shape = (w, l, y0 = 0) => { g.moveTo(0, y0 - l / 2); g.bezierCurveTo(w * 0.62, y0 - l * 0.36, w * 0.62, y0 + l * 0.36, 0, y0 + l / 2); g.bezierCurveTo(-w * 0.62, y0 + l * 0.36, -w * 0.62, y0 - l * 0.36, 0, y0 - l / 2); };
     g.beginPath(); shape(W, L); g.fillStyle = mix(col, '#000000', 0.5); g.fill();
     ellipse(g, 0, -L * 0.25 - 30, W * 0.3, 70, '#8a8270', 4);                                   // a rolled jacket as a pillow
+    if (o.body) o.body(g, 0, -L * 0.25);
     if (o.head) o.head(g, 0, -L * 0.25);
-    if (o.blanket) { const y0 = -L * 0.25 + 95; g.beginPath(); g.moveTo(-W * 0.3, y0 + 20); g.quadraticCurveTo(0, y0 - 10, W * 0.3, y0 + 20); g.quadraticCurveTo(W * 0.34, L * 0.15, 0, L * 0.36); g.quadraticCurveTo(-W * 0.34, L * 0.15, -W * 0.3, y0 + 20); g.closePath();
+    if (o.blanket) { const y0 = o.blanketY ?? (-L * 0.25 + 95); g.beginPath(); g.moveTo(-W * 0.3, y0 + 20); g.quadraticCurveTo(0, y0 - 10, W * 0.3, y0 + 20); g.quadraticCurveTo(W * 0.34, L * 0.15, 0, L * 0.36); g.quadraticCurveTo(-W * 0.34, L * 0.15, -W * 0.3, y0 + 20); g.closePath();
       g.fillStyle = o.blanket; g.fill(); g.lineWidth = 4; g.strokeStyle = rgba(OL, 0.7); g.stroke();
-      for (let i = 0; i < 4; i++) line(g, [[-W * 0.18 + i * 30, y0 + 60 + i * 30], [-W * 0.1 + i * 26, y0 + 260 + i * 40]], 3, 'rgba(0,0,0,0.15)', true); }
+      for (let i = 0; i < 4; i++) line(g, [[-W * 0.18 + i * 30, y0 + 60 + i * 30], [-W * 0.1 + i * 26, y0 + 260 + i * 40]], 3, 'rgba(0,0,0,0.15)', true);
+      line(g, [[0, y0 + 170], [-4, L * 0.31]], 4, 'rgba(0,0,0,0.22)', true);                       // the dip between the legs
+      for (const sd of [-1, 1]) ellipse(g, sd * 42, L * 0.315, 40, 52, mix(o.blanket, '#ffffff', 0.08), 4, rgba(OL, 0.55)); // the feet pushing up the blanket
+      if (o.hands) o.hands(g, 0, -L * 0.25); }
     g.beginPath(); shape(W, L); shape(W * 0.66, L * 0.86); g.fillStyle = col; g.fill('evenodd'); g.lineWidth = 5; g.strokeStyle = OL; g.stroke();
     g.save(); g.beginPath(); shape(W, L); shape(W * 0.66, L * 0.86); g.clip('evenodd'); for (const k of [0.9, 0.8]) { g.beginPath(); shape(W * k, L * (0.93 + (k - 0.8) * 0.6)); g.lineWidth = 7; g.strokeStyle = stripe; g.stroke(); } g.restore();
     g.restore(); }
@@ -201,9 +205,15 @@ export function buildStory(stage, B) {
     rect(g, 104, -800, 18, 3600, night ? '#2a1e14' : '#6a4a30', 3); for (let y = -780; y < 2800; y += 150) rect(g, 98, y, 30, 30, night ? '#2a1e14' : '#6a4a30', 3);
     if (night) glow(g, o.bulbX ?? 560, o.bulbY ?? 420, 900, WARM, 0.25);
     const head = (who, opt) => (q, x, y) => bust(q, x, y, LAY.fs, { who, body: false, ...opt });
+    // lying on the back seen from above: shoulders and shirt on the cloth, arms bent, hands resting on the belly over the blanket
+    const torso = who => (q, x, y) => figure0(q, x, y, LAY.fs, { who, t, still: true, arms: { l: [-0.45, 4.55], r: [0.55, 4.75] }, elbows: { l: [-2.25, 3.4], r: [2.3, 3.5] } });
+    const hands = who => (q, x, y) => { const c = castOf(who), s = LAY.fs; for (const sd of [-1, 1]) { const hx = x + sd * 0.5 * s, hy = y + 4.65 * s + sd * 0.1 * s;
+      line(q, [[x + sd * 2.1 * s, y + 3.6 * s], [hx + sd * 0.3 * s, hy]], 0.62 * s + 10, OL); line(q, [[x + sd * 2.1 * s, y + 3.6 * s], [hx + sd * 0.3 * s, hy]], 0.62 * s, c.skin);
+      ellipse(q, hx, hy, 0.42 * s, 0.32 * s, c.skin, 4); for (let f = 0; f < 3; f++) line(q, [[hx - sd * 0.05 * s, hy - 0.2 * s + f * 0.18 * s], [hx - sd * 0.38 * s, hy - 0.15 * s + f * 0.18 * s]], 2.5, rgba(OL, 0.6), false); } };
+    const BY = -LAY.L * 0.25 + 4.3 * LAY.fs;
     if (o.oldGone) rolledTop(g, LAY.him[0], LAY.him[1], t);
-    else hammockTop(g, LAY.him[0] + (o.himX || 0), LAY.him[1], LAY.L, LAY.W, '#8a4a4a', '#d8c49a', t, { blanket: '#4a5040', rot: o.himRot || 0, head: head('viejo', { expr: 'neutral', ...(o.him || {}) }) });
-    hammockTop(g, LAY.me[0] + (o.meX || 0), LAY.me[1], LAY.L, LAY.W, '#3f6aa8', '#e2b23a', t, { blanket: '#b8a68a', rot: o.meRot || 0, head: head(o.meWho || 'you', { expr: 'neutral', ...(o.me || {}) }) });
+    else hammockTop(g, LAY.him[0] + (o.himX || 0), LAY.him[1], LAY.L, LAY.W, '#8a4a4a', '#d8c49a', t, { blanket: '#4a5040', blanketY: BY, body: torso('viejo'), hands: hands('viejo'), rot: o.himRot || 0, head: head('viejo', { expr: 'neutral', ...(o.him || {}) }) });
+    hammockTop(g, LAY.me[0] + (o.meX || 0), LAY.me[1], LAY.L, LAY.W, '#3f6aa8', '#e2b23a', t, { blanket: '#b8a68a', blanketY: BY, body: torso(o.meWho || 'you'), hands: hands(o.meWho || 'you'), rot: o.meRot || 0, head: head(o.meWho || 'you', { expr: 'neutral', ...(o.me || {}) }) });
     if (night) { const gr = g.createRadialGradient(o.bulbX ?? 560, o.bulbY ?? 420, 200, o.bulbX ?? 560, o.bulbY ?? 420, 1300); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(2,3,5,0.75)'); g.fillStyle = gr; g.fillRect(-900, -900, 2900, 3800); } }
   function rolledTop(g, cx, cy, t) { for (const sd of [-1, 1]) line(g, [[0 + cx, cy + sd * 600], [cx, cy + sd * 1100]], 3, '#a89a78', false);
     blob(g, [[cx - 40, cy - 620], [cx + 40, cy - 620], [cx + 46, cy + 620], [cx - 46, cy + 620]], { fill: '#8a7e64', shade: '#6a6050', lw: 5, smooth: false, seed: 61 });
@@ -238,19 +248,36 @@ export function buildStory(stage, B) {
   // 19.4 the pink dolphins: backs rolling up out of the dark water and sliding under again
   P.dolphins = (g, t, l, p) => { cam2(g, p, [520, 980, 1.04], [580, 960, 1.1]); const HY = 520, sky = q => riverSky(q, t, HY, 'night');
     sky(g); jungle(g, HY, '#020605', 4, 0.8); river(g, t, HY, sky, { night: true });
-    for (const [x0, y0, t0, sc] of [[380, 1150, 19.5, 1.0], [760, 1380, 20.2, 1.25], [260, 1560, 20.8, 1.4]]) { const k = seg(t, t0, t0 + 1.6); if (k <= 0 || k >= 1) continue;
-      const h = Math.sin(k * Math.PI) * 70 * sc, x = x0 + k * 200 * sc; g.save(); g.beginPath(); g.rect(-500, -500, 2100, y0 + 500); g.clip();
-      g.beginPath(); g.moveTo(x - 170 * sc, y0 + 10); g.bezierCurveTo(x - 120 * sc, y0 - h * 1.1, x + 60 * sc, y0 - h * 1.25, x + 170 * sc, y0 + 10); g.closePath(); g.fillStyle = '#d88a98'; g.fill(); g.lineWidth = 5; g.strokeStyle = OL; g.stroke();
-      g.beginPath(); g.moveTo(x - 10 * sc, y0 - h * 0.92); g.quadraticCurveTo(x + 14 * sc, y0 - h * 1.12, x + 40 * sc, y0 - h * 0.86); g.fillStyle = '#c87888'; g.fill(); g.lineWidth = 4; g.stroke();
-      g.beginPath(); g.moveTo(x - 140 * sc, y0 - 4); g.bezierCurveTo(x - 90 * sc, y0 - h * 0.7, x + 40 * sc, y0 - h * 0.8, x + 130 * sc, y0 - 4); g.lineWidth = 6 * sc; g.strokeStyle = 'rgba(255,220,225,0.35)'; g.stroke();
-      g.restore(); rings(g, x, y0, 140 * sc, t, 0.4, '230,200,205'); }
+    const DOL = [[1.0, 0.02], [0.74, -0.02], [0.64, -0.09], [0.52, -0.16], [0.34, -0.18], [0.05, -0.17], [-0.12, -0.21], [-0.38, -0.14], [-0.72, -0.06], [-0.86, -0.03],
+      [-0.86, 0.03], [-0.62, 0.09], [-0.15, 0.19], [0.3, 0.16], [0.56, 0.08], [0.74, 0.04]];
+    const dolphin = (q, x, y, ang, L) => { q.save(); q.translate(x, y); q.rotate(ang); const U = pts => pts.map(([a, b]) => [a * L, b * L]);
+      blob(q, U([[-0.82, 0], [-0.98, -0.19], [-1.07, -0.16], [-0.96, 0], [-1.07, 0.16], [-0.98, 0.19]]), { fill: '#c87888', shade: '#a85e6e', lw: 5, seed: 31 });  // tail flukes
+      blob(q, U(DOL), { fill: '#e094a2', shade: '#b86e7e', dy: 0.06 * L, lw: 5, seed: 32 });
+      blob(q, U([[0.3, 0.13], [0.1, 0.36], [0.02, 0.33], [0.16, 0.12]]), { fill: '#c87888', shade: '#a85e6e', lw: 4, seed: 33 });                                 // flipper
+      line(q, U([[0.72, 0.03], [0.9, 0.025]]), 3, rgba(OL, 0.7), false); ellipse(q, 0.5 * L, -0.06 * L, 0.025 * L, 0.025 * L, OL);                                // mouth line, eye
+      line(q, U([[-0.5, -0.06], [0.4, -0.12]]), 0.05 * L, 'rgba(255,225,230,0.35)'); q.restore(); };
+    const splash = (x, y, sc, k) => { if (k <= 0 || k >= 1) return; const r = rng(Math.round(x)); for (let i = 0; i < 16; i++) { const a = -Math.PI * (0.15 + 0.7 * r()), v = (180 + 260 * r()) * sc, gy = 900 * sc;
+      const dx = Math.cos(a) * v * k, dy = Math.sin(a) * v * k + 0.5 * gy * k * k; if (dy < 0) ellipse(g, x + dx, y + dy, 7 * sc, 9 * sc, `rgba(235,225,228,${0.8 * (1 - k)})`); }
+      ellipse(g, x, y, 90 * sc * (0.5 + k), 14 * sc * (0.5 + k), null, 3, `rgba(235,225,228,${0.6 * (1 - k)})`); };
+    for (const [x0, y0, t0, sc, dur] of [[180, 1240, 19.55, 1.15, 1.35], [40, 820, 19.9, 0.6, 1.15]]) { const D = 560 * sc, H = 330 * sc, Ld = 210 * sc;
+      const k = seg(t, t0, t0 + dur);
+      splash(x0 + 0.04 * D, y0, sc, seg(t, t0 + dur * 0.03, t0 + dur * 0.03 + 0.8)); splash(x0 + 0.96 * D, y0, sc, seg(t, t0 + dur * 0.92, t0 + dur * 0.92 + 0.8));
+      rings(g, x0 + 0.96 * D, y0, 150 * sc, t, 0.4, '230,200,205'); if (k <= 0 || k >= 1) continue;
+      const x = x0 + k * D, y = y0 - 4 * H * k * (1 - k), ang = Math.atan2(-4 * H * (1 - 2 * k), D);
+      reflect(g, y0, q => dolphin(q, x, y, ang, Ld), { ripple: 1 });
+      g.save(); g.beginPath(); g.rect(-500, -500, 2100, y0 + 500); g.clip(); dolphin(g, x, y, ang, Ld); g.restore();
+      for (let i = 0; i < 5; i++) { const dk = k - i * 0.03; if (dk < 0.1 || dk > 0.9) continue; const dx = x0 + dk * D - Math.cos(ang) * Ld * 0.9, dy = y0 - 4 * H * dk * (1 - dk) + 30 + i * 25; ellipse(g, dx, dy, 6, 9, 'rgba(235,225,228,0.6)'); } }
     vignette(g, 0.7); };
   // 21.3 people who fall asleep: a sleeper's hand hangs over the side, fingertips in the black water... it slips a little deeper
   P.sleeper = (g, t, l, p) => { cam2(g, p, [540, 900, 1.0], [540, 960, 1.08]); fillAll(g, '#0a1612'); vgrad(g, -400, 2300, [[0, '#2a3a30'], [0.4, '#0e1c18'], [1, '#020605']]);
     for (let i = 0; i < 6; i++) { g.save(); g.globalAlpha = 0.07; g.beginPath(); g.moveTo(200 + i * 140, -400); g.lineTo(260 + i * 140, -400); g.lineTo(380 + i * 170, 1800); g.lineTo(300 + i * 170, 1800); g.closePath(); g.fillStyle = '#d8e8d0'; g.fill(); g.restore(); }
     for (let i = 0; i < 12; i++) line(g, [[-200 + ((i * 140 + t * 30) % 1500), 40 + Math.sin(t * 2 + i) * 8], [-60 + ((i * 140 + t * 30) % 1500), 40 + Math.sin(t * 2 + i + 1) * 8]], 3, 'rgba(220,235,220,0.35)', false);
-    const sink = seg(t, 21.3, 26.4), y = lerp(760, 1180, sink);
-    under(g, q => { q.globalAlpha = 0.85 - 0.5 * sink; bust(q, 540, y, 150, { who: 'ethan', expr: 'calm', ex: { eye: 'closed', mouth: 'line' }, body: false, rot: 0.15 + 0.05 * Math.sin(t * 0.7) }); }, { ripple: 1.2, blur: 1.5 + 2 * sink });
+    const sink = seg(t, 21.3, 26.4), y = lerp(420, 760, sink);
+    const dr = Math.sin(t * 0.9), fl = Math.sin(t * 0.7 + 1);
+    under(g, q => { q.globalAlpha = 0.9 - 0.5 * sink; q.save(); q.translate(540, y + 300); q.rotate(0.22 + 0.05 * fl); q.translate(-540, -(y + 300));
+      figure0(q, 540, y, 78, { who: 'ethan', full: true, still: true, expr: 'calm', ex: { eye: 'closed', mouth: 'line' }, headTilt: -0.25,
+        arms: { l: [-2.9 - 0.2 * dr, -0.6 + 0.3 * dr], r: [2.8 + 0.2 * fl, 0.1 - 0.3 * fl] }, elbows: { l: [-2.6, 1.0], r: [2.7, 1.4] },
+        legs: { l: [-1.2, 11.6 + 0.2 * dr], r: [0.9, 11.0 - 0.2 * fl] }, knee: { l: -0.3, r: 0.5 }, hands: { l: { curl: 0.5 }, r: { curl: 0.5 } } }); q.restore(); }, { ripple: 1.2, blur: 1.5 + 2 * sink });
     for (let i = 0; i < 9; i++) { const ph = (t * 0.5 + i / 9) % 1; ellipse(g, 520 + i * 9 + Math.sin(t * 3 + i) * 10, lerp(y - 140, -100, ph), 5 + i % 3 * 2, 5 + i % 3 * 2, null, 2, `rgba(220,235,225,${0.6 * (1 - ph)})`); }
     vignette(g, 0.8); };
   // 26.4 "Don't sleep. Talk to me. I'll keep you safe." his face close, one eye catching the bulb light
@@ -309,7 +336,7 @@ export function buildStory(stage, B) {
     g.save(); g.translate(0, 1400); g.scale(1, -1); riverSky(g, t, 0, 'dawn'); g.restore(); vgrad(g, 0, 2400, [[0, 'rgba(90,56,26,0.45)'], [1, 'rgba(30,18,8,0.8)']]);
     for (let i = 0; i < 40; i++) { const y = 800 + (i * 37) % 1200, x = ((i * 91 + t * 25) % 1400) - 200; line(g, [[x, y], [x + 80, y]], 2, 'rgba(250,220,180,0.25)', false); }
     const ghost = seg(t, 53.6, 54.6) * (1 - seg(t, 55.4, 55.9));
-    if (ghost > 0) under(g, q => { q.globalAlpha = ghost * 0.8; bust(q, 600, 1350, 190, { who: 'viejo', expr: 'neutral', ex: { eye: 'open' }, look: 0, lookY: 0, body: false }); });
+    if (ghost > 0) under(g, q => { q.globalAlpha = ghost * 0.8; bust(q, 600, 1350, 190, { who: 'viejo', expr: 'neutral', ex: { eye: 'open' }, look: 0, lookY: 0, body: true }); });
     under(g, q => { q.globalAlpha = 0.5; ellipse(q, 470, 1250, 120, 140, '#1a120c'); }, { tint: 'rgba(20,12,4,0.4)' });   // your own dark shape on the water
     blob(g, [[-400, -400], [1500, -400], [1500, 520], [-400, 560]], { fill: '#e2ded2', shade: '#aaa598', dy: -40, lw: 6, smooth: false, seed: 74 }); rect(g, -400, 420, 1900, 30, '#2f6a9a');
     rect(g, -400, -400, 1900, 260, '#6a4a30', 6);                                                                   // the rail under your chest

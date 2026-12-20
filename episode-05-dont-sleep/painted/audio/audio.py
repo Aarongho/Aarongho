@@ -61,7 +61,8 @@ mx.bed(0, D, water, 0.35, 1.0, 2.0); mx.bed(0, 79.0, diesel, 0.5, 1.5, 1.0)
 mx.bed(0, 7.4, birds, 0.12, 1.0, 1.0)
 mx.bed(7.0, 48.4, insects, 0.18, 1.5, 1.5); mx.bed(48.2, 69.8, birds, 0.15, 1.5, 1.0); mx.bed(69.8, 79.0, insects, 0.12, 1.0, 1.0)
 for k in range(6): rope(7.6 + k * 1.6, 0.12, 0.7)                                                         # hammocks swaying
-for c in (19.55, 20.25, 20.85): mx.sfx(c, splash(0.25, 0.8), 1, 0.2); mx.sfx(c + 0.2, breath(False, 0.1, 0.3), 1)   # dolphins blowing
+for c, a in ((19.58, 0.35), (19.93, 0.2), (20.85, 0.5), (21.0, 0.25)): mx.sfx(c, splash(a, 0.8), 1, 0.2)   # dolphins leaping out and diving back in
+mx.sfx(19.75, breath(False, 0.1, 0.3), 1)
 for k in range(5): drip(22.0 + k * 0.8, 0.18)
 mx.sfx(25.3, splash(0.15, 0.6), 1)                                                                         # the hand slips under
 mx.bed(34.3, 36.7, lambda d: rumble(d, 0.5), 0.5, 0.5, 0.5)                                               # the river hums
