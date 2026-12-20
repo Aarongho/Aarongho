@@ -177,6 +177,38 @@ export function buildStory(stage, B) {
     const br = Math.sin(t * 1.7 + x) * 0.012 * s; g.save(); g.translate(0, br); if (o.rot) { g.translate(x, y); g.rotate(o.rot); g.translate(-x, -y); }
     person(g, x, y, s, { ...o, ex, t }); g.restore(); }
 
+  // ---------------------------------------------------------------- hammocks from above: how people really lie in them
+  // seen from overhead the hammock is a long cloth cocoon; you lie on your back under a blanket, only the face shows, the cloth edges rise around it
+  function hammockTop(g, cx, cy, L, W, col, stripe, t, o = {}) { const sw = Math.sin(t * 0.8 + cx * 0.01) * 6 * (o.swing ?? 1);
+    g.save(); g.translate(cx + sw, cy); g.rotate(o.rot || 0);
+    for (const sd of [-1, 1]) for (let k = -2; k <= 2; k++) line(g, [[k * 5, sd * L / 2], [k * 14, sd * (L / 2 + 500)]], 2, '#c9b890', false);
+    const shape = (w, l, y0 = 0) => { g.moveTo(0, y0 - l / 2); g.bezierCurveTo(w * 0.62, y0 - l * 0.36, w * 0.62, y0 + l * 0.36, 0, y0 + l / 2); g.bezierCurveTo(-w * 0.62, y0 + l * 0.36, -w * 0.62, y0 - l * 0.36, 0, y0 - l / 2); };
+    g.beginPath(); shape(W, L); g.fillStyle = mix(col, '#000000', 0.5); g.fill();
+    ellipse(g, 0, -L * 0.25 - 30, W * 0.3, 70, '#8a8270', 4);                                   // a rolled jacket as a pillow
+    if (o.head) o.head(g, 0, -L * 0.25);
+    if (o.blanket) { const y0 = -L * 0.25 + 95; g.beginPath(); g.moveTo(-W * 0.3, y0 + 20); g.quadraticCurveTo(0, y0 - 10, W * 0.3, y0 + 20); g.quadraticCurveTo(W * 0.34, L * 0.15, 0, L * 0.36); g.quadraticCurveTo(-W * 0.34, L * 0.15, -W * 0.3, y0 + 20); g.closePath();
+      g.fillStyle = o.blanket; g.fill(); g.lineWidth = 4; g.strokeStyle = rgba(OL, 0.7); g.stroke();
+      for (let i = 0; i < 4; i++) line(g, [[-W * 0.18 + i * 30, y0 + 60 + i * 30], [-W * 0.1 + i * 26, y0 + 260 + i * 40]], 3, 'rgba(0,0,0,0.15)', true); }
+    g.beginPath(); shape(W, L); shape(W * 0.66, L * 0.86); g.fillStyle = col; g.fill('evenodd'); g.lineWidth = 5; g.strokeStyle = OL; g.stroke();
+    g.save(); g.beginPath(); shape(W, L); shape(W * 0.66, L * 0.86); g.clip('evenodd'); for (const k of [0.9, 0.8]) { g.beginPath(); shape(W * k, L * (0.93 + (k - 0.8) * 0.6)); g.lineWidth = 7; g.strokeStyle = stripe; g.stroke(); } g.restore();
+    g.restore(); }
+  // the night deck from above: river and railing on the left, the old man's hammock by the rail, yours next to it
+  const LAY = { him: [360, 990], me: [760, 990], L: 1300, W: 370, fs: 64 };
+  function topDeck(g, t, mode, o = {}) { const night = mode === 'night';
+    fillAll(g, night ? '#1a130c' : '#6a4e36'); for (let x = 130; x < 1600; x += 64) line(g, [[x, -800], [x, 2800]], 3, 'rgba(0,0,0,0.35)', false);
+    g.save(); g.beginPath(); g.rect(-900, -800, 1010, 3600); g.clip(); fillAll(g, night ? '#050b0d' : '#7a5a40');
+    for (let i = 0; i < 70; i++) { const y = ((i * 97 + t * 140) % 3600) - 800, x = -400 + (i * 53) % 500; line(g, [[x, y], [x + 4, y + 60]], 3, night ? 'rgba(150,170,170,0.25)' : 'rgba(250,220,180,0.3)', false); } g.restore();
+    rect(g, 104, -800, 18, 3600, night ? '#2a1e14' : '#6a4a30', 3); for (let y = -780; y < 2800; y += 150) rect(g, 98, y, 30, 30, night ? '#2a1e14' : '#6a4a30', 3);
+    if (night) glow(g, o.bulbX ?? 560, o.bulbY ?? 420, 900, WARM, 0.25);
+    const head = (who, opt) => (q, x, y) => bust(q, x, y, LAY.fs, { who, body: false, ...opt });
+    if (o.oldGone) rolledTop(g, LAY.him[0], LAY.him[1], t);
+    else hammockTop(g, LAY.him[0] + (o.himX || 0), LAY.him[1], LAY.L, LAY.W, '#8a4a4a', '#d8c49a', t, { blanket: '#4a5040', rot: o.himRot || 0, head: head('viejo', { expr: 'neutral', ...(o.him || {}) }) });
+    hammockTop(g, LAY.me[0] + (o.meX || 0), LAY.me[1], LAY.L, LAY.W, '#3f6aa8', '#e2b23a', t, { blanket: '#b8a68a', rot: o.meRot || 0, head: head(o.meWho || 'you', { expr: 'neutral', ...(o.me || {}) }) });
+    if (night) { const gr = g.createRadialGradient(o.bulbX ?? 560, o.bulbY ?? 420, 200, o.bulbX ?? 560, o.bulbY ?? 420, 1300); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(2,3,5,0.75)'); g.fillStyle = gr; g.fillRect(-900, -900, 2900, 3800); } }
+  function rolledTop(g, cx, cy, t) { for (const sd of [-1, 1]) line(g, [[0 + cx, cy + sd * 600], [cx, cy + sd * 1100]], 3, '#a89a78', false);
+    blob(g, [[cx - 40, cy - 620], [cx + 40, cy - 620], [cx + 46, cy + 620], [cx - 46, cy + 620]], { fill: '#8a7e64', shade: '#6a6050', lw: 5, smooth: false, seed: 61 });
+    for (const u of [-0.3, 0.3]) rect(g, cx - 50, cy + u * 1200, 100, 18, '#c9b890', 3); }
+
   // ================================================================ shots
   const P = {};
   // 0.0 the slow riverboat on the Amazon at dusk, hammocks of every colour on both decks
@@ -189,26 +221,15 @@ export function buildStory(stage, B) {
   P.lineup = (g, t, l, p) => { cam2(g, p, [440, 980, 1.06], [620, 980, 1.1]); deckSet(g, t, 'dusk', { bulb: false, beam: 180, posts: [-260, 560, 1380] });
     const rows = [[760, 0.6, 3], [960, 0.8, 1], [1230, 1.0, 5]];
     for (const [y, k, c0] of rows) for (let i = -1; i < 4; i++) { const x1 = -100 + i * 470 * k + (c0 % 2) * 120, x2 = x1 + 420 * k, who = ['crew', 'mae', 'ethan', 'lottie', 'leo'][(i + c0 + 5) % 5];
-      hammock(g, x1, y, x2, y, 70 * k, HCOL[(i + c0 + 8) % 8], t + i, { depth: 60 * k, swing: 5, hooks: [[x1 - 40, 180], [x2 + 40, 180]], inside: (i + c0) % 3 ? lying(who, x1 + 70 * k, y + 70 * k, 34 * k, { expr: (i + c0) % 2 ? 'calm' : 'neutral', look: 0.3 }) : null }); }
+      hammock(g, x1, y, x2, y, 70 * k, HCOL[(i + c0 + 8) % 8], t + i, { swing: 5, hooks: [[x1 - 40, 180], [x2 + 40, 180]], depth: (i + c0) % 3 ? 90 * k : 60 * k }); }
     glow(g, 540, 400, 900, WARM, 0.15); vignette(g, 0.55); };
   // 7.2 second night: two hammocks by the railing. Yours in front; the old man's between you and the black river.
-  P.night = (g, t, l, p) => { cam2(g, p, [430, 1320, 1.3], [460, 1290, 1.4]); deckSet(g, t, 'night', { bulbX: 900 });
-    hammock(g, 160, 1080, 860, 1100, 110, '#8a4a4a', t, { depth: 70, swing: 3, stripe: '#d8c49a', hooks: [[100, 230], [940, 230]], inside: lying('viejo', 240, 1170, 42, { expr: 'neutral', ex: { eye: 'half' }, look: 0.6, shade: -1 }) });
-    dim(g, 0.18);
-    hammock(g, 60, 1420, 1020, 1440, 170, '#3f6aa8', t, { depth: 110, stripe: '#e2b23a', hooks: [[0, 230], [1100, 230]], inside: lying('you', 190, 1560, 70, { expr: 'neutral', look: -0.4, lookY: -0.3 }) });
-    vignette(g, 0.75); };
+  P.night = (g, t, l, p) => { cam2(g, p, [560, 960, 1.0], [560, 940, 1.08]); topDeck(g, t, 'night', { him: { ex: { eye: 'half' }, look: 0.4, chat: t > 9.6 }, me: { look: -0.6 } }); vignette(g, 0.7); };
   // 10.9 the old man starts telling stories: half his face in the bulb light, lips barely moving
-  P.stories = (g, t, l, p) => { cam2(g, p, [540, 960, 1.04], [540, 940, 1.12]); deckSet(g, t, 'night', { bulbX: 1000 }); dim(g, 0.35);
-    hammock(g, -300, 1040, 1300, 1060, 200, '#8a4a4a', t, { depth: 300, swing: 3, stripe: '#d8c49a', hooks: [[-300, -300], [1300, -300]], inside: (q) => bust(q, 520, 1020, 230, { who: 'viejo', expr: 'neutral', ex: { eye: 'half', mouth: 'line' }, chat: true, look: 0.5, shade: -1, rot: -0.12 }) });
-    g.save(); g.globalCompositeOperation = 'multiply'; const gr = g.createLinearGradient(200, 0, 900, 0); gr.addColorStop(0, '#0a0c10'); gr.addColorStop(1, '#ffffff'); g.fillStyle = gr; g.fillRect(-500, -500, 2100, 2900); g.restore();
-    glow(g, 1000, 300, 700, WARM, 0.12); vignette(g, 0.8); };
+  P.stories = (g, t, l, p) => { cam2(g, p, [360, 700, 3.1], [360, 690, 3.22]); topDeck(g, t, 'night', { him: { ex: { eye: 'half' }, look: 0.5, chat: true, shade: -1 }, me: { look: -0.6 } }); vignette(g, 0.8); };
   // 13.0 he speaks so softly you lean toward the railing: you rise on an elbow, turned toward his dark side
-  P.lean = (g, t, l, p) => { cam2(g, p, [600, 1000, 1.0], [520, 980, 1.1]); deckSet(g, t, 'night', { bulbX: 980 }); dim(g, 0.2);
-    const k = ease.io(seg(t, 13.4, 14.6));
-    hammock(g, -120, 1080, 520, 1100, 90, '#8a4a4a', t, { depth: 60, swing: 3, stripe: '#d8c49a', hooks: [[-160, 230], [560, 230]], inside: lying('viejo', -40, 1160, 40, { expr: 'neutral', ex: { eye: 'half' }, chat: true, look: 0.6, shade: -1 }) });
-    dim(g, 0.25);
-    hammock(g, 200, 1500, 1500, 1520, 140, '#3f6aa8', t, { depth: 300, swing: 2, stripe: '#e2b23a', hooks: [[100, 230], [1600, 230]], inside: (q) => bust(q, lerp(700, 560, k), lerp(1460, 1330, k), 150, { who: 'you', expr: 'neutral', ex: { eye: 'open' }, look: -0.9, lookY: 0.2, rot: lerp(-0.5, -0.25, k) }) });
-    vignette(g, 0.75); };
+  P.lean = (g, t, l, p) => { cam2(g, p, [580, 760, 1.7], [550, 740, 1.8]); const k = ease.io(seg(t, 13.4, 14.8));
+    topDeck(g, t, 'night', { him: { ex: { eye: 'half' }, look: 0.5, chat: true, shade: -1 }, me: { look: -0.9, lookY: lerp(0, 0.2, k) }, meX: -50 * k, meRot: 0.06 * k }); vignette(g, 0.75); };
   // 17.4 the river at night: black water sliding past, the moon broken up in it
   P.river = (g, t, l, p) => { cam2(g, p, [540, 900, 1.0], [600, 900, 1.06]); const HY = 560, sky = q => riverSky(q, t, HY, 'night');
     sky(g); jungle(g, HY, '#020605', 3, 0.9); river(g, t, HY, sky, { night: true }); reflect(g, HY, q => jungle(q, HY, '#020605', 3, 0.9));
@@ -225,23 +246,17 @@ export function buildStory(stage, B) {
       g.restore(); rings(g, x, y0, 140 * sc, t, 0.4, '230,200,205'); }
     vignette(g, 0.7); };
   // 21.3 people who fall asleep: a sleeper's hand hangs over the side, fingertips in the black water... it slips a little deeper
-  P.sleeper = (g, t, l, p) => { cam2(g, p, [540, 960, 1.0], [540, 1020, 1.08]); fillAll(g, '#020405');
-    const HY = 1100; g.save(); g.beginPath(); g.rect(-500, HY, 2100, 2000); g.clip(); vgrad(g, HY, 2200, [[0, '#0a1416'], [1, '#020405']]);
-    for (let i = 0; i < 20; i++) { const y = HY + 20 + i * i * 3; line(g, [[-200 + (i * 73 + t * 20) % 400, y], [300 + (i * 73 + t * 20) % 400, y]], 2, 'rgba(150,170,170,0.18)', false); } g.restore();
-    g.beginPath(); g.moveTo(-300, -400); g.lineTo(1400, -400); g.lineTo(1400, 260); g.quadraticCurveTo(540, 560, -300, 260); g.closePath(); g.fillStyle = '#5a2e2e'; g.fill(); g.lineWidth = 6; g.strokeStyle = OL; g.stroke(); // the hammock above, from below
-    const dip = ease.io(seg(t, 22.0, 25.5)), hy = lerp(980, 1080, dip);
-    reflect(g, HY, q => hand(q, 560, hy, 70, Math.PI, { who: 'kid3', sleeveCol: '#5a5a62' }), { tint: 'rgba(4,10,12,0.55)' });
-    g.save(); g.beginPath(); g.rect(-500, -500, 2100, HY + 500); g.clip(); blob(g, [[520, 380], [604, 380], [600, hy - 150], [522, hy - 150]], { fill: '#5a5a62', shade: '#3a3a42', lw: 5, smooth: false, seed: 12 }); hand(g, 560, hy, 70, Math.PI, { who: 'kid3', sleeveCol: '#5a5a62' }); g.restore();
-    rings(g, 560, HY, 90, t, 0.45); glow(g, 900, 300, 600, '#dfe8d8', 0.08); vignette(g, 0.8); };
+  P.sleeper = (g, t, l, p) => { cam2(g, p, [540, 900, 1.0], [540, 960, 1.08]); fillAll(g, '#0a1612'); vgrad(g, -400, 2300, [[0, '#2a3a30'], [0.4, '#0e1c18'], [1, '#020605']]);
+    for (let i = 0; i < 6; i++) { g.save(); g.globalAlpha = 0.07; g.beginPath(); g.moveTo(200 + i * 140, -400); g.lineTo(260 + i * 140, -400); g.lineTo(380 + i * 170, 1800); g.lineTo(300 + i * 170, 1800); g.closePath(); g.fillStyle = '#d8e8d0'; g.fill(); g.restore(); }
+    for (let i = 0; i < 12; i++) line(g, [[-200 + ((i * 140 + t * 30) % 1500), 40 + Math.sin(t * 2 + i) * 8], [-60 + ((i * 140 + t * 30) % 1500), 40 + Math.sin(t * 2 + i + 1) * 8]], 3, 'rgba(220,235,220,0.35)', false);
+    const sink = seg(t, 21.3, 26.4), y = lerp(760, 1180, sink);
+    under(g, q => { q.globalAlpha = 0.85 - 0.5 * sink; bust(q, 540, y, 150, { who: 'ethan', expr: 'calm', ex: { eye: 'closed', mouth: 'line' }, body: false, rot: 0.15 + 0.05 * Math.sin(t * 0.7) }); }, { ripple: 1.2, blur: 1.5 + 2 * sink });
+    for (let i = 0; i < 9; i++) { const ph = (t * 0.5 + i / 9) % 1; ellipse(g, 520 + i * 9 + Math.sin(t * 3 + i) * 10, lerp(y - 140, -100, ph), 5 + i % 3 * 2, 5 + i % 3 * 2, null, 2, `rgba(220,235,225,${0.6 * (1 - ph)})`); }
+    vignette(g, 0.8); };
   // 26.4 "Don't sleep. Talk to me. I'll keep you safe." his face close, one eye catching the bulb light
-  P.dontSleep = (g, t, l, p) => { cam2(g, p, [540, 960, 1.08], [540, 940, 1.18]); fillAll(g, '#050607'); glow(g, 900, 200, 900, WARM, 0.18);
-    hammock(g, -400, 1200, 1500, 1220, 260, '#8a4a4a', t, { depth: 420, swing: 2, stripe: '#d8c49a', hooks: [[-400, -400], [1500, -400]], inside: (q) => bust(q, 540, 960, 280, { who: 'viejo', expr: 'neutral', ex: { eye: 'open', iris: 0.6 }, say: [27.0, 31.2], restMouth: 'line', look: 0.15, shade: -1, rot: -0.08 }) });
-    g.save(); g.globalCompositeOperation = 'multiply'; const gr = g.createRadialGradient(700, 760, 120, 600, 900, 900); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#0a0b0e'); g.fillStyle = gr; g.fillRect(-500, -500, 2100, 2900); g.restore();
-    vignette(g, 0.85); };
+  P.dontSleep = (g, t, l, p) => { cam2(g, p, [370, 690, 3.4], [370, 680, 3.52]); topDeck(g, t, 'night', { him: { ex: { eye: 'open', iris: 0.6 }, say: [27.0, 31.2], restMouth: 'line', look: 0.8, shade: -1 }, me: { look: -0.6 } }); vignette(g, 0.85); };
   // 31.7 so you talk, all night: you on your side in the hammock, chatting, half smiling, eyes heavy
-  P.talk = (g, t, l, p) => { cam2(g, p, [540, 960, 1.04], [560, 940, 1.1]); deckSet(g, t, 'night', { bulbX: 160 }); dim(g, 0.35);
-    hammock(g, -400, 1260, 1500, 1280, 220, '#3f6aa8', t, { depth: 420, swing: 3, stripe: '#e2b23a', hooks: [[-400, -400], [1500, -400]], inside: (q) => bust(q, 520, 1080, 240, { who: 'you', expr: 'smile', ex: { eye: t > 33.4 ? 'half' : 'open' }, chat: true, look: -0.7, lookY: -0.1, rot: -0.3 }) });
-    vignette(g, 0.75); };
+  P.talk = (g, t, l, p) => { cam2(g, p, [750, 700, 3.1], [750, 690, 3.22]); topDeck(g, t, 'night', { him: { ex: { eye: 'half' }, look: 0.6, shade: -1 }, me: { expr: 'smile', ex: { eye: t > 33.4 ? 'half' : 'open' }, chat: true, look: -0.8 } }); vignette(g, 0.8); };
   // 34.3 the river hums below you: low under the hull, the wake rolling, the engine shaking the water
   P.hums = (g, t, l, p) => { cam2(g, p, [540, 1000, 1.0], [480, 1000, 1.06]); fillAll(g, '#030506'); const HY = 1150;
     g.save(); g.beginPath(); g.rect(-500, HY, 2100, 2000); g.clip(); vgrad(g, HY, 2200, [[0, '#0c1618'], [1, '#020405']]); g.restore();
@@ -251,58 +266,56 @@ export function buildStory(stage, B) {
     for (let i = 0; i < 26; i++) { const ph = (t * 0.9 + i * 0.137) % 1, x = 1300 - ph * 1900, y = HY + 10 + (i % 5) * 26 + Math.sin(t * 9 + i) * 3; line(g, [[x, y], [x + 120, y]], 3, `rgba(200,210,210,${0.35 * Math.sin(ph * Math.PI)})`, false); }
     vignette(g, 0.75); };
   // 36.6 his voice: warm, close, patient. Over your shoulder: you lie still; behind you, in the dark, his face is right at your ear.
-  P.voice = (g, t, l, p) => { cam2(g, p, [560, 960, 1.04], [540, 940, 1.14]); fillAll(g, '#040506'); glow(g, 300, 300, 700, WARM, 0.15);
-    const lean = ease.io(seg(t, 37.0, 39.8));
-    g.save(); g.globalAlpha = 0.9; bust(g, lerp(820, 740, lean), lerp(700, 760, lean), 200, { who: 'viejo', expr: 'neutral', ex: { eye: 'half' }, chat: true, look: -0.7, lookY: 0.3, shade: -1, rot: -0.35 }); g.restore();
-    dim(g, 0.35);
-    hammock(g, -400, 1300, 1500, 1320, 260, '#3f6aa8', t, { depth: 440, swing: 2, stripe: '#e2b23a', hooks: [[-400, -400], [1500, -400]], inside: (q) => bust(q, 440, 1180, 250, { who: 'you', expr: 'calm', ex: { eye: 'half' }, look: -0.3, rot: -0.3 }) });
-    vignette(g, 0.85); };
+  P.voice = (g, t, l, p) => { cam2(g, p, [580, 720, 2.2], [590, 710, 2.3]); const k = ease.io(seg(t, 36.8, 39.6));
+    topDeck(g, t, 'night', { him: { ex: { eye: 'half' }, look: 0.9, chat: true, shade: -1 }, himX: 80 * k, himRot: -0.06 * k, me: { expr: 'calm', ex: { eye: 'half' }, look: -0.3 } }); vignette(g, 0.85); };
   // 40.4 POV: your eyes keep closing... and every time, from right beside you, he says your name. Your eyes snap open.
-  P.doze = (g, t, l, p) => { cam2(g, p, [540, 960, 1.06], [540, 960, 1.12]); deckSet(g, t, 'night', { bulbX: 300, HY: 900, RY: 1300 }); dim(g, 0.3);
-    bust(g, 700, 860, 230, { who: 'viejo', expr: 'neutral', ex: { eye: 'open' }, say: [42.6, 43.65], restMouth: 'line', look: -0.8, shade: -1, rot: -0.2 });
+  P.doze = (g, t, l, p) => { cam2(g, p, [540, 960, 1.04], [540, 960, 1.1]); fillAll(g, '#120c08');
+    for (let y = -400; y < 2400; y += 110) line(g, [[-400, y], [1500, y]], 4, 'rgba(0,0,0,0.5)', false);
+    rect(g, -400, 520, 1900, 90, '#0a0705', 4); line(g, [[540, 610], [540, 820]], 3, '#000', false); glow(g, 540, 840, 700, WARM, 0.3); ellipse(g, 540, 850, 18, 24, '#fff2c8');
+    for (let k = -2; k <= 2; k++) line(g, [[540 + k * 8, 600], [540 + k * 160, 2200]], 3, '#a89a78', false); // the ropes of your own hammock running up to the beam
+    // the cloth of your hammock rising on both sides of your face
+    for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(540 + sd * 1100, -400); g.quadraticCurveTo(540 + sd * 260, 960, 540 + sd * 1100, 2400); g.lineTo(540 + sd * 1400, 2400); g.lineTo(540 + sd * 1400, -400); g.closePath(); g.fillStyle = '#22385a'; g.fill(); g.lineWidth = 6; g.strokeStyle = OL; g.stroke();
+      for (let i = 1; i < 3; i++) { g.beginPath(); g.moveTo(540 + sd * (1100 + i * 60), -400); g.quadraticCurveTo(540 + sd * (260 + i * 60), 960, 540 + sd * (1100 + i * 60), 2400); g.lineWidth = 10; g.strokeStyle = 'rgba(200,160,60,0.5)'; g.stroke(); } }
+    const lean = ease.out(seg(t, 42.2, 42.7));
+    if (lean > 0) bust(g, lerp(-150, 330, lean), 900, 230, { who: 'viejo', expr: 'neutral', ex: { eye: 'open' }, say: [42.6, 43.65], restMouth: 'line', look: 0.5, lookY: 0, shade: -1, rot: 0.35 });
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); const W = g.canvas.width, H = g.canvas.height;
     const lid = t < 42.7 ? 0.85 * Math.pow(Math.max(0, Math.sin((t - 40.4) * 1.5)), 0.6) * seg(t, 40.4, 41.0) + 0.1 * seg(t, 41.6, 42.6) : 0.85 * (1 - seg(t, 42.7, 42.85));
     for (const top of [true, false]) { const h = H * 0.5 * lid; const gr = g.createLinearGradient(0, top ? h - 80 : H - h + 80, 0, top ? h + 20 : H - h - 20); gr.addColorStop(0, '#000'); gr.addColorStop(1, 'rgba(0,0,0,0)');
       g.fillStyle = '#000'; if (top) g.fillRect(0, 0, W, h - 60); else g.fillRect(0, H - h + 60, W, h); g.fillStyle = gr; if (top) g.fillRect(0, h - 80, W, 100); else g.fillRect(0, H - h - 20, W, 100); }
     g.restore(); vignette(g, 0.8); };
   // 44.6 you never told him your name: wide awake now, frozen, eyes sliding toward him; the camera creeps in
-  P.neverTold = (g, t, l, p) => { cam2(g, p, [540, 1000, 1.04], [540, 980, 1.14]); fillAll(g, '#040506'); glow(g, 700, 200, 800, WARM, 0.12);
-    const side = ease.io(seg(t, 45.6, 46.6));
-    hammock(g, -400, 1300, 1500, 1320, 260, '#3f6aa8', t, { depth: 440, swing: 1, stripe: '#e2b23a', hooks: [[-400, -400], [1500, -400]], inside: (q) => bust(q, 540, 1130, 250, { who: 'you', expr: 'terror', ex: { mouth: 'press' }, look: lerp(0, 0.9, side), lookY: 0, rot: -0.15, tremble: 0.2 }) });
+  P.neverTold = (g, t, l, p) => { cam2(g, p, [760, 690, 3.2], [760, 680, 3.32]); const side = ease.io(seg(t, 45.6, 46.6));
+    topDeck(g, t, 'night', { him: { ex: { eye: 'open' }, look: 0.9, shade: -1 }, me: { expr: 'terror', ex: { mouth: 'press' }, look: lerp(0, -0.9, side) } });
     g.fillStyle = `rgba(80,8,14,${0.12 * side})`; g.fillRect(-500, -500, 2100, 2900); vignette(g, 0.9); };
   // 48.2 sunrise: you are bent far over the railing, soaked, on your toes; a crew member grabs your shoulder and hauls you back
-  P.sunrise = (g, t, l, p) => { cam2(g, p, [540, 980, 1.0], [540, 940, 1.06]); const HY = 1560, RY = 880, sky = q => riverSky(q, t, 520, 'dawn');
-    sky(g); jungle(g, 520, '#3a4038', 5, 0.7); rect(g, -400, 520, 2000, 1200, '#b08a78');
-    rect(g, -400, 400, 2000, 60, '#e6e2d6', 4); for (const x of [-60, 1140]) rect(g, x - 20, 440, 40, 600, '#d8d4c6', 4); // the roof edge and posts of the deck
-    vgrad(g, 460, RY + 140, [[0, '#3a2a1c'], [1, '#1a130c']]);
-    const pull = ease.io(seg(t, 50.1, 51.5)), reach = ease.io(seg(t, 49.2, 49.9));
-    // the crew member on the deck behind you
-    bust(g, 820, 620, 110, { who: 'crew', expr: reach > 0.5 ? 'shout' : 'worried', look: -0.6, lookY: 0.4, shade: 1 });
-    const myShoulder = pull < 0.5 ? [470, lerp(880, 840, pull * 2)] : [470, lerp(840, 760, pull * 2 - 1)];
-    arm(g, [720, 740], [lerp(760, myShoulder[0] + 60, reach), lerp(820, myShoulder[1], reach)], 100, 'crew', { curl: 0.7, mirror: -1, hint: [640, 900] });
-    const rail = () => { rect(g, -400, RY, 2000, 22, '#6a4a30', 4); rect(g, -400, RY + 120, 2000, 16, '#6a4a30', 3); for (let x = -380; x < 1500; x += 74) rect(g, x, RY, 12, 140, '#6a4a30', 3); };
-    const hull = () => { rect(g, -400, RY + 140, 2000, HY - RY - 140, '#e2ded2', 4); rect(g, -400, RY + 300, 2000, 24, '#2f6a9a'); rect(g, -400, HY - 30, 2000, 30, '#8a2a22'); };
-    if (pull >= 0.5) { const k = pull * 2 - 1; bust(g, 470, lerp(820, 640, k), 110, { who: 'youwet', expr: 'worried', ex: { eye: 'half' }, look: 0.4, lookY: lerp(0.8, 0.1, k) }); }
-    rail(); hull();
-    g.save(); g.beginPath(); g.rect(-500, HY, 2100, 2000); g.clip(); vgrad(g, HY, 2400, [[0, '#7a5a40'], [1, '#2a1c10']]); g.restore();
-    if (pull < 0.5) { const k = pull * 2, hy = lerp(1010, 860, k);
-      blob(g, [[350, 900], [370, 840], [570, 840], [590, 900]], { fill: '#25504c', shade: '#173836', lw: 5, seed: 50 });
-      for (const sd of [-1, 1]) { const hx = 470 + sd * 130, hy2 = lerp(1300, 1000, k); blob(g, [[470 + sd * 90, 860], [470 + sd * 150, 870], [hx + sd * 20, hy2 - 40], [hx - sd * 30, hy2 - 40]], { fill: '#25504c', shade: '#173836', lw: 5, seed: 51 + sd }); hand(g, hx, hy2, 34, Math.PI + sd * 0.1, { who: 'youwet', sleeve: false }); }
-      bust(g, 470, hy, 95, { who: 'youwet', expr: 'neutral', ex: { eye: 'half' }, look: 0, lookY: 0.9, body: false }); }
-    reflect(g, HY, q => { q.fillStyle = '#e2ded2'; q.fillRect(-400, RY + 140, 2000, HY - RY - 140); }, { tint: 'rgba(40,26,12,0.5)' });
-    vignette(g, 0.55); };
+  P.sunrise = (g, t, l, p) => { const pull = ease.io(seg(t, 50.2, 50.9)), reach = ease.out(seg(t, 49.2, 49.7));
+    cam2(g, p, [540, 980, 1.0], [540, 960, 1.05]); if (t > 50.2 && t < 51.0) shake(g, t, 10 * (1 - seg(t, 50.2, 51.0)));
+    const HY = 360, sky = q => riverSky(q, t, HY, 'dawn'); sky(g); jungle(g, HY, '#3a4038', 5, 0.6); river(g, t, HY, sky); reflect(g, HY, q => jungle(q, HY, '#3a4038', 5, 0.6));
+    rect(g, -400, 1180, 2000, 34, '#6a4a30', 4);                                                            // the top rail, right in front of you
+    const sy = lerp(1330, 1250, pull), hy = lerp(1230, 1080, pull);                                          // shoulders and head come up and back when he pulls
+    blob(g, [[475, sy + 20], [605, sy + 20], [595, hy + 90], [485, hy + 90]], { fill: '#cfa587', shade: '#a07a5e', lw: 4, smooth: false, seed: 72 }); // neck
+    for (const sd of [-1, 1]) { ellipse(g, 540 + sd * 148, hy + 30, 26, 44, '#cfa587', 4); ellipse(g, 540 + sd * 150, hy + 30, 12, 24, '#a07a5e'); }
+    ellipse(g, 540, hy, 150, 170, '#2a1d14', 6); const cr = [552, hy - 40 + pull * 30];
+    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; line(g, [cr, [cr[0] + Math.cos(a) * 130, cr[1] + Math.sin(a) * 150]], 2, 'rgba(10,6,4,0.3)', true); }
+    for (let i = 0; i < 6; i++) line(g, [[450 + i * 36, hy + 120], [446 + i * 36, hy + 190]], 4, '#170f0a', false);
+    blob(g, [[100, 2100], [120, sy + 120], [330, sy], [750, sy], [960, sy + 120], [980, 2100]], { fill: '#25504c', shade: '#173836', dx: 30, seed: 71 });
+    for (let i = 0; i < 6; i++) line(g, [[300 + i * 90, sy + 60], [320 + i * 80, 2000]], 3, 'rgba(10,30,28,0.6)', false); // the soaked shirt sticking in folds
+    if (reach > 0) { const hx = lerp(1300, 860, reach), hy2 = lerp(700, sy + 40, reach);
+      blob(g, [[1500, 200], [1700, 400], [hx + 60, hy2 + 20], [hx - 20, hy2 - 80]], { fill: '#2f4466', shade: '#1f2e47', lw: 5, seed: 73 });
+      hand(g, hx, hy2, 80, -2.3, { who: 'crew', sleeve: false }); }
+    vignette(g, 0.6); };
   // 52.4 from the river side: you hang over the rail, face a hand's width above the water, hair dripping, eyes glazed; in the water, your face... and not only yours
-  P.leaning = (g, t, l, p) => { cam2(g, p, [540, 900, 1.0], [540, 960, 1.1]); const HY = 1250; fillAll(g, '#c78a7a'); riverSky(g, t, 2400, 'dawn');
-    rect(g, -400, 150, 2000, 20, '#6a4a30'); for (let x = -380; x < 1500; x += 74) rect(g, x, 150, 12, 150, '#6a4a30'); rect(g, -400, 290, 2000, 16, '#6a4a30');
-    g.save(); g.beginPath(); g.rect(-500, HY, 2100, 2000); g.clip(); vgrad(g, HY, 2300, [[0, '#6a4a34'], [1, '#2a1c10']]); g.restore();
-    const face = (q) => { blob(q, [[300, 360], [330, 250], [750, 250], [780, 360]], { fill: '#25504c', shade: '#173836', lw: 5, seed: 50 });
-      for (const sd of [-1, 1]) { blob(q, [[540 + sd * 210, 290], [540 + sd * 290, 300], [540 + sd * 270, 820], [540 + sd * 200, 810]], { fill: '#25504c', shade: '#173836', lw: 5, seed: 51 + sd }); hand(q, 540 + sd * 236, 860, 46, Math.PI + sd * 0.1, { who: 'youwet', sleeve: false }); }
-      bust(q, 540, 520, 170, { who: 'youwet', expr: 'neutral', ex: { eye: 'half', mouth: 'line' }, look: 0, lookY: 0.9, body: false, rot: 0.03 }); };
-    rect(g, -400, 300, 2000, HY - 300, '#e2ded2'); rect(g, -400, 560, 2000, 24, '#2f6a9a'); rect(g, -400, HY - 30, 2000, 30, '#8a2a22'); dim(g, 0.15, '60,40,40');
-    reflect(g, HY, face, { tint: 'rgba(40,26,12,0.45)' }); face(g);
+  P.leaning = (g, t, l, p) => { cam2(g, p, [540, 1000, 1.0], [540, 1060, 1.08]); const HY = 760;
+    g.save(); g.translate(0, 1400); g.scale(1, -1); riverSky(g, t, 0, 'dawn'); g.restore(); vgrad(g, 0, 2400, [[0, 'rgba(90,56,26,0.45)'], [1, 'rgba(30,18,8,0.8)']]);
+    for (let i = 0; i < 40; i++) { const y = 800 + (i * 37) % 1200, x = ((i * 91 + t * 25) % 1400) - 200; line(g, [[x, y], [x + 80, y]], 2, 'rgba(250,220,180,0.25)', false); }
     const ghost = seg(t, 53.6, 54.6) * (1 - seg(t, 55.4, 55.9));
-    if (ghost > 0) under(g, q => { q.globalAlpha = ghost * 0.8; bust(q, 760, 1620, 170, { who: 'viejo', expr: 'neutral', ex: { eye: 'open' }, look: -0.6, lookY: -0.6, rot: Math.PI + 0.2, body: false }); });
-    for (let i = 0; i < 6; i++) { const ph = (t * 1.3 + i * 0.37) % 1, x = 470 + i * 28; ellipse(g, x, lerp(700, HY, ph), 5, 9, 'rgba(230,240,250,0.7)'); rings(g, x, HY, 40, t + i, 0.3); }
+    if (ghost > 0) under(g, q => { q.globalAlpha = ghost * 0.8; bust(q, 600, 1350, 190, { who: 'viejo', expr: 'neutral', ex: { eye: 'open' }, look: 0, lookY: 0, body: false }); });
+    under(g, q => { q.globalAlpha = 0.5; ellipse(q, 470, 1250, 120, 140, '#1a120c'); }, { tint: 'rgba(20,12,4,0.4)' });   // your own dark shape on the water
+    blob(g, [[-400, -400], [1500, -400], [1500, 520], [-400, 560]], { fill: '#e2ded2', shade: '#aaa598', dy: -40, lw: 6, smooth: false, seed: 74 }); rect(g, -400, 420, 1900, 30, '#2f6a9a');
+    rect(g, -400, -400, 1900, 260, '#6a4a30', 6);                                                                   // the rail under your chest
+    for (const sd of [-1, 1]) { blob(g, [[540 + sd * 520, -400], [540 + sd * 340, -400], [540 + sd * 220, 760], [540 + sd * 330, 780]], { fill: '#25504c', shade: '#173836', lw: 5, seed: 75 + sd });
+      hand(g, 540 + sd * 270, 840, 70, Math.PI + sd * 0.2, { who: 'youwet', sleeve: false }); }
+    for (let i = 0; i < 7; i++) { const ph = (t * 0.9 + i * 0.37) % 1, x = 430 + i * 32; ellipse(g, x, lerp(-100, 1250, ph), 7 * (1 - ph * 0.6), 11 * (1 - ph * 0.6), 'rgba(230,240,250,0.75)'); if (ph > 0.9) rings(g, x, 1250, 40, t + i, 0.3); }
     vignette(g, 0.65); };
   // 56.2 insert: your feet on the wet planks, on tiptoe; slowly the heels come back down
   P.feet = (g, t, l, p) => { cam2(g, p, [560, 1180, 1.2], [540, 1160, 1.28]); fillAll(g, '#5a4230');
@@ -357,7 +370,9 @@ export function buildStory(stage, B) {
     under(g, q => { bust(q, 540, 1400, 300, { who: 'viejo', expr: 'neutral', ex: { eye: 'void', mouth: 'line' }, look: 0, lookY: -0.4, shade: 1 }); }, { a: 0.95, ripple: 0.8, blur: 1.2, tint: 'rgba(30,6,8,0.45)' });
     glow(g, 540, 1500, 700, '#ff2a1a', 0.18); for (const [x, y] of THUMB_EYES) { glow(g, x, y, 70, '#ff2a1a', 0.55); ellipse(g, x, y, 10, 10, '#ff3a22'); ellipse(g, x - 2, y - 2, 3, 3, '#ffd0c0'); }
     // you, small, in a hammock above the water line, asleep
-    hammock(g, 280, 660, 800, 670, 70, '#3f6aa8', 30, { depth: 70, swing: 0, stripe: '#e2b23a', hooks: [[220, 470], [860, 470]], inside: lying('you', 370, 700, 42, { expr: 'calm' }) });
+    hammock(g, 250, 560, 830, 570, 120, '#3f6aa8', 30, { depth: 140, swing: 0, stripe: '#e2b23a', hooks: [[190, 380], [890, 380]] });
+    blob(g, [[506, 790], [560, 800], [568, 878], [530, 878]], { fill: '#d9ab88', shade: '#ad7f60', lw: 4, seed: 82 });
+    hand(g, 550, 892, 34, Math.PI, { who: 'you', sleeve: false }); // your hand hanging limp out of the hammock, over the water
     vgrad(g, 860, 960, [[0, 'rgba(120,40,40,0.35)'], [1, 'rgba(0,0,0,0)']]); line(g, [[-100, 880], [1200, 880]], 3, 'rgba(240,200,200,0.45)', false);
     for (let i = 0; i < 8; i++) ellipse(g, 200 + i * 100, 900 + (i % 2) * 8, 60, 4, 'rgba(230,200,200,0.25)');
     vignette(g, 0.95, '10,2,4'); };

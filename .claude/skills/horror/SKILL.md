@@ -319,7 +319,15 @@ Start from `hold-your-breath/painted/`: copy the folder to `<episode-slug>/paint
 - **Looking down into water** (POV feet, over-the-shoulder) shows only stars. Fill the frame first, so no grey band shows when the camera moves.
 - **A lagging reflection** is the same pose function called at `t - 1`. Plan the poses as functions of time, so the double can replay them late. For "it stays behind", move the person sideways, so the gap is obvious in 9:16.
 - **Clues by absence.** Once something is wrong, take the reflection away (the run, at the door). Viewers notice it without narration.
-- **Lying people and leaning people** (Ep 5). `figure()` is frontal and `person()` is a bust, so a rotated bust in a hammock reads as a box. In a hammock, show only the head (`body: false`) resting tilted on the cloth edge, with the front lip of the hammock covering the rest. Someone bent far over a railing is unreadable from behind. Film it from the water side instead: head and arms hanging over the rail in front of the hull, and the rescuer behind on the deck.
+- **THE KEY RULE (user, Ep 5): every action must look the way it looks in real life. If it can't be drawn convincingly, don't force it: change the camera angle so it can.** In this order, prefer:
+  1. a POV shot (what the character sees: eyelids closing, looking down over a rail, a face leaning in);
+  2. a close insert of the part that acts (a hand gripping a wet shoulder, feet on tiptoe from the side);
+  3. a top-down shot (people lying down);
+  4. a shot that only implies the action through its result (sound, shake, someone already pulled back).
+  Never draw a frontal bust or figure bent into a pose it can't make.
+- **Lying in a hammock (Ep 5 fix).** Side-on busts with the cloth across the chest looked absurd. Use the overhead view (`hammockTop`): a long cloth cocoon, a rolled jacket as a pillow, a blanket from the chin down, and only the face showing, face up, eyes doing the acting. Close-ups use the same layout with the camera pushed in.
+- **Physics of place.** Hammocks hang on the deck, so a sleeper's hand cannot reach the river. Check where every object really is before you write an action for it.
+- **Being grabbed from behind.** Do a close-up from behind: back of the head with hair, ears and neck, and wet shoulders. The rescuer's hand enters and grips, and a camera jolt shows the pull.
 - **Tiptoe** reads only from the side: rotate the shoe about the toe, and keep the leg vertical down to the moved ankle.
 - **Quiet stingers.** In a soft story, use a low swell plus one glass tone, and keep one hard stinger for the final frame. Each music note gets an echo one second late (theme mirrors the twist).
 

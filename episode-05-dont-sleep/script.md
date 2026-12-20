@@ -21,20 +21,20 @@ Script written by the user (pasted in chat); picture plan by Claude in the "Do N
 |---|---|---|
 | 0.0 | On the slow riverboats of the Amazon | riverboat at dusk sliding across the brown river, reflection, wake |
 | 4.65 | shoulder to shoulder with strangers | pan along rows of colourful hammocks on the deck |
-| 7.2 | your second night, the old man beside you | dip to night; two hammocks by the railing, swinging bulb; title card |
-| 10.9 | starts telling stories | his face half lit by the bulb, lips murmuring |
-| 13.0 | lean toward the railing | you rise and turn toward his dark side |
+| 7.2 | your second night, the old man beside you | dip to night; top-down over the deck: two people asleep in hammocks by the railing, bulb glow; title card |
+| 10.9 | starts telling stories | top-down close on his face in the hammock, lips murmuring |
+| 13.0 | lean toward the railing | top-down: your hammock edges toward the rail side, head turned to him |
 | 17.4 | about the river | black river, the moon broken up in it |
 | 19.4 | the pink dolphins | pink backs roll up and slide under |
-| 21.3 | never feel the water close over them | a sleeper's hand hangs into the water and slips deeper |
-| 26.4 | "Don't sleep. Talk to me. I'll keep you safe." | his face close, one eye in the light, lip sync |
+| 21.3 | never feel the water close over them | underwater: a sleeping face sinks calmly, bubbles, light rays |
+| 26.4 | "Don't sleep. Talk to me. I'll keep you safe." | top-down close on him in the hammock, lip sync |
 | 31.7 | So you talk. All night. | you chatting, eyes getting heavy |
 | 34.3 | The river hums below you | low under the hull, the wake rolling |
-| 36.6 | warm, close, patient | over your shoulder: his face right at your ear |
-| 40.4 | every time you doze off, he says your name | POV eyelids closing; snap open as he says it (43.0) |
+| 36.6 | warm, close, patient | top-down: he shifts closer to your hammock |
+| 40.4 | every time you doze off, he says your name | POV lying in the hammock looking up: cloth, ropes, bulb; eyelids close; he leans in and says it (42.6) |
 | 44.6 | You never told him your name | you frozen, eyes sliding toward him, push in |
-| 48.2 | At sunrise, a crew member grabs your shoulder | from the river: you folded over the rail, the crew hauls you up |
-| 52.4 | leaning far over the railing, shirt soaked | your head and arms hanging over the hull, dripping; **his face under the water** (54) |
+| 48.2 | At sunrise, a crew member grabs your shoulder | close from behind: back of your head, wet shirt; the crew's hand grips the shoulder and pulls you up |
+| 52.4 | leaning far over the railing, shirt soaked | POV down over the rail: wet sleeves, dripping hands, your shadow on the water; **his face under the water** (53.6) |
 | 56.2 | feet barely touching the deck | side view, sneakers on tiptoe, heels come down |
 | 58.7 | "Who were you talking to?" | the crew member, worried, lip sync |
 | 61.9 | You point to the hammock beside yours | you pointing |
