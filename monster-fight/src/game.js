@@ -7,22 +7,23 @@ const CFG = {
   radius: 98,
   cooldown: { synthesis: 30, blastburn: 7, petaldance: 12, solarbeam: 5, protect: 4, hydrocannon: 7 },
   shieldTime: 2.3,
-  weatherEvery: 11,
+  weatherEvery: 11,      // jeda antar cuaca; cuaca dan terrain sendiri aktif 5 giliran
+  terrainEvery: 14,
   megaAt: .5,            // HP di bawah 50% = bisa Mega Evolve (sekali per fight)
   tempo: { H: 1, Z: .65, T: .8 },  // jeda antar jurus, makin kecil makin agresif
 };
 const MOVES = { // mega = versi upgrade setelah Mega Evolve
   protect:      { n: 'Protect',       type: 'Normal', bp: 0,   acc: 1,   mega: {} },            // memantulkan 40 damage
   synthesis:    { n: 'Synthesis',     type: 'Grass',  bp: 0,   acc: 1,   mega: {} },          // + regen, sembuh dari Confused
-  solarbeam:    { n: 'Solar Beam',    type: 'Grass',  bp: 120, acc: 1,   mega: { bp: 150 } },   // 3 laser, charge setengah
+  solarbeam:    { n: 'Solar Beam',    type: 'Grass',  bp: 120, acc: 1,   on: ['rain', .5], mega: { bp: 150 } },   // 3 laser, charge setengah
   petaldance:   { n: 'Petal Dance',   type: 'Grass',  bp: 120, acc: 1,   mega: { bp: 130 } },    // selalu 3x, tanpa Confused
-  dragonclaw:   { n: 'Dragon Claw',   type: 'Dragon', bp: 80,  acc: 1,   mega: { bp: 55, x: 2 } }, // dash 2x
+  dragonclaw:   { n: 'Dragon Claw',   type: 'Dragon', bp: 80,  acc: 1,   phys: true, mega: { bp: 55, x: 2 } }, // dash 2x
   blastburn:    { n: 'Blast Burn',    type: 'Fire',   bp: 150, acc: .9,  mega: { bp: 180 } },   // 8 pilar, recharge setengah
-  airslash:     { n: 'Air Slash',     type: 'Flying', bp: 75,  acc: .95, mega: { bp: 95 } },     // 10 bilah ke segala arah
+  airslash:     { n: 'Air Slash',     type: 'Flying', bp: 75,  acc: .95, fx: { flinch: .3 }, mega: { bp: 95 } },     // 10 bilah ke segala arah
   ancientpower: { n: 'Ancient Power', type: 'Rock',   bp: 60,  acc: 1,   mega: { bp: 96 } },    // 8 meteor, 30% stat naik
-  flashcannon:  { n: 'Flash Cannon',  type: 'Steel',    bp: 80,  acc: 1,  mega: { bp: 60, x: 2 } }, // 2 kilatan, 30% DEF turun
-  aurasphere:   { n: 'Aura Sphere',   type: 'Fighting', bp: 80,  acc: 1,  mega: { bp: 120 } },      // Mega Launcher: +50%, bola lebih besar
-  darkpulse:    { n: 'Dark Pulse',    type: 'Dark',     bp: 80,  acc: 1,  mega: { bp: 120 } },      // Mega Launcher: +50%, 3 tornado
+  flashcannon:  { n: 'Flash Cannon',  type: 'Steel',    bp: 80,  acc: 1,  fx: { down: ['spd', .1] }, mega: { bp: 60, x: 2, fx: { down: ['spd', .3] } } }, // 2 kilatan, 30% DEF turun
+  aurasphere:   { n: 'Aura Sphere',   type: 'Fighting', bp: 80,  acc: true, mega: { bp: 120 } },      // Mega Launcher: +50%, bola lebih besar
+  darkpulse:    { n: 'Dark Pulse',    type: 'Dark',     bp: 80,  acc: 1,  fx: { flinch: .2 }, mega: { bp: 120 } },      // Mega Launcher: +50%, 3 tornado
   hydrocannon:  { n: 'Hydro Cannon',  type: 'Water',    bp: 150, acc: .9, mega: { bp: 180 } },      // 3 meriam, recharge setengah
 };
 /* Roster. Tambah monster baru: isi di sini, di CFG (hp, speed, tempo), di think(), dan gambarnya di build.py. */
@@ -70,7 +71,7 @@ function newGame(seed) {
   for (const k in CTL) Object.assign(CTL[k], { x: 0, y: 0, want: null, mega: false });
   const mk = (side, x, y, a) => { const id = TEAM[side], name = NAMES[id], moves = MON[id].moves; return {
     id, side, name, x, y, vx: Math.cos(a), vy: Math.sin(a), hp: CFG.hp[id], max: CFG.hp[id], shown: CFG.hp[id], moves,
-    move: null, wait: 1, cd: {}, last: '', st: { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 }, poison: 0, ptick: 0, shield: 0, shieldHit: 0, protN: 0, recharge: 0, confuse: 0, flinch: 0,
+    move: null, wait: 1, cd: {}, last: '', st: { atk: 0, def: 0, spa: 0, spd: 0, spe: 0, acc: 0, eva: 0 }, crit: 0, status: null, eot: 0, shield: 0, shieldHit: 0, protN: 0, recharge: 0, confuse: 0, flinch: 0,
     kx: 0, ky: 0, flash: 0, punch: 0, spdMul: 1, dead: false, dealt: 0, mega: false, canMega: false, mt: 0, regen: 0, thorn: 0,
   }; };
   const r = mulberry(seed * 7919 + 13);
@@ -79,7 +80,7 @@ function newGame(seed) {
     a: mk('L', 230, 500, r() * TAU),
     b: mk('R', 770, 500, r() * TAU),
     shots: [], parts: [], texts: [], rings: [], shake: 0, stop: 0, flash: 0, flashCol: '#fff', log: '', logT: 0,
-    weather: 'clear', wt: 8, wIn: 0, winner: null, beat: 0, hold: 0, done: false,
+    weather: 'clear', wt: 8, wIn: 0, terrain: '', tt: 15, tIn: 0, winner: null, beat: 0, hold: 0, done: false,
   };
   G.b.wait = .7;
 }
@@ -93,14 +94,14 @@ function ring(x, y, r0, r1, life, col, w = 14) { G.rings.push({ x, y, r0, r1, li
 function text(x, y, s, col, size = 54) { G.texts.push({ x: clamp(x, 20 + String(s).length * size * .29, S - 20 - String(s).length * size * .29), y: clamp(y, 70, S - 30), s, col, size, t: 0 }); }
 
 /* Stat stage seperti di game aslinya: mulai 0, minimal -6, maksimal +6. +1 = x1.5, +2 = x2, +6 = x4, -1 = x0.67, -6 = x0.25 */
-const STAT = { atk: 'ATK', def: 'DEF', spa: 'SP.ATK', spd: 'SP.DEF', spe: 'SPEED' }, stMul = s => s >= 0 ? (2 + s) / 2 : 2 / (2 - s), up = f => Object.values(f.st).some(v => v > 0);
+const STAT = { atk: 'ATK', def: 'DEF', spa: 'SP.ATK', spd: 'SP.DEF', spe: 'SPEED', acc: 'ACCURACY', eva: 'EVASION' }, stMul = s => s >= 0 ? (2 + s) / 2 : 2 / (2 - s), up = f => Object.values(f.st).some(v => v > 0);
 function boost(f, stat, n, quiet) {
   const was = f.st[stat], now = clamp(was + n, -6, 6); f.st[stat] = now; if (quiet) return now !== was;
   if (now === was) text(f.x, f.y - 130, STAT[stat] + (n > 0 ? ' MAX!' : ' MIN!'), '#d7d2c2', 52);
   else { text(f.x, f.y + (n > 0 ? -130 : 205), STAT[stat] + ' ' + (n > 0 ? '+' : '-') + Math.abs(now - was), n > 0 ? '#ffd34d' : '#8fd0f5', 62); snd(n > 0 ? 'boost' : 'fail'); say(nm(f) + "'s " + STAT[stat] + (n > 0 ? ' rose' : ' fell') + (Math.abs(n) > 1 ? ' sharply!' : '!')); }
   return now !== was;
 }
-function hurt(o, src, bp, type, phys) { // phys: serangan fisik (ATK lawan DEF), selain itu SP.ATK lawan SP.DEF
+function hurt(o, src, bp, type, phys, crit) { // phys: serangan fisik (ATK lawan DEF), selain itu SP.ATK lawan SP.DEF
   if (o.dead || G.phase !== 'fight') return false;
   if (o.shield > 0 && src !== o) {
     o.shieldHit = 1; text(o.x, o.y - 130, 'BLOCKED!', '#bff6ff', 58); snd('block'); G.shake = Math.max(G.shake, 10);
@@ -109,7 +110,9 @@ function hurt(o, src, bp, type, phys) { // phys: serangan fisik (ATK lawan DEF),
     return false;
   }
   const e = eff(type, o); if (e === 0) { text(o.x, o.y - 120, 'NO EFFECT', '#d7d2c2', 52); return false; }
-  const d = Math.max(1, Math.round(bp * e * (.85 + .15 * G.rnd()) * stMul(src.st[phys ? 'atk' : 'spa']) / stMul(o.st[phys ? 'def' : 'spd'])));
+  const A = phys ? 'atk' : 'spa', D = phys ? 'def' : 'spd', K = !!type && G.rnd() < CRIT[clamp(src.crit + (crit || 0), 0, 3)]; let sa = src.st[A], sd = o.st[D]; if (K) { sa = Math.max(0, sa); sd = Math.min(0, sd); } // critical mengabaikan ATK turun dan DEF naik
+  const d = Math.max(1, Math.round(bp * e * (type ? fieldX(type, src, o) : 1) * (K ? 1.5 : 1) * (has(o, 'drowsy') ? 4 / 3 : 1) * (.85 + .15 * G.rnd()) * power(src, A) * stMul(sa) / (power(o, D) * stMul(sd))));
+  if (K) { text(o.x, o.y - 215, 'CRITICAL HIT!', '#ff5a7a', 58); G.shake = Math.max(G.shake, 22); burst(o.x, o.y, 16, 900, { col: '#ffd0da', k: 'spark', size: 26 }); } if (type === 'Fire' && has(o, 'freeze')) o.status = null;
   o.hp = Math.max(0, o.hp - d); o.flash = 1; o.punch = 1; if (src !== o) src.dealt += d;
   if (e > 1) { text(o.x, o.y + 140, 'SUPER EFFECTIVE!', '#ff9a3c', 56); G.shake = Math.max(G.shake, 20); }
   if (e < 1) text(o.x, o.y + 140, 'NOT VERY EFFECTIVE', '#b9cbd6', 42);
@@ -125,7 +128,7 @@ function flinch(o, chance) {
 }
 function ko(o, src) {
   o.dead = true; G.winner = foe(o); G.phase = 'ko'; G.pt = 0; G.stop = 16; G.shake = 45; G.flash = 1; G.flashCol = '#fff';
-  snd('ko'); G.shots = []; G.a.move = G.b.move = null; G.a.shield = G.b.shield = 0; for (const f of [G.a, G.b]) f.recharge = f.flinch = f.confuse = 0;
+  snd('ko'); G.shots = []; G.a.move = G.b.move = null; G.a.shield = G.b.shield = 0; for (const f of [G.a, G.b]) { f.recharge = f.flinch = f.confuse = 0; f.status = null; }
   const col = MON[o.id].ko;
   burst(o.x, o.y, 70, 1100, { col, k: 'shard', size: 30, life: 1.5, g: 500 }); ring(o.x, o.y, 60, 700, .8, '#fff', 26);
   say(nm(o) + ' fainted!');
@@ -170,7 +173,7 @@ const DO = {
       for (const q of m.fan) {
         const an = m.ang + q, ca = Math.cos(an), sa = Math.sin(an), dx = o.x - f.x, dy = o.y - f.y, al = dx * ca + dy * sa, pe = Math.abs(-dx * sa + dy * ca), L = wallDist(f.x, f.y, an);
         burst(f.x + ca * L, f.y + sa * L, 2, 520, { col: '#eaff8a', k: 'glow', size: 20, life: .4 });
-        if (!m.hit && al > 0 && pe < CFG.radius + 30 && m.k > .06) { m.hit = 1; if (hurt(o, f, mv(f, 'solarbeam').bp, MOVES.solarbeam.type)) { o.kx += ca * 900; o.ky += sa * 900; burst(o.x, o.y, 34, 800, { col: '#d8ff62', k: 'spark', size: 24 }); } }
+        if (!m.hit && al > 0 && pe < CFG.radius + 30 && m.k > .06) { m.hit = 1; if (strike(o, f, 'solarbeam')) { o.kx += ca * 900; o.ky += sa * 900; burst(o.x, o.y, 34, 800, { col: '#d8ff62', k: 'spark', size: 24 }); } }
       }
       return m.k >= 1;
     }
@@ -189,10 +192,10 @@ const DO = {
     if (uPrev < .82 && m.u >= .82) {
       ring(f.x, f.y, m.R * .5, Math.min(m.R * 1.05, 1400), .4, '#ffd0e2', 22); snd('petalhit', m.i); G.shake = Math.max(G.shake, 8 + m.i * 10);
       if (m.i === 2) { G.flash = .5; G.flashCol = '#ff9cc6'; }
-      if (Math.hypot(o.x - f.x, o.y - f.y) < m.R + CFG.radius * .45) { if (hurt(o, f, mv(f, 'petaldance').bp, MOVES.petaldance.type)) burst(o.x, o.y, 40, 900, { col: '#ff6fa8', k: 'petal', size: 30, life: .9 }); }
+      if (Math.hypot(o.x - f.x, o.y - f.y) < m.R + CFG.radius * .45) { if (strike(o, f, 'petaldance')) burst(o.x, o.y, 40, 900, { col: '#ff6fa8', k: 'petal', size: 30, life: .9 }); }
       else text(o.x, o.y - 120, 'DODGE!', '#e9f6ff', 50);
     }
-    if (m.u >= du) { m.i++; m.u = 0; if (m.i >= m.n) { if (f.mega) return true; f.confuse = CFG.turn * (2 + (G.rnd() * 3 | 0)); text(f.x, f.y - 130, 'CONFUSED!', '#ffe25e', 60); snd('confuse'); return true; } }
+    if (m.u >= du) { m.i++; m.u = 0; if (m.i >= m.n) { if (f.mega) return true; confuse(f); return true; } }
   },
   dragonclaw(f, o, m) {
     const a = Math.atan2(o.y - f.y, o.x - f.x);
@@ -201,7 +204,7 @@ const DO = {
     m.stage = 'dash'; m.ang += angDiff(m.ang, a) * .3; f.vx = Math.cos(m.ang); f.vy = Math.sin(m.ang); f.spdMul = 4.6;
     part({ x: f.x, y: f.y, k: 'ghost', id: f.id, size: CFG.radius, life: .22 });
     if (Math.hypot(o.x - f.x, o.y - f.y) < CFG.radius * 2 + 14) {
-      snd('claw'); const ok = hurt(o, f, mv(f, 'dragonclaw').bp, MOVES.dragonclaw.type, true); G.shots.push({ k: 'slash', x: o.x, y: o.y, a: m.ang, t: 0, ok });
+      snd('claw'); const ok = strike(o, f, 'dragonclaw'); G.shots.push({ k: 'slash', x: o.x, y: o.y, a: m.ang, t: 0, ok });
       f.kx = -Math.cos(a) * 700; f.ky = -Math.sin(a) * 700; f.vx *= -1; f.vy *= -1; if (ok) { o.kx = Math.cos(a) * 900; o.ky = Math.sin(a) * 900; burst(o.x, o.y, 22, 800, { col: '#8f9aff', k: 'spark', size: 22 }); }
       if (f.mega && !m.twice) { m.twice = 1; m.t = 0; m.s = 0; return false; }
       return true;
@@ -209,7 +212,7 @@ const DO = {
     return m.t > 1.6;
   },
   airslash(f, o, m) {
-    if (m.n === undefined) { m.n = 0; m.grp = { hit: false, miss: G.rnd() > MOVES.airslash.acc, over: 0 }; m.side = G.rnd() < .5 ? -1 : 1; }
+    if (m.n === undefined) { m.n = 0; m.grp = { hit: false, miss: misses(f, o, 'airslash'), over: 0 }; m.side = G.rnd() < .5 ? -1 : 1; }
     f.spdMul = .5;
     const cnt = f.mega ? 10 : 5;
     while (m.n < cnt && m.t > .25 + m.n * (f.mega ? .05 : .1)) {
@@ -224,13 +227,13 @@ const DO = {
     f.spdMul = .35;
     while (m.n < m.cnt && m.t > .75 + m.n * .16) { const r = m.rocks[m.n++]; r.held = false; r.a = Math.atan2(o.y - r.y, o.x - r.x); r.sp = 700; snd('throw'); }
     if (m.t > 1.2 + m.cnt * .16) {
-      if (G.rnd() < (f.mega ? .3 : .1)) { for (const k in f.st) boost(f, k, 1, true); text(f.x, f.y - 130, 'ALL STATS UP!', '#ffd34d', 62); snd('boost'); ring(f.x, f.y, 30, 260, .6, '#ffd34d', 18); say(nm(f) + "'s stats all rose!"); }
+      if (G.rnd() < (f.mega ? .3 : .1)) { for (const k of CORE) boost(f, k, 1, true); text(f.x, f.y - 130, 'ALL STATS UP!', '#ffd34d', 62); snd('boost'); ring(f.x, f.y, 30, 260, .6, '#ffd34d', 18); say(nm(f) + "'s stats all rose!"); }
       return true;
     }
   },
   blastburn(f, o, m) {
     f.spdMul = .15;
-    if (!m.st) { m.st = 'inhale'; m.head = 0; m.miss = G.rnd() > MOVES.blastburn.acc; snd('inhale'); }
+    if (!m.st) { m.st = 'inhale'; m.head = 0; m.miss = misses(f, o, 'blastburn'); snd('inhale'); }
     if (m.st === 'inhale') {
       const a = vr(0, TAU); part({ x: f.x + Math.cos(a) * 200, y: f.y + Math.sin(a) * 200, vx: -Math.cos(a) * 420, vy: -Math.sin(a) * 420, col: '#ffb04a', k: 'glow', size: 16, life: .42 });
       if (m.t > .5) { m.st = 'spray'; snd('spray'); m.a = Math.atan2(o.y - f.y, o.x - f.x); }
@@ -261,7 +264,7 @@ const DO = {
         G.shots.push({ k: 'boom', x: o.x, y: o.y, t: 0 });
         burst(o.x, o.y, 120, 1500, { k: 'fire', size: 70, life: 1.1 }); burst(o.x, o.y, 40, 1300, { k: 'shard', col: '#3a2a22', size: 24, life: 1.2, g: 700 }); burst(o.x, o.y, 40, 1700, { k: 'spark', col: '#ffe27a', size: 34, life: .8 });
         if (m.miss) { text(o.x, o.y - 130, 'MISS!', '#e9f6ff', 80); const a = vr(0, TAU); o.kx = Math.cos(a) * 1400; o.ky = Math.sin(a) * 1400; }
-        else if (hurt(o, f, mv(f, 'blastburn').bp, MOVES.blastburn.type)) { const a = Math.atan2(o.y - f.y, o.x - f.x); o.kx = Math.cos(a) * 1300; o.ky = Math.sin(a) * 1300; G.stop = Math.max(G.stop, 9); }
+        else if (strike(o, f, 'blastburn')) { const a = Math.atan2(o.y - f.y, o.x - f.x); o.kx = Math.cos(a) * 1300; o.ky = Math.sin(a) * 1300; G.stop = Math.max(G.stop, 9); }
         if (G.phase === 'fight') f.recharge = CFG.turn * 1.15 * (f.mega ? .5 : 1); return true;
       }
     }
@@ -276,9 +279,8 @@ Object.assign(DO, {
     } else {
       if (m.stage !== 'flash') {
         m.stage = 'flash'; m.fired = 1; snd('flash'); G.flash = .7; G.flashCol = '#ffffff'; m.ang = Math.atan2(o.y - f.y, o.x - f.x); f.kx -= Math.cos(m.ang) * 260; f.ky -= Math.sin(m.ang) * 260;
-        if (hurt(o, f, mv(f, 'flashcannon').bp, 'Steel')) {
+        if (strike(o, f, 'flashcannon')) {
           o.kx += Math.cos(m.ang) * 620; o.ky += Math.sin(m.ang) * 620; burst(o.x, o.y, 30, 1000, { col: '#eaf6ff', k: 'spark', size: 28 });
-          if (!o.dead && G.rnd() < (f.mega ? .3 : .1) ) boost(o, 'spd', -1);
         }
       }
       m.k = (m.u - wind) / shot;
@@ -302,7 +304,7 @@ Object.assign(DO, {
     if (m.t < .75) { m.stage = 'load'; m.k = m.t / .75; m.ang = want; if (!m.s) { m.s = 1; snd('hydrocharge'); } for (let i = 0; i < 2; i++) { const a = vr(0, TAU), d = vr(160, 320); part({ x: f.x + Math.cos(a) * d, y: f.y + Math.sin(a) * d, vx: -Math.cos(a) * d * 2.4 - Math.sin(a) * 260, vy: -Math.sin(a) * d * 2.4 + Math.cos(a) * 260, col: i ? '#8fd8ff' : '#2f86ea', size: vr(8, 16), life: .38 }); } }
     else if (m.t < 1.15) { m.stage = 'aim'; m.k = (m.t - .75) / .4; m.ang += angDiff(m.ang, want) * .3; if (!m.s2) { m.s2 = 1; snd('aim'); } }
     else {
-      m.stage = ''; m.fired = 1; snd('hydro'); G.shake = Math.max(G.shake, 24); const grp = { hit: false, miss: G.rnd() > MOVES.hydrocannon.acc };
+      m.stage = ''; m.fired = 1; snd('hydro'); G.shake = Math.max(G.shake, 24); const grp = { hit: false, miss: misses(f, o, 'hydrocannon') };
       const d = Math.hypot(o.x - f.x, o.y - f.y), T = Math.max(0, d - 180) / 1500; const lead = Math.atan2(o.y + o.vy * CFG.speed[o.id] * o.spdMul * T - f.y, o.x + o.vx * CFG.speed[o.id] * o.spdMul * T - f.x) + (grp.miss ? (G.rnd() < .5 ? .55 : -.55) : 0);
       for (const q of f.mega ? [.3, -.3, 0] : [0]) G.shots.push({ k: 'hydro', x: f.x + Math.cos(lead + q) * 100, y: f.y + Math.sin(lead + q) * 100, a: lead + q, sp: 1500, t: 0, f, o, grp, big: q ? .62 : f.mega ? 1.2 : 1, main: !q, home: !grp.miss && !q });
       ring(f.x + Math.cos(lead) * 120, f.y + Math.sin(lead) * 120, 20, 190, .35, '#cfefff', 22); f.kx = -Math.cos(lead) * 900; f.ky = -Math.sin(lead) * 900;
@@ -322,7 +324,7 @@ function start(f, id) {
   const p = Math.hypot(f.vx, f.vy) || 1; f.vx /= p; f.vy /= p;
 }
 function pick(f, table) { // [id, bobot]
-  const l = table.map(([id, w]) => [id, f.cd[id] > 0 || MOVES[id].bp && eff(MOVES[id].type, foe(f)) === 0 ? 0 : w * (f.last === id ? .35 : 1)]); let s = l.reduce((a, b) => a + b[1], 0) * G.rnd();
+  const l = table.map(([id, w]) => [id, f.cd[id] > 0 || MOVES[id].bp && eff(MOVES[id].type, foe(f)) === 0 ? 0 : w * (f.last === id ? .35 : 1) * (MOVES[id].bp ? .3 + .7 * fieldX(MOVES[id].type, f, foe(f)) : 1)]); let s = l.reduce((a, b) => a + b[1], 0) * G.rnd();
   for (const [id, w] of l) { if (w > 0 && (s -= w) <= 0) return id; } return null;
 }
 function think(f, o) {
@@ -346,11 +348,13 @@ function stepFighter(f, o) {
   if (f.regen > 0) { f.regen -= DT; if (G.f % 30 === 0 && f.hp < f.max) { f.hp = Math.min(f.max, f.hp + 12); text(f.x + 80, f.y - 80, '+12', '#8dff6a', 40); } }
   if (f.mega && G.f % 5 === 0) { const a = vr(0, TAU); part({ x: f.x + Math.cos(a) * 105, y: f.y + Math.sin(a) * 105, vy: -110, col: RAIN[G.vr() * 6 | 0], k: 'glow', size: vr(9, 16), life: .7 }); }
   f.spdMul = 1; f.flash = Math.max(0, f.flash - DT * 5); f.punch = Math.max(0, f.punch - DT * 4); f.shieldHit = Math.max(0, f.shieldHit - DT * 4);
-  if (f.poison > 0) { f.poison -= DT; f.ptick += DT; if (G.f % 9 === 0) part({ x: f.x + vr(-70, 70), y: f.y + vr(-50, 50), col: '#b25be0', k: 'dot', size: vr(9, 17), life: .7 }); if (f.ptick >= CFG.turn) { f.ptick = 0; const d = Math.round(f.max / 16); f.hp = Math.max(0, f.hp - d); text(f.x, f.y - 120, '-' + d, '#d58bff', 54); snd('poison'); if (f.hp <= 0) { ko(f, o); return; } } }
+  f.eot += DT; if (f.eot >= CFG.turn) { f.eot = 0; endTurn(f, o); if (f.dead) return; }
+  if (f.status && G.f % 9 === 0) { const c = STATUS[f.status.k].col; part({ x: f.x + vr(-70, 70), y: f.y + vr(-50, 50), vy: -60, col: c, k: has(f, 'burn') ? 'fire' : has(f, 'para') ? 'spark' : 'dot', size: vr(10, 20), life: .7 }); if (has(f, 'sleep') && G.f % 36 === 0) text(f.x + 60, f.y - 110, 'Z', c, 60); }
   f.shield = Math.max(0, f.shield - DT); f.confuse = Math.max(0, f.confuse - DT); f.shown += (f.hp - f.shown) * .06;
   if (f.flinch > 0) { f.flinch -= DT; f.spdMul = .1; }
+  else if (locked(f)) { f.spdMul = 0; f.move = null; }
   else if (f.recharge > 0) { f.recharge -= DT; f.spdMul = 0; if (f.recharge <= 0) f.wait = .15; }
-  else if (f.move) { const m = f.move; m.t += DT; if (DO[m.id](f, o, m)) { if (G.phase === 'fight') { f.move = null; f.wait = m.id === 'protect' ? .25 : CFG.tempo[f.id] * CFG.turn * (.35 + .25 * G.rnd()) / stMul(f.st.spe); } } }
+  else if (f.move) { const m = f.move; m.t += DT; if (DO[m.id](f, o, m)) { if (G.phase === 'fight') { f.move = null; f.wait = m.id === 'protect' ? .25 : CFG.tempo[f.id] * CFG.turn * (.35 + .25 * G.rnd()) / quick(f); } } }
   else {
     f.wait -= DT;
     const w = c.human && c.want && G.t - c.wantT < .6 && !(f.cd[c.want] > 0) ? c.want : null;
@@ -358,6 +362,7 @@ function stepFighter(f, o) {
     else if (f.wait <= 0 && (w || !c.human)) {
       c.want = null;
       if (f.confuse > 0 && G.rnd() < 1 / 3) { say(nm(f) + ' hurt itself in confusion!'); snd('confuse'); hurt(f, f, 40, null, true); burst(f.x, f.y, 14, 500, { col: '#ffe25e', k: 'star', size: 22 }); f.wait = CFG.turn * .7; }
+      else if (stumble(f)) f.wait = CFG.turn * .7;
       else { const id = w || think(f, o); if (id) start(f, id); else f.wait = .3; }
     }
   }
@@ -367,7 +372,7 @@ function stepFighter(f, o) {
   move(f);
 }
 function move(f) {
-  const sp = CFG.speed[f.id] * f.spdMul * clamp(stMul(f.st.spe), .4, 2.2), r = CFG.radius;
+  const sp = CFG.speed[f.id] * f.spdMul * clamp(quick(f), .4, 2.2), r = CFG.radius;
   f.x += (f.vx * sp + f.kx) * DT; f.y += (f.vy * sp + f.ky) * DT; f.kx *= .92; f.ky *= .92;
   let b = 0;
   if (f.x < r) { f.x = r; f.vx = Math.abs(f.vx); f.kx = Math.abs(f.kx); b = 1; } if (f.x > S - r) { f.x = S - r; f.vx = -Math.abs(f.vx); f.kx = -Math.abs(f.kx); b = 1; }
@@ -390,8 +395,7 @@ function stepShots() {
       else if (!s.grp.hit && Math.hypot(s.o.x - s.x, s.o.y - s.y) < CFG.radius + 26) {
         s.grp.hit = true;
         if (s.grp.miss) text(s.o.x, s.o.y - 120, 'MISS!', '#e9f6ff', 58);
-        else { s.dead = 1; if (hurt(s.o, s.f, mv(s.f, 'airslash').bp, MOVES.airslash.type)) { s.o.kx += Math.cos(s.a) * 450; s.o.ky += Math.sin(s.a) * 450; burst(s.o.x, s.o.y, 18, 700, { col: '#c4ebff', k: 'spark', size: 24 });
-          flinch(s.o, .3); } }
+        else { s.dead = 1; if (strike(s.o, s.f, 'airslash')) { s.o.kx += Math.cos(s.a) * 450; s.o.ky += Math.sin(s.a) * 450; burst(s.o.x, s.o.y, 18, 700, { col: '#c4ebff', k: 'spark', size: 24 }); } }
       }
     } else if (s.k === 'rock') {
       s.rot += DT * (s.held ? 2 : 9);
@@ -400,7 +404,7 @@ function stepShots() {
         s.sp += 900 * DT; s.a += clamp(angDiff(s.a, Math.atan2(s.o.y - s.y, s.o.x - s.x)), -.06, .06); s.x += Math.cos(s.a) * s.sp * DT; s.y += Math.sin(s.a) * s.sp * DT;
         if (s.hot) part({ x: s.x, y: s.y, vx: vr(-60, 60), vy: vr(-60, 60), k: 'fire', size: 34, life: .32 }); else if (G.f % 2) part({ x: s.x, y: s.y, k: 'puff', col: '#bfa87a', size: 20, life: .3 });
         const hit = Math.hypot(s.o.x - s.x, s.o.y - s.y) < CFG.radius + s.size * .6;
-        if (hit) { hurt(s.o, s.f, 12, 'Rock'); s.o.kx += Math.cos(s.a) * 220; s.o.ky += Math.sin(s.a) * 220; snd('rock'); }
+        if (hit) { strike(s.o, s.f, 'ancientpower', 12); s.o.kx += Math.cos(s.a) * 220; s.o.ky += Math.sin(s.a) * 220; snd('rock'); }
         if (hit || s.x < 0 || s.y < 0 || s.x > S || s.y > S) { s.dead = 1; burst(s.x, s.y, 9, 480, { k: 'shard', col: '#b39a6b', size: 18, g: 700, life: .6 }); }
       }
     } else if (s.k === 'aura') {
@@ -408,7 +412,7 @@ function stepShots() {
       part({ x: s.x + vr(-20, 20), y: s.y + vr(-20, 20), k: 'glow', col: '#4a9dff', size: s.R * .5, life: .3 });
       if (Math.hypot(s.o.x - s.x, s.o.y - s.y) < CFG.radius + s.R * .6) {
         s.dead = 1; snd('aurahit'); ring(s.x, s.y, 20, s.R * 5, .45, '#8fd8ff', 22); burst(s.x, s.y, 30, 850, { col: '#5fb8ff', k: 'glow', size: 24, life: .6 });
-        if (hurt(s.o, s.f, mv(s.f, 'aurasphere').bp, 'Fighting')) { s.o.kx += Math.cos(s.a) * 800; s.o.ky += Math.sin(s.a) * 800; }
+        if (strike(s.o, s.f, 'aurasphere')) { s.o.kx += Math.cos(s.a) * 800; s.o.ky += Math.sin(s.a) * 800; }
       }
     } else if (s.k === 'dark') {
       if (!s.grp.hit) s.a += clamp(angDiff(s.a, Math.atan2(s.o.y - s.y, s.o.x - s.x)), -.03, .03); const w = Math.sin(s.t * 14 + s.ph) * 160;
@@ -417,13 +421,13 @@ function stepShots() {
       if (s.x < -20 || s.y < -20 || s.x > S + 20 || s.y > S + 20) s.dead = 1;
       else if (!s.grp.hit && Math.hypot(s.o.x - s.x, s.o.y - s.y) < CFG.radius + 48) {
         s.grp.hit = true; burst(s.o.x, s.o.y, 34, 900, { col: '#8a5cd0', k: 'shard', size: 24, life: .7 }); ring(s.o.x, s.o.y, 40, 300, .4, '#8a5cd0', 20);
-        if (hurt(s.o, s.f, mv(s.f, 'darkpulse').bp, 'Dark')) { s.o.kx += Math.cos(s.a + .9) * 800; s.o.ky += Math.sin(s.a + .9) * 800; flinch(s.o, .2); }
+        if (strike(s.o, s.f, 'darkpulse')) { s.o.kx += Math.cos(s.a + .9) * 800; s.o.ky += Math.sin(s.a + .9) * 800; }
       }
     } else if (s.k === 'hydro') {
       if (s.home && !s.grp.hit) s.a += clamp(angDiff(s.a, Math.atan2(s.o.y - s.y, s.o.x - s.x)), -.06, .06); s.x += Math.cos(s.a) * s.sp * DT; s.y += Math.sin(s.a) * s.sp * DT;
       for (let i = 0; i < 2; i++) part({ x: s.x - Math.cos(s.a) * 60, y: s.y - Math.sin(s.a) * 60, vx: vr(-220, 220), vy: vr(-220, 220), col: i ? '#ffffff' : '#7fd0ff', size: vr(7, 16), life: .4, g: 500 });
       const near = Math.hypot(s.o.x - s.x, s.o.y - s.y) < CFG.radius + 44;
-      if (near && !s.grp.hit && !s.grp.miss) { s.grp.hit = true; s.dead = 1; splash(s.o.x, s.o.y, 1); if (hurt(s.o, s.f, mv(s.f, 'hydrocannon').bp, 'Water')) { s.o.kx += Math.cos(s.a) * 1500; s.o.ky += Math.sin(s.a) * 1500; } }
+      if (near && !s.grp.hit && !s.grp.miss) { s.grp.hit = true; s.dead = 1; splash(s.o.x, s.o.y, 1); if (strike(s.o, s.f, 'hydrocannon')) { s.o.kx += Math.cos(s.a) * 1500; s.o.ky += Math.sin(s.a) * 1500; } }
       else if (s.x < 0 || s.y < 0 || s.x > S || s.y > S) { s.dead = 1; splash(clamp(s.x, 0, S), clamp(s.y, 0, S), s.main ? .7 : .35); if (s.main && s.grp.miss) text(s.o.x, s.o.y - 130, 'MISS!', '#e9f6ff', 80); }
     } else if (SHOT[s.k]) SHOT[s.k](s);
     else if (s.k === 'splash') { if (s.t > .6) s.dead = 1; }
@@ -441,8 +445,7 @@ function stepFx() {
 function weather() {
   G.wt -= DT; G.wIn += DT;
   if (G.wt <= 0) {
-    G.wt = CFG.weatherEvery;
-    if (G.weather !== 'clear') G.weather = 'clear'; else { const r = G.rnd(); G.weather = r < .55 ? 'sun' : r < .75 ? 'rain' : r < .88 ? 'sand' : 'snow'; }
+    if (G.weather !== 'clear') { G.weather = 'clear'; G.wt = CFG.weatherEvery; } else { G.wt = CFG.turn * 5; const r = G.rnd(); G.weather = r < .55 ? 'sun' : r < .75 ? 'rain' : r < .88 ? 'sand' : 'snow'; }
     G.wIn = 0; snd('weather');
   }
 }
@@ -474,7 +477,7 @@ function tick() {
   else if (G.phase === 'mega') stepMega();
   else if (G.phase === 'fight' && checkMega()) { /* dunia berhenti selama animasi mega */ }
   else if (G.phase === 'fight') {
-    weather(); stepFighter(G.a, G.b); if (G.phase === 'fight') stepFighter(G.b, G.a);
+    weather(); terrain(); stepFighter(G.a, G.b); if (G.phase === 'fight') stepFighter(G.b, G.a);
     if (G.phase === 'fight') { collide(G.a, G.b); stepShots(); }
   } else {
     const w = G.winner, l = foe(w); l.shown += (l.hp - l.shown) * .1; w.shown += (w.hp - w.shown) * .1; w.flash = 0; w.punch = Math.max(0, w.punch - DT * 4); w.spdMul = 0; stepShots();
