@@ -11,8 +11,11 @@
     "balance": "node sim.mjs"
   },
   "dependencies": {
+    "@tailwindcss/cli": "^4.3.5",
     "esbuild": "^0.28.0",
     "fflate": "^0.8.2",
+    "gsap": "^3.15.1",
+    "tailwindcss": "^4.3.5",
     "three": "0.188.0"
   }
 }

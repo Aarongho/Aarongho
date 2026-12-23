@@ -1,0 +1,29 @@
+/* Tampilan halaman, ditulis dengan Tailwind CSS. Dikompilasi oleh build.mjs ke dalam arena3d.html */
+@import "tailwindcss" source(none);
+@source "./page.html";
+@theme { --font-game: Lilita, sans-serif; --color-night: #130e20; --color-plum: #221a3a; --color-grape: #3a3058; --color-cream: #fff6e0; --color-gold: #ffd34d; --color-ember: #d8412c; --color-ink: #1b1512; --color-mist: #cfc6e0; }
+@font-face { font-family: Lilita; src: url(data:font/woff2;base64,__FONT__) format("woff2"); }
+@layer base {
+  body { @apply flex h-dvh flex-col items-center overflow-x-hidden bg-night font-game text-cream; }
+  button { @apply cursor-pointer rounded-lg bg-grape px-4 py-2 text-[17px] text-cream transition duration-150 hover:-translate-y-0.5 hover:brightness-125 active:translate-y-0 focus-visible:outline-3 focus-visible:outline-gold; }
+  button[aria-pressed="true"] { @apply bg-gold text-ink; }
+  input, select { @apply rounded-lg bg-cream px-3 py-2 text-[17px] text-ink focus-visible:outline-3 focus-visible:outline-gold; }
+}
+@layer components {
+  #wrap { @apply relative flex min-h-0 w-full flex-1 items-center justify-center p-2; }
+  #c { @apply max-h-full max-w-full rounded-xl; box-shadow: 0 12px 50px #0009; }
+  #load { @apply absolute animate-pulse text-[26px]; }
+  .panel { @apply flex w-full flex-col items-center gap-2 px-2 pb-2; }
+  .row { @apply flex flex-wrap items-center justify-center gap-2; } .row input { @apply w-32; }
+  .seg { @apply flex rounded-xl bg-plum p-1; } .seg button { @apply bg-transparent; } .seg button[aria-pressed="true"] { @apply bg-gold; }
+  #rec { @apply bg-ember; } #rec.on { @apply animate-pulse; }
+  #help { @apply text-center text-[15px] text-mist; }
+  dialog { @apply m-auto max-h-[calc(100dvh-20px)] w-[min(620px,calc(100vw-20px))] overflow-auto rounded-2xl bg-plum p-5 text-[17px] text-cream backdrop:bg-night/80; }
+  dialog h2 { @apply mb-3 text-[28px] text-gold; } dialog input, dialog select { @apply w-full; } dialog input[type="color"] { @apply h-10 p-1; } dialog input[type="range"] { @apply bg-transparent px-0; accent-color: var(--color-gold); }
+  .two { @apply grid grid-cols-2 gap-3; } .two > * { @apply min-w-0; } .fld { @apply flex flex-col gap-1 text-[15px] text-mist; }
+  .drop { @apply relative flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border-2 border-dashed border-[#6a5aa0] bg-night p-2.5 text-center focus-within:outline-3 focus-within:outline-gold; } .drop.ok { @apply border-[#8dff6a]; } .drop.over { @apply border-gold; }
+  .drop canvas { @apply aspect-square w-[min(100%,190px)]; } .drop input { @apply absolute h-px w-px p-0 opacity-0; } .drop span { overflow-wrap: anywhere; }
+  #fmsg { @apply my-2.5 min-h-[22px] text-[#ff9a8a]; } .acts { @apply flex flex-wrap justify-end gap-2; } #fsave { @apply bg-ember; } #fdel { @apply mr-auto; }
+  @media (max-width: 520px) { button { @apply px-2.5 py-1.5 text-[14px]; } .row { @apply gap-1.5; } .row input { @apply w-[104px] py-1.5 text-[14px]; } #help { @apply text-[13px]; } }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

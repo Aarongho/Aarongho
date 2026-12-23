@@ -2,7 +2,7 @@
 Object.assign(MON.H, { col: '#9a63d8', bg: '#4a2a80', glow: '#aaff6a', ko: '#8455b8', tag: 'Gladiator Jamur' });
 Object.assign(MON.Z, { col: '#ff5a3a', bg: '#9c2418', glow: '#ff8a1e', ko: '#e23b2e', tag: 'Ksatria Magma' });
 Object.assign(MON.T, { col: '#ffb52e', bg: '#0f6f68', glow: '#7ff2ff', ko: '#ffcb45', tag: 'Ksatria Laut' });
-Object.assign(MON.G, { tag: 'Arwah Jahil' });
+Object.assign(MON.G, { tag: 'Arwah Jahil' }); Object.assign(MON.P, { tag: 'Penjaga Langit Purba' });
 const fxr = mulberry(4242), fr = (a, b) => a + (b - a) * fxr();
 part = function (o) { // h: tinggi, vh: laju naik (satuan dunia 3D)
   if (G.parts.length > 1100) return; const p = Object.assign({ vx: 0, vy: 0, life: .6, t: 0, size: 10, col: '#fff', k: 'dot', rot: 0, vrot: 0, g: 0, drag: 0 }, o), sp = Math.hypot(p.vx, p.vy) / 100;
