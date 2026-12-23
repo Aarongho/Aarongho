@@ -5,7 +5,8 @@ R = pathlib.Path(__file__).parent
 
 def avatar(name, box, bg, holes=()):
     """Square crop with the white page background swapped for a flat colour."""
-    im = Image.open(R / f"assets/{name}.png").convert("RGB")
+    im = Image.open(R / f"assets/{name}.png").convert("RGBA")
+    im = Image.alpha_composite(Image.new("RGBA", im.size, "white"), im).convert("RGB")
     w, h = im.size
     pad = Image.new("RGB", (w + 80, h + 80), "white"); pad.paste(im, (40, 40))
     probe = pad.copy(); key = (255, 0, 255)
@@ -27,6 +28,8 @@ for k, v in {
     "__FONT__": base64.b64encode((R / "assets/lilita-one-latin-400-normal.woff2").read_bytes()).decode(),
     "__IMG_H__": avatar("humanosaur", (-22, -12, 412), "#c9efb0"),
     "__IMG_Z__": avatar("zardman", (22, -28, 440), "#ffe09a", [(405, 275)]),
+    "__IMG_MH__": avatar("humanosaur-mega", (37, 62, 345), "#c9efb0"),
+    "__IMG_MZ__": avatar("zardman-mega", (28, 45, 390), "#ffe09a"),
 }.items():
     html = html.replace(k, v)
 (R / "index.html").write_text(html)
