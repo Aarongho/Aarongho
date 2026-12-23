@@ -10,7 +10,7 @@ const CFG = {
   turn: 1.55,            // 1 "giliran" = sekian detik
   speed: { H: 360, Z: 420, T: 345 },
   radius: 98,
-  cooldown: { synthesis: 30, blastburn: 7, petaldance: 12, solarbeam: 5, protect: 4, hydrocannon: 7 },
+  cooldown: { synthesis: 30, blastburn: 7, petaldance: 12, solarbeam: 5, protect: 4, hydrocannon: 7, dragonclaw: 3, airslash: 3.5, ancientpower: 5, flashcannon: 3, aurasphere: 4, darkpulse: 3.5 }, // detik, dihitung sejak jurus dipakai. Yang tidak ditulis = 3
   shieldTime: 2.3,
   weatherEvery: 11,      // jeda antar cuaca; cuaca dan terrain sendiri aktif 5 giliran
   terrainEvery: 14,
@@ -327,7 +327,7 @@ function wallDist(x, y, a) { const c = Math.cos(a), s = Math.sin(a); return Math
 
 function start(f, id) {
   f.move = { id, t: 0, sun: G.weather === 'sun' }; f.last = id; if (id !== 'protect') f.protN = 0;
-  f.cd[id] = CFG.cooldown[id] || 0; say(nm(f) + ' used ' + mv(f, id).n + '!');
+  f.cd[id] = CFG.cooldown[id] ||= 3; say(nm(f) + ' used ' + mv(f, id).n + '!');
   const p = Math.hypot(f.vx, f.vy) || 1; f.vx /= p; f.vy /= p;
 }
 function pick(f, table) { // [id, bobot]
@@ -377,7 +377,7 @@ function stepFighter(f, o) {
   }
   if (dodging) { /* arah sudah dikunci */ }
   else if (c.human) { // dash dan Petal Dance tetap mengejar sendiri
-    if (!(f.move && (f.move.id === 'dragonclaw' || f.move.id === 'petaldance'))) { const l = Math.hypot(c.x, c.y); if (l > .1) { const a = Math.atan2(c.y, c.x) + (f.confuse > 0 ? Math.sin(G.f * .08) * 1.3 : 0); f.vx = Math.cos(a); f.vy = Math.sin(a); } else f.spdMul = 0; }
+    if (!(f.move && ['dragonclaw', 'dualwingbeat', 'petaldance'].includes(f.move.id))) { const l = Math.hypot(c.x, c.y); if (l > .1) { const a = Math.atan2(c.y, c.x) + (f.confuse > 0 ? Math.sin(G.f * .08) * 1.3 : 0); f.vx = Math.cos(a); f.vy = Math.sin(a); } else f.spdMul = 0; }
   } else if (f.confuse > 0 && !f.move && G.f % 14 === 0) { const a = Math.atan2(f.vy, f.vx) + vr(-1, 1); f.vx = Math.cos(a); f.vy = Math.sin(a); }
   else if (f.confuse <= 0) roam(f, o);
   move(f);
