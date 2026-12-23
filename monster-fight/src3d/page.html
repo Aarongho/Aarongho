@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monster Clash 3D</title>
+<style>
+@font-face{font-family:Lilita;src:url(data:font/woff2;base64,__FONT__) format("woff2")}
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;background:#130e20;display:flex;flex-direction:column;align-items:center;font-family:Lilita,sans-serif;color:#fff6e0;overflow-x:hidden}
+#wrap{flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:center;padding:8px;position:relative}
+canvas{max-width:100%;max-height:100%;aspect-ratio:9/16;border-radius:12px;box-shadow:0 12px 50px #0009}
+#load{position:absolute;font-size:26px;animation:p 1s infinite alternate}@keyframes p{to{opacity:.35}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:4px 10px}
+button,input{font:17px Lilita,sans-serif;border:0;padding:9px 16px;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+button{color:#fff6e0;background:#3a3058;cursor:pointer;transition:transform .12s,background .12s}
+button:hover{background:#544680;transform:translateY(-2px)}button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible{outline:3px solid #ffd34d;outline-offset:-3px}
+button[aria-pressed=true]{background:#ffd34d;color:#1b1512}#rec{background:#d8412c}#rec.on{animation:p .5s infinite alternate}
+input{width:140px;background:#fff6e0;color:#1b1512}
+#help{text-align:center;padding:4px 10px 10px;font-size:15px;color:#cfc6e0}
+@media(max-width:520px){button,input{font-size:14px;padding:7px 11px}input{width:104px}#help{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="wrap"><canvas id="c" width="1080" height="1920" aria-label="Arena fight 3D"></canvas><div id="load">Memuat arena...</div></div>
+<div class="bar"><button data-m="ai">AI vs AI</button><button data-m="L">Main kiri</button><button data-m="R">Main kanan</button><button data-m="2">2 pemain</button><button id="new">Pilih fighter</button><button id="rec">Record AI vs AI</button><button id="snd">Suara: off</button></div>
+<div class="bar"><input id="nH" maxlength="14" placeholder="Humanosaur" aria-label="Nama Humanosaur"><input id="nZ" maxlength="14" placeholder="Zardman" aria-label="Nama Zardman"><input id="nT" maxlength="14" placeholder="Turtleguy" aria-label="Nama Turtleguy"></div>
+<div id="help"></div>
+<script>__THREE__</script>
+<script>
+__GAME__
+</script></body></html>

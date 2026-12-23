@@ -1,0 +1,47 @@
+/* ===== Alur: pilih fighter -> fight -> ulang ===== */
+let APP = 'sel', F = 0, SEL, opened = 99, SEED = 1; const SELAUTO = 226;
+const cue = (n, v) => onSound(n, v, F / 60);
+function openSelect(auto) { APP = 'sel'; SEL = { t: 0, slot: 'L', ch: { L: 0, R: 0 }, lock: { L: -1, R: -1 }, go: -1, auto, want: { L: TEAM.L, R: TEAM.R }, beat: 0 }; if (auto) { const o = id => IDS[(IDS.indexOf(id) + 1) % IDS.length]; TEAM.L = o(TEAM.L); TEAM.R = o(TEAM.R); } }
+function choose(q, id) { if (TEAM[q] !== id) { TEAM[q] = id; SEL.ch[q] = SEL.t; cue('tick'); } }
+function lockIn(q) { SEL.lock[q] = SEL.t; SEL.slot = q === 'L' && SEL.lock.R < 0 ? 'R' : SEL.lock.L < 0 ? 'L' : null; cue('ready'); }
+function beginFight() { newGame(SEED); setupFight(); APP = 'fight'; opened = 0; }
+function appStep() {
+  F++; opened++; if (APP === 'fight') { tick(); stageStep(); return; } const s = SEL; s.t++; if (s.t % 6 === 1) cue('music', s.beat++);
+  if (s.auto) { const k = s.t, hop = q => { const i = IDS.indexOf(TEAM[q]); choose(q, IDS[(i + 1) % IDS.length]); }; if (k === 30 || k === 46) hop('L'); if (k === 66) choose('L', s.want.L); if (k === 80) lockIn('L'); if (k === 100 || k === 116) hop('R'); if (k === 136) choose('R', s.want.R); if (k === 150) lockIn('R'); if (k === 192) goFight(); }
+  if (s.go >= 0 && ++s.go > 30) beginFight();
+}
+function goFight() { if (SEL.go < 0) { SEL.go = 0; cue('go'); } }
+function drawApp(ctx) {
+  X = ctx; X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; if (APP === 'sel') { drawSelStage(); X.drawImage(glCanvas, 0, 0, W, H); drawSel(); if (SEL.go >= 0) wipe(SEL.go / 26); } else { drawStage(); X.drawImage(glCanvas, 0, 0, W, H); drawHud(); if (opened < 22) wipe(1 - opened / 22); }
+}
+const booted = document.fonts.load('40px Lilita').then(() => { const q = +new URLSearchParams(location.search).get('q') || 1; initStage(q); initSelect(); });
+async function renderAudio(seed) { // dipakai render3d.mjs
+  const ev = []; onSound = (n, v) => ev.push([n, v, F / 60]); F = 0; SEED = seed; openSelect(true); while (APP === 'sel' || !G.done) appStep(); const dur = F / 60; onSound = () => {};
+  const ac = new OfflineAudioContext(1, Math.ceil(dur * 44100), 44100), play = synth(ac, master(ac, ac.destination)); for (const [n, v, t] of ev) play(n, v, t); const d = (await ac.startRendering()).getChannelData(0), o = new Int16Array(d.length); for (let i = 0; i < d.length; i++) o[i] = clamp(d[i], -1, 1) * 32767; let s = ''; const u = new Uint8Array(o.buffer); for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s);
+}
+if (!location.hash.includes('render')) booted.then(() => {
+  const $ = id => document.getElementById(id), c = $('c'), ctx = c.getContext('2d'); $('load').remove(); let ac, play, tap, on = false, rec = null, acc = 0, last = performance.now(), ptr = null; const keys = new Set(), rs = () => 1 + Math.random() * 1e6 | 0, twoP = () => CTL.L.human && CTL.R.human, anyP = () => CTL.L.human || CTL.R.human;
+  const audio = () => { if (!ac) { ac = new AudioContext(); tap = ac.createMediaStreamDestination(); play = synth(ac, master(ac, [ac.destination, tap])); } ac.resume(); on = true; $('snd').textContent = 'Suara: on'; }; onSound = (n, v) => { if (on && ac.state === 'running') play(n, v, ac.currentTime + .02); };
+  const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+  for (const k of IDS) { const el = $('n' + k), set = v => { NAMES[k] = (v.trim() || MON[k].name).toUpperCase(); if (G) for (const f of [G.a, G.b]) if (f.id === k) f.name = NAMES[k]; }; el.value = store('name' + k) || ''; set(el.value); el.oninput = () => { set(el.value); store('name' + k, el.value); }; el.onkeydown = e => { if (e.key === 'Enter') el.blur(); }; }
+  const stopRec = () => { if (rec) { rec.stop(); rec = null; $('rec').textContent = 'Record AI vs AI'; $('rec').classList.remove('on'); } }; const toSelect = auto => { SEED = rs(); if (SEL && SEL.auto) Object.assign(TEAM, SEL.want); openSelect(auto); };
+  SEED = DEFAULT_SEED; openSelect(false);
+  const setMode = m => { CTL.L.human = m === 'L' || m === '2'; CTL.R.human = m === 'R' || m === '2'; for (const b of document.querySelectorAll('[data-m]')) b.setAttribute('aria-pressed', b.dataset.m === m); $('help').textContent = m === 'ai' ? 'Tap kartu buat pilih fighter, lalu FIGHT!' : m === '2' ? 'P1: WASD gerak, 1-4 jurus, Q mega. P2: panah gerak, 7 8 9 0 jurus, P mega.' : 'WASD / panah atau tahan arena buat gerak. 1-4 atau tap jurus buat menyerang. Q atau tap kristal buat mega.'; c.style.touchAction = 'none'; };
+  setMode('ai'); for (const b of document.querySelectorAll('[data-m]')) b.onclick = () => { stopRec(); audio(); setMode(b.dataset.m); b.blur(); toSelect(false); };
+  $('new').onclick = e => { stopRec(); audio(); e.currentTarget.blur(); toSelect(false); }; $('snd').onclick = e => { e.currentTarget.blur(); if (on) { on = false; $('snd').textContent = 'Suara: off'; } else audio(); };
+  $('rec').onclick = e => { e.currentTarget.blur(); if (rec) return stopRec(); audio(); setMode('ai'); toSelect(true); const st = c.captureStream(60); tap.stream.getAudioTracks().forEach(t => st.addTrack(t)); const type = ['video/mp4;codecs=avc1.640033,mp4a.40.2', 'video/webm;codecs=vp9,opus', 'video/webm', 'video/mp4'].find(t => MediaRecorder.isTypeSupported(t)), chunks = [], name = 'fight3d-' + SEED + (type.includes('mp4') ? '.mp4' : '.webm'); rec = new MediaRecorder(st, { mimeType: type, videoBitsPerSecond: 16e6 }); rec.ondataavailable = q => chunks.push(q.data); rec.onstop = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(chunks, { type })); a.download = name; a.click(); }; rec.start(1000); $('rec').textContent = 'Stop record'; $('rec').classList.add('on'); };
+  const want = (q, i) => { const f = q === 'L' ? G.a : G.b; CTL[q].want = f.moves[i]; CTL[q].wantT = G.t; }, turn = d => { const q = SEL.slot; if (q) choose(q, IDS[(IDS.indexOf(TEAM[q]) + d + IDS.length) % IDS.length]); };
+  addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.code, btn = e.target.tagName === 'BUTTON'; if (APP === 'sel') { if (SEL.auto) return; if (k === 'KeyA' || k === 'ArrowLeft') turn(-1); else if (k === 'KeyD' || k === 'ArrowRight') turn(1); else if ((k === 'Enter' || k === 'Space') && !btn && !e.repeat) { audio(); SEL.slot ? lockIn(SEL.slot) : goFight(); } else return; e.preventDefault(); return; }
+    if (!anyP()) return; const p1 = CTL.L.human ? 'L' : 'R'; keys.add(k); if (/^Arrow/.test(k)) e.preventDefault(); if (e.repeat) return; const i = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(k), j = ['Digit7', 'Digit8', 'Digit9', 'Digit0'].indexOf(k); if (i >= 0) want(p1, i); if (k === 'KeyQ') CTL[p1].mega = true; if (twoP()) { if (j >= 0) want('R', j); if (k === 'KeyP') CTL.R.mega = true; }
+  });
+  addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => { keys.clear(); ptr = null; });
+  const pos = e => { const b = c.getBoundingClientRect(); return { x: (e.clientX - b.left) * W / b.width, y: (e.clientY - b.top) * H / b.height, id: e.pointerId }; }, hit = (p, r) => p.x > r.x && p.x < r.x + r.w && p.y > r.y && p.y < r.y + r.h;
+  c.onpointerdown = e => { const p = pos(e); if (APP === 'sel') { if (SEL.auto) return; audio(); const i = IDS.findIndex((_, i) => hit(p, CARD(i))); if (i >= 0 && SEL.slot) { const q = SEL.slot; choose(q, IDS[i]); lockIn(q); } else if (hit(p, GO) && !SEL.slot) goFight(); else if (p.y > 250 && p.y < 1170 && SEL.go < 0) { const q = p.x < W / 2 ? 'L' : 'R'; SEL.lock[q] = -1; SEL.slot = q; } return; }
+    if (!anyP()) return; const q = p.x < W / 2 ? 'L' : 'R', i = Math.floor((p.y - 1328) / 72); if (p.y > 270 && p.y < 1310) { if (!twoP()) { ptr = p; c.setPointerCapture(e.pointerId); } } else if (CTL[q].human) { if (i >= 0 && i < 4) want(q, i); else if (p.y > 175 && p.y < 270) CTL[q].mega = true; } };
+  c.onpointermove = e => { if (ptr && ptr.id === e.pointerId) ptr = pos(e); }; c.onpointerup = c.onpointercancel = e => { if (ptr && ptr.id === e.pointerId) ptr = null; };
+  const steer = () => { const ax = (l, r) => (r.some(k => keys.has(k)) ? 1 : 0) - (l.some(k => keys.has(k)) ? 1 : 0), A = [ax(['KeyA'], ['KeyD']), ax(['KeyW'], ['KeyS'])], B = [ax(['ArrowLeft'], ['ArrowRight']), ax(['ArrowUp'], ['ArrowDown'])]; for (const q of ['L', 'R']) { if (!CTL[q].human) continue; const f = q === 'L' ? G.a : G.b; let v = twoP() ? (q === 'L' ? A : B) : [A[0] || B[0], A[1] || B[1]]; if (!v[0] && !v[1] && ptr) { const g = groundAt(ptr.x, ptr.y); v = [g.x - f.x, g.y - f.y]; if (Math.hypot(...v) < 25) v = [0, 0]; } CTL[q].x = v[0]; CTL[q].y = v[1]; } };
+  let slow = 0, sc = 1, endT = 0; (function loop(now) { const dt = now - last; last = now; acc = Math.min(acc + dt / 1000, .1); if (APP === 'fight') steer(); while (acc >= DT) { appStep(); acc -= DT; } drawApp(ctx);
+    slow = slow * .97 + (dt > 26 ? .03 : 0); if (slow > .75 && sc > .5 && F > 150) { sc = sc > .8 ? .7 : .5; slow = 0; GLR.setSize(W * sc, H * sc, false); comp.setSize(W * sc, H * sc); } // turunkan resolusi 3D kalau perangkat berat
+    if (APP === 'fight' && G.done) { if (rec) stopRec(); if (!endT) endT = now; else if (now - endT > 2500) { endT = 0; toSelect(false); } } else endT = 0; requestAnimationFrame(loop); })(last);
+});
