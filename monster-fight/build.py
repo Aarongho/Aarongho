@@ -6,6 +6,7 @@ R = pathlib.Path(__file__).parent
 def avatar(name, box, bg, holes=()):
     """Square crop with the white page background swapped for a flat colour."""
     im = Image.open(R / f"assets/{name}.png").convert("RGBA")
+    alpha = im.getchannel("A")
     im = Image.alpha_composite(Image.new("RGBA", im.size, "white"), im).convert("RGB")
     w, h = im.size
     pad = Image.new("RGB", (w + 80, h + 80), "white"); pad.paste(im, (40, 40))
@@ -17,6 +18,8 @@ def avatar(name, box, bg, holes=()):
     mask = mask.filter(ImageFilter.MaxFilter(5))
     tinted = ImageChops.multiply(pad, Image.new("RGB", pad.size, bg))
     out = Image.composite(tinted, pad, mask)
+    if name == "turtleguy-mega":  # real transparency: safer than flood fill next to the white cannons
+        out = Image.new("RGB", pad.size, bg); out.paste(im, (40, 40), alpha)
     x, y, s = box
     canvas = Image.new("RGB", (s, s), bg); canvas.paste(out, (-(x + 40), -(y + 40)))
     b = io.BytesIO(); canvas.resize((520, 520), Image.LANCZOS).save(b, "PNG")
@@ -30,6 +33,8 @@ for k, v in {
     "__IMG_Z__": avatar("zardman", (22, -28, 440), "#ffe09a", [(405, 275)]),
     "__IMG_MH__": avatar("humanosaur-mega", (37, 62, 345), "#c9efb0"),
     "__IMG_MZ__": avatar("zardman-mega", (28, 45, 390), "#ffe09a"),
+    "__IMG_T__": avatar("turtleguy", (8, 4, 202), "#bfe3ff"),
+    "__IMG_MT__": avatar("turtleguy-mega", (32, 22, 420), "#bfe3ff"),
 }.items():
     html = html.replace(k, v)
 (R / "index.html").write_text(html)

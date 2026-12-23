@@ -7,7 +7,7 @@
 body{margin:0;height:100dvh;background:#12181a;display:flex;flex-direction:column;align-items:center;font-family:Lilita,sans-serif;color:#fff6e0}
 #wrap{flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:center;padding:8px}
 canvas{max-width:100%;max-height:100%;aspect-ratio:9/16;border-radius:10px}
-#bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:6px 10px 12px}
+#bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:6px 10px 12px}
 button{font:18px Lilita,sans-serif;color:#1b1512;background:#ffd34d;border:3px solid #1b1512;border-radius:10px;padding:8px 16px;cursor:pointer}
 input,select{font:18px Lilita,sans-serif;color:#1b1512;background:#fff6e0;border:3px solid #1b1512;border-radius:10px;padding:7px 10px}input{width:150px}
 #help{text-align:center;padding:0 10px 10px;font-size:16px}#help:empty{display:none}
@@ -15,9 +15,9 @@ button:hover{background:#ffe48a}button:focus-visible{outline:3px solid #fff}
 button.on{background:#ff5a3c;color:#fff}
 </style></head><body>
 <div id="wrap"><canvas id="c" width="1080" height="1920"></canvas></div>
-<div id="bar"><input id="nH" maxlength="14" placeholder="Humanosaur" aria-label="Nama monster kiri"><input id="nZ" maxlength="14" placeholder="Zardman" aria-label="Nama monster kanan"><select id="mode" aria-label="Mode"><option value="ai">AI vs AI</option><option value="H">Main monster kiri</option><option value="Z">Main monster kanan</option><option value="2">2 pemain</option></select><button id="new">Fight baru</button><button id="again">Ulang fight ini</button><button id="rec">Record video</button><button id="snd">Suara: off</button></div>
+<div id="bar"><select id="mL" aria-label="Monster kiri"></select><input id="nL" maxlength="14" aria-label="Nama monster kiri"><b>VS</b><select id="mR" aria-label="Monster kanan"></select><input id="nR" maxlength="14" aria-label="Nama monster kanan"><select id="mode" aria-label="Mode"><option value="ai">AI vs AI</option><option value="L">Main monster kiri</option><option value="R">Main monster kanan</option><option value="2">2 pemain</option></select><button id="new">Fight baru</button><button id="again">Ulang fight ini</button><button id="rec">Record video</button><button id="snd">Suara: off</button></div>
 <div id="help"></div>
-<script>const ART={H:"__IMG_H__",Z:"__IMG_Z__",HM:"__IMG_MH__",ZM:"__IMG_MZ__"};</script>
+<script>const ART={H:"__IMG_H__",Z:"__IMG_Z__",HM:"__IMG_MH__",ZM:"__IMG_MZ__",T:"__IMG_T__",TM:"__IMG_MT__"};</script>
 <script>
 __GAME__
 </script></body></html>
