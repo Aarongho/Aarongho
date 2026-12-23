@@ -47,14 +47,15 @@ function fieldX(type, f, o) { // pengali kekuatan jurus dari cuaca dan terrain
   if (G.weather === 'sand' && MON[f.id].ability === 'Sand Force' && ['Rock', 'Ground', 'Steel'].includes(type)) v *= 1.3;
   const t = TERRAIN[G.terrain]; if (t && t.type && t.type === type && grounded(f)) v *= 1.3; if (G.terrain === 'misty' && type === 'Dragon' && grounded(o)) v *= .5; return v;
 }
-function misses(f, o, id) { const m = mv(f, id); return m.acc !== true && G.weather !== m.sure && G.rnd() >= m.acc * accMul(clamp(f.st.acc - o.st.eva, -CFG.statMax, CFG.statMax)); }
+function misses(f, o, id) { const m = mv(f, id); return m.acc !== true && G.weather !== m.sure && G.rnd() >= (m.sunAcc && G.weather === 'sun' ? m.sunAcc : m.acc) * accMul(clamp(f.st.acc - o.st.eva, -CFG.statMax, CFG.statMax)); }
 const ROLLED = ['airslash', 'blastburn', 'hydrocannon', 'focusblast']; // jurus ini mengundi akurasi sendiri di awal
-function strike(o, f, id, left = f.move && f.move.id === id ? f.move.pw ?? 1 : 1, bp) { // satu serangan: dodge, akurasi, damage, lalu efek tambahan dari data jurus. left: sisa tenaga setelah tabrakan jurus
+let quickMove = () => null; // diisi di dragon.js
+let strike = function (o, f, id, left = f.move && f.move.id === id ? f.move.pw ?? 1 : 1, bp) { // satu serangan: dodge, akurasi, damage, lalu efek tambahan dari data jurus. left: sisa tenaga setelah tabrakan jurus
   const m = mv(f, id); if (o.evade > 0 && G.rnd() < dodgeOdds(m)) { G.dodges++; G.slow = Math.max(G.slow, 14); text(o.x, o.y - 120, 'DODGED!', '#9ff7ff', 70); snd('air'); ring(o.x, o.y, 60, 260, .35, '#9ff7ff', 12); return false; } if (!ROLLED.includes(id) && misses(f, o, id)) { text(o.x, o.y - 120, 'MISS!', '#e9f6ff', 58); return false; }
   if (!hurt(o, f, (bp || m.bp) * left * (m.on && field(m.on[0]) ? m.on[1] : 1), m.type, m.phys, m.crit)) return false; if (o.dead || !m.fx) return true;
   for (const k in m.fx) { const v = m.fx[k]; if (k === 'flinch') flinch(o, v); else if (k === 'confuse') { if (G.rnd() < v) confuse(o); } else if (k === 'down') { if (G.rnd() < v[1]) boost(o, v[0], -1); } else if (k === 'up') { if (G.rnd() < v[1]) boost(f, v[0], 1); } else inflict(o, k, v); }
   return true;
-}
+};
 const misty = f => G.terrain === 'misty' && grounded(f);
 function confuse(f) { if (misty(f)) return text(f.x, f.y - 130, 'PROTECTED BY MIST', '#ffd6f2', 46); f.confuse = CFG.turn * (2 + (G.rnd() * 3 | 0)); text(f.x, f.y - 130, 'CONFUSED!', '#ffe25e', 60); snd('confuse'); }
 function inflict(o, k, chance = 1) {
@@ -98,7 +99,7 @@ let stepDodge = function (f, o) {
 }
 const RANGE = { H: 520, Z: 380, T: 560, G: 470 };
 function roam(f, o) { // AI tidak lagi memantul lurus: menjaga jarak, memutari lawan, mengganti arah, menjauhi dinding
-  if (f.move && (f.move.id === 'dragonclaw' || f.move.id === 'dualwingbeat' || f.move.id === 'petaldance') || G.phase !== 'fight') return;
+  if (f.move && (f.move.id === 'dragonclaw' || f.move.id === 'dualwingbeat' || f.move.id === 'extremespeed' || f.move.id === 'petaldance') || G.phase !== 'fight') return;
   if ((f.orbT -= DT) <= 0) { f.orbT = .9 + G.rnd() * 2.2; if (G.rnd() < .55) f.orb *= -1; f.gait = .7 + G.rnd() * .75; }
   const dx = o.x - f.x, dy = o.y - f.y, d = Math.hypot(dx, dy) || 1, k = clamp((d - (RANGE[f.id] || 460)) / 220, -1, 1) * (o.recharge > 0 && k0(f) ? 1.6 : 1); let x = dx / d * k - dy / d * f.orb * .85, y = dy / d * k + dx / d * f.orb * .85;
   const e = 230, w = (v, s) => Math.max(0, 1 - v / e) * 1.8 * s; x += w(f.x - CFG.radius, 1) - w(S - CFG.radius - f.x, 1); y += w(f.y - CFG.radius, 1) - w(S - CFG.radius - f.y, 1); if (f.x < 250 && f.orb * dy > 0 || f.y < 250) f.orbT = Math.min(f.orbT, .5);
@@ -119,7 +120,7 @@ function clash() {
   for (const s of L) for (const q of L) { if (s.dead || q.dead || s.f !== G.a || q.f !== G.b) continue; const ws = s.k === 'wave', wq = q.k === 'wave', d = Math.hypot(s.x - q.x, s.y - q.y); if (ws && wq) { if (s.met || d > s.R + q.R) continue; s.met = 1; } else if (ws || wq) { const w = ws ? s : q, p = ws ? q : s; if (Math.abs(d - w.R) > 60 + r(p)) continue; } else if (d > r(s) + r(q) + 25) continue;
     const m = ws && !wq ? q : wq && !ws ? s : null; duel(shotPow(s), shotPow(q), m ? m.x : (s.x + q.x) / 2, m ? m.y : (s.y + q.y) / 2, asSide(s), asSide(q)); }
   for (const f of [G.a, G.b]) { const m = f.move; if (!m) continue; // sinar dan cakar juga bisa menghancurkan tembakan
-    const beam = m.id === 'solarbeam' && m.stage === 'fire' || m.id === 'flashcannon' && m.stage === 'flash' && m.k < .5, claw = m.stage === 'dash'; if (!beam && !claw) continue; const pw = mv(f, m.id).bp * stMul(f.st[claw ? 'atk' : 'spa']);
+    const beam = m.id === 'solarbeam' && m.stage === 'fire' || m.id === 'flashcannon' && m.stage === 'flash' && m.k < .5, claw = m.stage === 'dash' && m.id !== 'extremespeed'; if (!beam && !claw) continue; const pw = mv(f, m.id).bp * stMul(f.st[claw ? 'atk' : 'spa']);
     for (const s of L) { if (f.move !== m) break; if (s.dead || s.f === f || s.k === 'wave' || (m.cut = m.cut || []).includes(s)) continue; let hit; if (claw) hit = Math.hypot(s.x - f.x, s.y - f.y) < CFG.radius + 45 + r(s); else hit = (m.fan || [0]).some(q => { const a = m.ang + q, dx = s.x - f.x, dy = s.y - f.y; return dx * Math.cos(a) + dy * Math.sin(a) > 0 && Math.abs(dy * Math.cos(a) - dx * Math.sin(a)) < 45 + r(s); }); if (!hit) continue; m.cut.push(s); if (claw && shotPow(s) > pw * 1.01) continue; duel(pw, shotPow(s), s.x, s.y, { id: m.id, lose() { f.move = null; f.wait = .5; }, weak(k) { m.pw = Math.max(.5, (m.pw ?? 1) * k); } }, asSide(s)); } }
 }
 SHOT.pow = s => { if (s.t > .3) s.dead = 1; };

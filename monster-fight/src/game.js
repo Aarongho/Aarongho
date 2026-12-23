@@ -366,9 +366,9 @@ function stepFighter(f, o) {
   else if (f.move) { const m = f.move; m.t += DT; if (DO[m.id](f, o, m)) { if (G.phase === 'fight') { f.move = null; f.wait = m.id === 'protect' ? .25 : CFG.tempo[f.id] * CFG.turn * (.35 + .25 * G.rnd()) / quick(f); } } }
   else {
     f.wait -= DT;
-    const w = c.human && c.want && G.t - c.wantT < .6 && !(f.cd[c.want] > 0) ? c.want : null;
+    const w = c.human && c.want && G.t - c.wantT < .6 && !(f.cd[c.want] > 0) ? c.want : c.human ? null : quickMove(f, o);
     if (c.human ? w === 'protect' : reflexProtect(f, o)) { c.want = null; start(f, 'protect'); }
-    else if (f.wait <= 0 && (w || !c.human)) {
+    else if (w && prioOf(w) || f.wait <= 0 && (w || !c.human)) {
       c.want = null;
       if (f.confuse > 0 && G.rnd() < 1 / 3) { say(nm(f) + ' hurt itself in confusion!'); snd('confuse'); hurt(f, f, 40, null, true); burst(f.x, f.y, 14, 500, { col: '#ffe25e', k: 'star', size: 22 }); f.wait = CFG.turn * .7; }
       else if (stumble(f)) f.wait = CFG.turn * .7;
@@ -377,7 +377,7 @@ function stepFighter(f, o) {
   }
   if (dodging) { /* arah sudah dikunci */ }
   else if (c.human) { // dash dan Petal Dance tetap mengejar sendiri
-    if (!(f.move && ['dragonclaw', 'dualwingbeat', 'petaldance'].includes(f.move.id))) { const l = Math.hypot(c.x, c.y); if (l > .1) { const a = Math.atan2(c.y, c.x) + (f.confuse > 0 ? Math.sin(G.f * .08) * 1.3 : 0); f.vx = Math.cos(a); f.vy = Math.sin(a); } else f.spdMul = 0; }
+    if (!(f.move && ['dragonclaw', 'dualwingbeat', 'extremespeed', 'petaldance'].includes(f.move.id))) { const l = Math.hypot(c.x, c.y); if (l > .1) { const a = Math.atan2(c.y, c.x) + (f.confuse > 0 ? Math.sin(G.f * .08) * 1.3 : 0); f.vx = Math.cos(a); f.vy = Math.sin(a); } else f.spdMul = 0; }
   } else if (f.confuse > 0 && !f.move && G.f % 14 === 0) { const a = Math.atan2(f.vy, f.vx) + vr(-1, 1); f.vx = Math.cos(a); f.vy = Math.sin(a); }
   else if (f.confuse <= 0) roam(f, o);
   move(f);

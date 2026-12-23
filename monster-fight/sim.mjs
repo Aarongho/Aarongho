@@ -1,6 +1,6 @@
 // Balance check: node sim.mjs [n] - runs n fights with no drawing.
 import fs from 'fs';
-const src = fs.readFileSync(new URL('src/game.js', import.meta.url), 'utf8').split('/* ===== Gambar ===== */')[0] + fs.readFileSync(new URL('src/battle.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('src/ghost.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('src/ptero.js', import.meta.url), 'utf8');
+const src = fs.readFileSync(new URL('src/game.js', import.meta.url), 'utf8').split('/* ===== Gambar ===== */')[0] + fs.readFileSync(new URL('src/battle.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('src/ghost.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('src/ptero.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('src/dragon.js', import.meta.url), 'utf8');
 const N = +process.argv[2] || 1000, brief = process.argv[3];
 const T = process.env.TEAM || 'TZ'; // left and right monster
 new Function('N', 'brief', src + `;TEAM.L='${T[0]}';TEAM.R='${T[1]}';` + (process.argv[4] ? ';Object.assign(CFG,' + process.argv[4] + ');' : '') + `

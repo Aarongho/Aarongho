@@ -6,7 +6,7 @@ Object.assign(MOVES, {
   nastyplot:  { n: 'Nasty Plot',  type: 'Dark',     bp: 0,   acc: 1,  mega: {} },                                      // SP.ATK +2, mega juga SPEED +1
 });
 Object.assign(CFG.cooldown, { shadowball: 3, sludgewave: 5, focusblast: 5, nastyplot: 8 });
-CFG.hp.G = 2000; CFG.speed.G = 400; CFG.tempo.G = 1.2; TYPE.Ghost = '#7a68b8';
+CFG.hp.G = 2000; CFG.speed.G = 400; CFG.tempo.G = 1.5; TYPE.Ghost = '#7a68b8';
 MON.G = { name: 'Ghost', types: ['Ghost', 'Poison'], col: '#7f9cf5', bg: '#1d2a5c', glow: '#7dffd8', ko: '#5b7fc0', moves: ['shadowball', 'sludgewave', 'focusblast', 'nastyplot'] }; NAMES.G = 'GHOST';
 Object.assign(DO, {
   shadowball(f, o, m) {
