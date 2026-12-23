@@ -88,12 +88,16 @@ const BUILD = { // desain orisinal
     for (const s of [-1, 1]) {
       k.eye(head, s, .17, .2, .25, .08, '#2f6bd0', C, .55); k.loft(head, [[.27 * s, .16, -.02, .05, .02], [.42 * s, .24, -.12, .1, .02], [.56 * s, .36, -.26, .01, .01]], CO, { seg: 8 });
       const arm = k.grp(body, .48 * s, 1.16, .06); r.arms.push(arm); k.loft(arm, [[0, 0, 0, .15], [.13 * s, -.18, .04, .14], [.17 * s, -.36, .18, .12], [.13 * s, -.4, .36, .12]], C, { seg: 12 }); k.ell(arm, .03 * s, .06, 0, .2, .15, .2, GO);
-      if (s === 1 || mega) conch(arm, .14 * s, -.4, .5, mega ? 1.15 : .95); else { const ha = k.grp(arm, .13 * s, -.42, .42); k.ell(ha, 0, 0, 0, .13, .12, .14, C); k.claws(ha, 3, 0, .1, .08, .035, .11); }
+      { const ha = k.grp(arm, .13 * s, -.42, .42); k.ell(ha, 0, 0, 0, .13, .12, .14, C); k.claws(ha, 3, 0, .1, .08, .035, .11); }
       const leg = k.grp(body, .28 * s, .52, .02); r.legs.push(leg); k.loft(leg, [[0, .06, 0, .22], [.04 * s, -.18, .02, .2], [.05 * s, -.36, .0, .15], [.05 * s, -.44, .06, .19, .17]], C, { seg: 12 }); k.loft(leg, [[.05 * s, -.26, 0, .18], [.05 * s, -.36, 0, .19], [.05 * s, -.38, 0, .16]], GO, { seg: 12 }); const ft = k.grp(leg, .05 * s, -.44, .22); k.claws(ft, 3, 0, 0, .1, .045, .12);
     }
+    // dua meriam keong di pinggang, dipasang pada sabuk; mega menambah meriam ketiga di dada
+    k.loft(body, [[-.5, .74, .06, .07], [-.3, .68, .4, .075], [0, .66, .54, .08], [.3, .68, .4, .075], [.5, .74, .06, .07]], SH, { up: [0, 1, 0], seg: 8 }); k.ell(body, 0, .66, .6, .12, .1, .05, GO);
+    r.muzzles = []; for (const s of [-1, 1]) { const q = mega ? 1.12 : .92, x = (mega ? .86 : .78) * s; k.ell(body, .6 * s, .76, .06, .2, .17, .22, SH); k.cyl(body, .56 * s, .76, .06, .08, .08, .26, GO, [0, 0, -1.57 * s], { seg: 10 }); conch(body, x, .78, .3, q).rotation.set(-.06, -.05 * s, 0); r.muzzles.push([x, .8, .3 + .5 * q]); }
+    if (mega) { const c = new T3.TorusGeometry(.36, .06, 8, 32); k.add(body, c, GO).position.set(0, 1.06, .42); conch(body, 0, 1.06, .5, 1.05); r.muzzles.push([0, 1.06, 1.02]); }
     if (mega) { for (let i = -1; i <= 1; i++) k.cone(head, i * .17, .36, .1, .06, i ? .34 : .52, GO, [-.1, 0, -i * .3], { seg: 6 }); const o = r.orbit = k.grp(body, 0, 1.0, 0); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; const m = new T3.OctahedronGeometry(.12); m.scale(.8, 1.6, .8); k.add(o, m, CR, { glow: .7 }).position.set(Math.cos(a) * 1.15, .1, Math.sin(a) * 1.15); } }
     k.loft(body, [[0, .46, -.36, .13], [0, .36, -.62, .09], [0, .4, -.84, .02]], C, { up: [0, 1, 0] });
-    r.muzzle = [.4, .85, 1.05]; r.h = 2.3; return r;
+    r.muzzle = [0, .95, 1.55]; r.h = 2.3; return r;
   },
 };
 function makeRig(id, mega) {
