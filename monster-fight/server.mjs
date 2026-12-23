@@ -1,5 +1,5 @@
 // npm start: runs the game at http://localhost:3000 and keeps attached fighters in ./fighters
-import http from 'http'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
+import http from 'http'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { withModels } from './models.mjs';
 const ROOT = path.dirname(fileURLToPath(import.meta.url)), DIR = path.join(ROOT, 'fighters'), PORT = +process.env.PORT || 3000, MAX = 300e6;
 const okId = u => /^[a-z0-9]{6,32}$/.test(u || ''), b64 = f => fs.existsSync(f) ? fs.readFileSync(f).toString('base64') : null;
 export function readFighters(dir = DIR) {
@@ -8,7 +8,7 @@ export function readFighters(dir = DIR) {
 const server = http.createServer((q, s) => {
   const end = (c, t, b) => { s.writeHead(c, { 'content-type': t, 'cache-control': 'no-store' }); s.end(b); }, json = (c, o) => end(c, 'application/json', JSON.stringify(o));
   if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(q.headers.host || '')) return json(403, { error: 'host' });
-  const p = q.url.split('?')[0]; if (q.method === 'GET' && (p === '/' || p === '/arena3d.html')) return end(200, 'text/html; charset=utf-8', fs.readFileSync(path.join(ROOT, 'arena3d.html')));
+  const p = q.url.split('?')[0]; if (q.method === 'GET' && (p === '/' || p === '/arena3d.html')) try { return end(200, 'text/html; charset=utf-8', withModels(fs.readFileSync(path.join(ROOT, 'arena3d.html'), 'utf8'))); } catch (e) { return end(500, 'text/plain; charset=utf-8', e.message); } // assets/models is read on every refresh
   if (q.method === 'GET' && p === '/api/fighters') return json(200, readFighters());
   const id = (p.match(/^\/api\/fighters\/([^/]+)$/) || [])[1]; if (!okId(id) || q.headers['x-arena'] !== '1') return json(404, { error: 'not found' }); // the custom header blocks other sites
   const home = path.join(DIR, id);

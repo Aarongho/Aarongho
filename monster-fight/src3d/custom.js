@@ -25,10 +25,10 @@ function customRig(k, gltf, cfg, mega) {
   }
   r.rigid = !r.legs.length && !r.mixer; r.soft = true; return r;
 }
+const shades = col => { const h = new T3.Color(col).getHSL({}), hex = l => '#' + new T3.Color().setHSL(h.h, Math.min(1, h.s * 1.05), l).getHexString(); return { col, bg: hex(.24), glow: hex(.72), ko: col }; };
 async function addFighter(rec) { // rec: {uid,name,types,moves,col,rx,ry,size,glb,mega}, glb: Uint8Array
   const old = Object.keys(RECS).find(k => RECS[k].uid === rec.uid), id = old || [...SLOTS].find(c => !RECS[c]); if (!id) throw Error('Slot fighter sudah penuh (maksimal 4).');
-  const n = await parseGlb(rec.glb), m = rec.mega ? await parseGlb(rec.mega) : n; if (old) dropFighter(id, true); MODELS[id] = { n, m }; RECS[id] = rec; const c = new T3.Color(rec.col), hsl = c.getHSL({}), hex = l => '#' + new T3.Color().setHSL(hsl.h, Math.min(1, hsl.s * 1.05), l).getHexString();
-  MON[id] = { name: rec.name, types: rec.types, moves: rec.moves, col: rec.col, bg: hex(.24), glow: hex(.72), ko: rec.col, tag: 'Custom Fighter', custom: true }; NAMES[id] = rec.name.toUpperCase(); CFG.hp[id] = 900; CFG.speed[id] = 310; CFG.tempo[id] = .8; BUILD[id] = (k, mega) => customRig(k, mega ? m : n, rec, mega);
+  const n = await parseGlb(rec.glb), m = rec.mega ? await parseGlb(rec.mega) : n; if (old) dropFighter(id, true); MODELS[id] = { n, m }; RECS[id] = rec;   MON[id] = { name: rec.name, types: rec.types, moves: rec.moves, ...shades(rec.col), tag: 'Custom Fighter', custom: true }; NAMES[id] = rec.name.toUpperCase(); CFG.hp[id] = 900; CFG.speed[id] = 310; CFG.tempo[id] = .8; BUILD[id] = (k, mega) => customRig(k, mega ? m : n, rec, mega);
   if (!IDS.includes(id)) IDS.push(id); addSelFighter(id); return id;
 }
 function dropFighter(id, keep) {

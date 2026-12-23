@@ -193,7 +193,7 @@ function initSelect() {
 }
 let thumbS, thumbC, thumbR;
 function addSelFighter(id) {
-  for (const q of ['L', 'R']) { const r = makeRig(id, false); r.g.position.set(q === 'L' ? -1.72 : 1.72, 0, 0); r.g.scale.setScalar(1.12); r.g.visible = false; selS.add(r.g); selRig[q + id] = r; } const c = thumbs[id] = document.createElement('canvas'); c.width = c.height = 320; const r = makeRig(id, false); animRig(r, .4, 0); r.g.rotation.y = .45; portrait(c, r, MON[id].bg, MON[id].custom ? r.h / 2 : r.h - .72, MON[id].custom ? 6 : 4.1);
+  for (const q of ['L', 'R']) { const r = makeRig(id, false); r.g.position.set(q === 'L' ? -1.72 : 1.72, 0, 0); r.g.scale.setScalar(1.12); r.g.visible = false; selS.add(r.g); selRig[q + id] = r; } const c = thumbs[id] = document.createElement('canvas'); c.width = c.height = 320; const r = makeRig(id, false); animRig(r, .4, 0); r.g.rotation.y = .45; portrait(c, r, MON[id].bg, r.soft ? r.h / 2 : r.h - .72, r.soft ? 6 : 4.1);
 }
 function portrait(c, r, bg, y, dist) { // potret model ke canvas 2D
   thumbS.background = col3(bg); thumbS.add(r.g); thumbC.position.set(.1, y + .37, dist); thumbC.lookAt(.05, y, 0); GLR.setRenderTarget(thumbR); GLR.render(thumbS, thumbC); const b = new Uint8Array(320 * 320 * 4); GLR.readRenderTargetPixels(thumbR, 0, 0, 320, 320, b); GLR.setRenderTarget(null); thumbS.remove(r.g); const x = c.getContext('2d'), im = x.createImageData(320, 320); for (let j = 0; j < 320; j++) for (let i = 0; i < 320; i++) { const a = (j * 320 + i) * 4, o = ((319 - j) * 320 + i) * 4; for (let q = 0; q < 3; q++) im.data[o + q] = 255 * Math.pow(b[a + q] / 255, 1 / 2.2); im.data[o + 3] = 255; } x.putImageData(im, 0, 0);

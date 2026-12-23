@@ -1,0 +1,20 @@
+{
+  "1": {
+    "name": "Humanosaur",
+    "rx": 0,
+    "ry": 0,
+    "size": 1
+  },
+  "2": {
+    "name": "Zardman",
+    "rx": 0,
+    "ry": 0,
+    "size": 1
+  },
+  "3": {
+    "name": "Turtleguy",
+    "rx": 0,
+    "ry": 0,
+    "size": 1
+  }
+}

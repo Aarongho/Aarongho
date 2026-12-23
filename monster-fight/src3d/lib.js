@@ -9,3 +9,4 @@ export { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 export { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 export { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 export { zipSync, strToU8 } from 'fflate';
+export { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
