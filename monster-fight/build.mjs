@@ -4,8 +4,8 @@ const at = p => new URL(p, import.meta.url), read = p => fs.readFileSync(at(p), 
 const lib = (await build({ entryPoints: [at('src3d/lib.js').pathname], bundle: true, minify: true, format: 'iife', globalName: 'THREE', write: false, legalComments: 'inline' })).outputFiles[0].text;
 const [sim, rest] = read('src/game.js').split('/* ===== Gambar ===== */'), audio = rest.slice(rest.indexOf('/* ===== Suara'), rest.indexOf('/* ===== Jalankan'));
 const parts = ['over', 'models', 'custom', 'files', 'stage', 'hud', 'main', 'attach'];
-const js = [sim.replace("' is Mega Evolving!'", "' is going MEGA!'").replace('G.pt > 2.3', 'G.pt > 2.6'), audio, ...parts.map(n => read(`src3d/${n}.js`))].join('\n');
-const font = 'assets/lilita-one-latin-400-normal.woff2', files = ['package.json', 'build.mjs', 'server.mjs', 'models.mjs', 'render3d.mjs', 'sim.mjs', 'src/game.js', 'src3d/page.html', 'src3d/lib.js', ...parts.map(n => `src3d/${n}.js`)];
+const js = [sim.replace("' is Mega Evolving!'", "' is going MEGA!'").replace('G.pt > 2.3', 'G.pt > 2.6'), read('src/ghost.js'), audio, ...parts.map(n => read(`src3d/${n}.js`))].join('\n');
+const font = 'assets/lilita-one-latin-400-normal.woff2', files = ['package.json', 'build.mjs', 'server.mjs', 'models.mjs', 'render3d.mjs', 'sim.mjs', 'src/game.js', 'src/ghost.js', 'src3d/page.html', 'src3d/lib.js', ...parts.map(n => `src3d/${n}.js`)];
 const pkg = { text: Object.fromEntries(files.map(f => [f, read(f)])), b64: { [font]: fs.readFileSync(at(font)).toString('base64') } }; // sources that go into the ZIP
 const put = { __FONT__: pkg.b64[font], __PKG__: JSON.stringify(pkg).replace(/</g, '\\u003c'), __THREE__: lib.replace(/<\/script/g, '<\\/script'), __GAME__: js };
 const html = withModels(read('src3d/page.html').replace(/__(FONT|PKG|THREE|GAME)__/g, k => put[k]));

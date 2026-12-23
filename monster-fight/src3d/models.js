@@ -31,6 +31,38 @@ function makeKit() { // satu set material per model, supaya kilatan "kena hit" t
   return { all, add, ell, loft, cone, cyl, grp, eye, claws, mat };
 }
 
+/* ---- Ghost: arwah jahil bulat gemuk, tanduk melengkung, seringai menyala seperti labu ukir, badan asap, lentera ---- */
+function buildGhost(k, mega) {
+  const N = mega ? '#26337e' : '#3f5cc0', D = mega ? '#141a48' : '#27397f', BO = '#f3ead2', BR = '#e0a83c', FL = mega ? '#7dffd8' : '#5dffc0', EY = mega ? '#ff9a3c' : '#ffe45c', SC = mega ? '#e0453a' : '#ff8a3c', g = new T3.Group(), body = k.grp(g), r = { g, body, legs: [], wings: [], arms: [], leaves: [], fly: mega ? .5 : .4 };
+  // asap di bawah badan
+  k.loft(body, [[0, .95, 0, .5, .44], [0, .62, 0, .46, .4], [0, .38, 0, .3, .26], [0, .3, 0, .1]], D, { seg: 20 }); const n = mega ? 9 : 6; for (let i = 0; i < n; i++) { const a = i / n * TAU + .3, w = k.grp(body, Math.sin(a) * .3, .55, Math.cos(a) * .26); w.rotation.y = a; const f = k.grp(w), L = (mega ? .8 : .58) * (i % 2 ? .75 : 1); r.leaves.push(f); k.loft(f, [[0, .1, -.05, .19, .12], [0, -L * .4, .06, .16, .09], [.05, -L * .75, .02, .09, .05], [-.04, -L, .14, .008, .008]], mega ? (i % 2 ? '#e8582e' : '#ffab3c') : i % 2 ? D : N, { seg: 10 }); }
+  // kepala dan perut jadi satu bola; pusat putarnya di tengah bola
+  const RX = .74, RY = .66, RZ = .62, head = r.head = k.grp(body, 0, 1.2, 0); k.ell(head, 0, 0, 0, RX, RY, RZ, N);
+  const patch = (p, x0, x1, lo, hi, q, col, o) => { const C = 48, R = 6, v = [], ix = []; for (let i = 0; i <= C; i++) for (let j = 0; j <= R; j++) { const x = lerp(x0, x1, i / C), y = lerp(lo(x), hi(x), j / R), z = RZ * Math.sqrt(Math.max(.02, 1 - (x / RX) ** 2 - (y / RY) ** 2)); v.push(x * q, y * q, z * q); if (i < C && j < R) { const a = i * (R + 1) + j, b = a + R + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); } } const G_ = new T3.BufferGeometry(); G_.setAttribute('position', new T3.Float32BufferAttribute(v, 3)); G_.setIndex(ix); G_.computeVertexNormals(); return k.add(p, G_, col, Object.assign({ line: false }, o)); };
+  const zig = (x, w) => Math.abs(((x / w + 100.5) % 1) * 2 - 1), mid = x => -.17 + .62 * x * x, tp = x => Math.sqrt(Math.max(0, 1 - (x / .53) ** 2)); const grin = r.grin = k.grp(head);
+  patch(grin, -.56, .56, x => mid(x) - .2 * tp(x * .94) - .02, x => mid(x) + .1 * tp(x * .94) + .02, 1.012, '#0a0d24'); patch(grin, -.53, .53, x => mid(x) - .17 * tp(x) * (1 - .55 * zig(x + .09, .18)), x => mid(x) + .08 * tp(x) * (1 - 1.5 * zig(x, .18)), 1.03, FL, { glow: 1 });
+  for (const s of [-1, 1]) {
+    const lo = x => { const t = clamp((x * s - .1) / .34, 0, 1); return .16 - .1 * Math.sin(t * Math.PI) + .1 * t; }, hi = x => { const t = clamp((x * s - .1) / .34, 0, 1); return .165 + .26 * t * (t > .85 ? 1 - (t - .85) * 2.4 : 1); }, a = s < 0 ? -.44 : .1, b = s < 0 ? -.1 : .44;
+    patch(head, a - .025, b + .025, x => lo(x) - .03, x => hi(x) + .035, 1.012, '#0a0d24'); patch(head, a, b, lo, hi, 1.03, EY, { glow: .9 }); patch(head, .25 * s - .03, .25 * s + .03, x => lo(x) + .02, x => hi(x) - .02, 1.05, '#0a0d24');
+    k.loft(head, [[.36 * s, .46, -.02, .15], [.58 * s, .62, -.05, .13], [.76 * s, .82, -.06, .095], [.74 * s, 1.02, -.02, .055], [.6 * s, 1.1, .03, .01]], BO, { seg: 12 }); for (const [x, y, q] of [[.5, .56, .14], [.64, .69, .118]]) { const t = new T3.TorusGeometry(q, .025, 6, 18); const m = k.add(head, t, BR, { line: false }); m.position.set(x * s, y, -.04); m.rotation.set(1.57, .85 * s, 0); }
+  }
+  r.flameLayers = []; const tuft = k.grp(head, 0, .58, -.05); for (const [c, q, h] of [[mega ? '#2fd8b0' : '#25c98c', .17, .5], ['#d8fff0', .09, .3]]) r.flameLayers.push(k.loft(tuft, [[0, -.05, 0, q * .7], [0, h * .25, 0, q], [.03, h * .6, -.04, q * .55], [-.02, h, -.1, .004]], c, { glow: .9, line: false, seg: 10 }));
+  k.loft(body, [[-.56, .86, .02, .1], [-.36, .7, .38, .11], [0, .63, .5, .12], [.36, .7, .38, .11], [.56, .86, .02, .1], [.36, .8, -.36, .1], [0, .78, -.46, .1], [-.36, .8, -.36, .1], [-.56, .86, .02, .1]], SC, { up: [0, 1, 0], seg: 10, div: 6 }); const sc = r.scarf = k.grp(body, .1, .78, -.46); k.loft(sc, [[0, 0, 0, .08, .03], [.12, -.02, -.28, .14, .03], [.2, .06, -.55, .15, .03], [.28, -.02, -.8, .1, .015]], SC, { up: [0, 1, .4], seg: 8 }); k.ell(body, 0, .6, .62, .1, .1, .07, BR); k.ell(body, 0, .57, .68, .025, .05, .02, '#0a0d24', { line: false });
+  const hand = (s, x, y, z, q) => { const a = k.grp(body, x * s, y, z); r.arms.push(a); const h = k.grp(a, .16 * s, -.16, .38); h.scale.setScalar(q); k.loft(h, [[.05 * s, .06, -.36, .01], [.03 * s, .04, -.24, .09], [0, 0, -.06, .16], [0, 0, .08, .17, .14]], N, { up: [0, 1, 0], seg: 12 }); k.ell(h, 0, 0, .08, .19, .15, .17, N); for (let i = 0; i < 3; i++) { const o = (i - 1) * .11; k.loft(h, [[o, .02, .18, .055], [o * 1.2, .03, .27, .045], [o * 1.25, -.01, .36, .006]], BO, { seg: 8 }); } k.loft(h, [[-.14 * s, .02, .06, .06], [-.24 * s, .05, .14, .045], [-.25 * s, .05, .23, .006]], BO, { seg: 8 }); return h; };
+  hand(-1, .74, 1.06, .06, 1); const ln = k.grp(hand(1, .74, 1.06, .06, 1), 0, -.12, .22); k.loft(ln, [[0, .1, 0, .015], [0, -.04, 0, .015]], BR, { seg: 6 }); k.cone(ln, 0, -.14, 0, .16, .12, BR, [0, 0, 0], { seg: 6 }); k.cyl(ln, 0, -.46, 0, .15, .15, .05, BR, [0, 0, 0], { seg: 6 }); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; k.cyl(ln, Math.cos(a) * .125, -.42, Math.sin(a) * .125, .012, .012, .29, BR, [0, 0, 0], { seg: 5, line: false }); }
+  for (const [c, q, h] of [['#25c98c', .1, .27], ['#d8fff0', .055, .18]]) r.flameLayers.push(k.loft(k.grp(ln, 0, -.38, 0), [[0, -.02, 0, q * .5], [0, h * .3, 0, q], [0, h * .65, 0, q * .5], [0, h, 0, .004]], c, { glow: .95, line: false, seg: 8 }));
+  if (mega) {
+    // mata ketiga: mata api tegak di dahi
+    const al = (w, h) => x => h * (1 - (x / w) ** 2); patch(head, -.135, .135, x => .37 - al(.135, .2)(x), x => .37 + al(.135, .2)(x), 1.02, '#0a0d24'); patch(head, -.1, .1, x => .37 - al(.1, .155)(x), x => .37 + al(.1, .155)(x), 1.035, FL, { glow: 1 }); patch(head, -.032, .032, x => .37 - al(.032, .115)(x), x => .37 + al(.032, .115)(x), 1.05, '#e0342a', { glow: .4 });
+    for (const s of [-1, 1]) { const h = hand(s, .86, .5, .12, 1.75); k.ell(h, 0, -.02, .1, .12, .155, .15, '#e8582e', { glow: .35, line: false }); } // cakar raksasa, rendah di depan
+    for (let i = 0; i < 5; i++) { const a = .5 + i * .42, h = .62 - Math.abs(i - 1.5) * .09, w = k.grp(head, 0, Math.cos(a) * RY * .93, -Math.sin(a) * RZ * .93); w.rotation.x = -a; for (const [c, q, l] of [['#2fd8b0', .16, h], ['#d8fff0', .085, h * .6]]) r.flameLayers.push(k.loft(w, [[0, -.05, 0, q * .7], [0, l * .3, 0, q], [0, l * .65, -.05, q * .5], [0, l, -.14, .004]], c, { glow: .9, line: false, seg: 9 })); } // kobaran di punggung
+    for (const i of [-2, -1, 1, 2]) { const h = .34 - Math.abs(i) * .05, c = k.grp(head, i * .14, .6 - Math.abs(i) * .035, .12); c.rotation.z = -i * .16; k.cyl(c, 0, -.05, 0, .075, .085, .07, BR, [0, 0, 0], { seg: 10 }); k.cyl(c, 0, 0, 0, .05, .045, h, BO, [0, 0, 0], { seg: 10 }); r.flameLayers.push(k.loft(c, [[0, h, 0, .025], [0, h + .06, 0, .05], [0, h + .14, 0, .03], [0, h + .22, 0, .004]], FL, { glow: 1, line: false, seg: 8 })); }
+    const mo = []; for (let i = 0; i <= 14; i++) { const a = -2.2 + i / 14 * 4.4; mo.push([Math.sin(a) * 1.25, 1.35 - Math.cos(a) * 1.25, -.62, .012 + .16 * Math.sin(i / 14 * Math.PI), .05]); } k.loft(body, mo, '#dfe9ff', { glow: .3, up: [0, 0, 1], seg: 10, div: 3 });
+    const o = r.orbit = k.grp(body, 0, .9, 0); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, w = k.grp(o, Math.cos(a) * 1.35, (i % 2) * .4 - .1, Math.sin(a) * 1.35); k.loft(w, [[0, -.08, 0, .03], [0, 0, 0, .08], [0, .12, 0, .05], [.02, .27, 0, .004]], FL, { glow: .85, line: false, seg: 8 }); }
+  }
+  r.muzzle = [0, 1.05, 1.05]; r.h = mega ? 2.6 : 2.35; return r;
+}
+
 const BUILD = { // desain orisinal
   /* ---- Zardman: kadal ksatria magma, bersayap bilah ---- */
   Z(k, mega) {
@@ -82,7 +114,7 @@ const BUILD = { // desain orisinal
     const n = mega ? 9 : 6; for (let i = 0; i < n; i++) { const a = i / n * TAU + .5, q = i % 2 ? .3 : .42, x = Math.cos(a) * q, y = Math.sin(a) * q; k.cone(sh, x, y, -.4, .1, (mega ? .62 : .32) * (i % 2 ? 1 : .8), i % 2 ? CR : CO, [-1.57 + y * .9, 0, -x * 1.1], { seg: 6, glow: i % 2 ? .55 : .1 }); } k.cone(sh, 0, 0, -.48, .15, mega ? .8 : .42, CR, [-1.57, 0, 0], { seg: 6, glow: .55 });
     const head = r.head = k.grp(body, 0, 1.52, .12); k.loft(body, [[0, 1.2, .02, .2], [0, 1.45, .08, .17], [0, 1.6, .1, .15]], C); k.ell(head, 0, .14, .04, .3, .28, .33, C); k.loft(head, [[0, .08, .16, .22, .17], [0, .05, .36, .13, .12], [0, -.02, .47, .03, .06]], GO, { up: [0, 1, 0], seg: 12 });
     const jaw = r.jaw = k.grp(head, 0, -.04, .1); k.loft(jaw, [[0, -.04, .02, .18, .06], [0, -.05, .2, .1, .045], [0, -.04, .3, .02, .02]], Y, { up: [0, 1, 0], seg: 10 });
-    k.loft(head, [[0, .3, .3, .02, .05], [0, .5, .1, .03, .17], [0, .5, -.22, .03, .2], [0, .24, -.42, .01, .03]], CO, { up: [0, 1, 0], seg: 10 });
+    if (!mega) k.loft(head, [[0, .3, .3, .02, .05], [0, .5, .1, .03, .17], [0, .5, -.22, .03, .2], [0, .24, -.42, .01, .03]], CO, { up: [0, 1, 0], seg: 10 });
     k.loft(body, [[-.26, 1.34, .02, .08], [0, 1.26, .3, .1], [.26, 1.34, .02, .08], [0, 1.4, -.2, .08], [-.26, 1.34, .02, .08]], CO, { up: [0, 1, 0], seg: 8, div: 8 }); const scarf = r.scarf = k.grp(body, .24, 1.32, -.08); k.loft(scarf, [[0, 0, 0, .06, .02], [.18, -.1, -.3, .13, .02], [.3, -.05, -.62, .15, .02], [.38, -.2, -.9, .1, .015]], CO, { up: [0, 1, .4], seg: 8 });
     const conch = (p, x, y, z, q) => { const c = k.grp(p, x, y, z); c.scale.setScalar(q); k.loft(c, [[0, 0, -.42, .01], [0, 0, -.28, .09], [0, 0, -.1, .17], [0, 0, .12, .23], [0, 0, .34, .28], [0, 0, .46, .33]], '#ffd9c2', { up: [0, 1, 0], seg: 18 }); for (let i = 0; i < 4; i++) { const t = new T3.TorusGeometry(.1 + i * .06, .035, 8, 22); const m = k.add(c, t, i % 2 ? GO : CO, { line: false }); m.position.z = -.28 + i * .19; } k.cyl(c, 0, 0, .455, .25, .25, .015, '#142a52', [1.57, 0, 0], { line: false }); k.ell(c, 0, 0, .45, .15, .15, .04, CR, { glow: 1, line: false }); return c; };
     for (const s of [-1, 1]) {
@@ -91,15 +123,21 @@ const BUILD = { // desain orisinal
       { const ha = k.grp(arm, .13 * s, -.42, .42); k.ell(ha, 0, 0, 0, .13, .12, .14, C); k.claws(ha, 3, 0, .1, .08, .035, .11); }
       const leg = k.grp(body, .28 * s, .52, .02); r.legs.push(leg); k.loft(leg, [[0, .06, 0, .22], [.04 * s, -.18, .02, .2], [.05 * s, -.36, .0, .15], [.05 * s, -.44, .06, .19, .17]], C, { seg: 12 }); k.loft(leg, [[.05 * s, -.26, 0, .18], [.05 * s, -.36, 0, .19], [.05 * s, -.38, 0, .16]], GO, { seg: 12 }); const ft = k.grp(leg, .05 * s, -.44, .22); k.claws(ft, 3, 0, 0, .1, .045, .12);
     }
-    // dua meriam keong di pinggang, dipasang pada sabuk; mega menambah meriam ketiga di dada
+    // dua meriam keong di pinggang, dipasang pada sabuk; mega menambah meriam ketiga di punggung
     k.loft(body, [[-.5, .74, .06, .07], [-.3, .68, .4, .075], [0, .66, .54, .08], [.3, .68, .4, .075], [.5, .74, .06, .07]], SH, { up: [0, 1, 0], seg: 8 }); k.ell(body, 0, .66, .6, .12, .1, .05, GO);
     r.muzzles = []; for (const s of [-1, 1]) { const q = mega ? 1.12 : .92, x = (mega ? .86 : .78) * s; k.ell(body, .6 * s, .76, .06, .2, .17, .22, SH); k.cyl(body, .56 * s, .76, .06, .08, .08, .26, GO, [0, 0, -1.57 * s], { seg: 10 }); conch(body, x, .78, .3, q).rotation.set(-.06, -.05 * s, 0); r.muzzles.push([x, .8, .3 + .5 * q]); }
-    if (mega) { const c = new T3.TorusGeometry(.36, .06, 8, 32); k.add(body, c, GO).position.set(0, 1.06, .42); conch(body, 0, 1.06, .5, 1.05); r.muzzles.push([0, 1.06, 1.02]); }
-    if (mega) { for (let i = -1; i <= 1; i++) k.cone(head, i * .17, .36, .1, .06, i ? .34 : .52, GO, [-.1, 0, -i * .3], { seg: 6 }); const o = r.orbit = k.grp(body, 0, 1.0, 0); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; const m = new T3.OctahedronGeometry(.12); m.scale(.8, 1.6, .8); k.add(o, m, CR, { glow: .7 }).position.set(Math.cos(a) * 1.15, .1, Math.sin(a) * 1.15); } }
+    if (mega) { // meriam ketiga: laras panjang dari punggung, lewat atas kepala, mengarah ke depan
+      const c = k.grp(body, 0, 2.2, -.02); c.scale.setScalar(1.12); c.rotation.x = -.05; k.loft(c, [[0, 0, -1.12, .02], [0, 0, -1.05, .2], [0, 0, -.8, .27], [0, 0, -.5, .24], [0, 0, -.38, .17], [0, 0, .3, .165], [0, 0, .85, .18], [0, 0, 1.05, .24], [0, 0, 1.3, .31]], '#ffd9c2', { up: [0, 1, 0], seg: 18 });
+      [[-.98, .19], [-.62, .255], [-.3, .175], [0, .172], [.3, .172], [.6, .18], [.9, .195]].forEach(([z, q], i) => { k.add(c, new T3.TorusGeometry(q, .04, 8, 24), i % 2 ? GO : CO, { line: false }).position.z = z; });
+      k.cyl(c, 0, 0, 1.295, .235, .235, .015, '#142a52', [1.57, 0, 0], { line: false }); k.ell(c, 0, 0, 1.29, .15, .15, .05, CR, { glow: 1, line: false }); k.cone(c, 0, .28, -.66, .07, .3, CR, [-.5, 0, 0], { seg: 6, glow: .55 });
+      k.loft(body, [[0, 1.25, -.62, .3, .2], [0, 1.6, -.66, .22, .17], [0, 1.95, -.6, .19, .16], [0, 2.12, -.55, .17, .15]], SH, { seg: 12, up: [0, 0, 1] }); for (const q of [-1, 1]) k.loft(body, [[.42 * q, 1.3, -.5, .11], [.36 * q, 1.72, -.56, .1], [.2 * q, 2.06, -.5, .08]], GO, { seg: 10 }); r.muzzles.push([0, 2.28, 1.45]);
+    }
+    if (mega) { for (const i of [-1, 1]) k.cone(head, i * .2, .32, .16, .06, .3, GO, [.35, 0, -i * .55], { seg: 6 }); const o = r.orbit = k.grp(body, 0, 1.0, 0); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; const m = new T3.OctahedronGeometry(.12); m.scale(.8, 1.6, .8); k.add(o, m, CR, { glow: .7 }).position.set(Math.cos(a) * 1.15, .1, Math.sin(a) * 1.15); } }
     k.loft(body, [[0, .46, -.36, .13], [0, .36, -.62, .09], [0, .4, -.84, .02]], C, { up: [0, 1, 0] });
-    r.muzzle = [0, .95, 1.55]; r.h = 2.3; return r;
+    r.muzzle = [0, .95, 1.55]; r.h = mega ? 2.6 : 2.3; return r;
   },
 };
+BUILD.G = buildGhost;
 function makeRig(id, mega) {
   const k = makeKit(), r = BUILD[id](k, mega); r.id = id; r.mega = mega; r.mats = k.all; r.ph = 0; r.yaw = 0; r.pose = { lean: 0, jaw: 0, arm: 0, wing: 0, sq: 1, y: 0, roll: 0, back: 0 }; r.g.rotation.order = 'YXZ'; if (mega) r.g.scale.setScalar(1.12); return r;
 }
@@ -109,8 +147,8 @@ function animRig(r, t, walk) {
   const p = r.pose, b = r.body, br = Math.sin(t * 2.6) * .5 + .5; r.g.rotation.y = r.yaw;
   b.rotation.set(p.lean, 0, p.roll + Math.sin(r.ph) * (r.rigid ? .16 : .05) * walk); b.position.set(0, p.y + (r.fly ? r.fly + Math.sin(t * 5.2) * .07 : Math.abs(Math.sin(r.ph)) * (r.rigid ? .3 : .09) * walk), p.back); b.scale.set(1 / Math.sqrt(p.sq), p.sq * (1 + br * .015), 1 / Math.sqrt(p.sq));
   r.legs.forEach((l, i) => { const s = r.legs.length === 4 ? (i % 2 ^ i >> 1 ? 1 : -1) : i ? 1 : -1; l.rotation.x = r.fly ? .35 + Math.sin(t * 4 + i) * .1 : Math.sin(r.ph) * .55 * walk * s; });
-  r.arms.forEach((a, i) => { const s = i ? 1 : -1; a.rotation.x = -p.arm * (r.soft ? 1.1 : 1.5) + Math.sin(t * 2.6 + i) * .06 + Math.sin(r.ph) * .3 * walk * -s; a.rotation.z = p.arm * .35 * s; });
-  if (r.head) r.head.rotation.x = -p.lean * .6 + Math.sin(t * 2.6) * .03; if (r.jaw) r.jaw.rotation.x = p.jaw * .5;
+  r.arms.forEach((a, i) => { const s = i % 2 ? 1 : -1; a.rotation.x = -p.arm * (r.soft ? 1.1 : 1.5) + Math.sin(t * 2.6 + i) * .06 + Math.sin(r.ph) * .3 * walk * -s; a.rotation.z = p.arm * .35 * s; });
+  if (r.head) r.head.rotation.x = -p.lean * .6 + Math.sin(t * 2.6) * .03; if (r.jaw) r.jaw.rotation.x = p.jaw * .5; if (r.grin) r.grin.scale.y = 1 + p.jaw * .3 + Math.sin(t * 5) * .03;
   r.wings.forEach(w => { const s = w.userData.s, fl = Math.sin(t * (7 + p.wing * 4)) * .38; w.rotation.set(0, (.3 - fl * .5 - p.wing * .3) * s, (fl * .45 + p.wing * .2) * s); });
   if (r.tail) r.tail.rotation.y = Math.sin(t * 2.2) * .22 + clamp((r.lag || 0) * 6, -.9, .9); if (r.scarf) { r.scarf.rotation.y = Math.sin(t * 3.1) * .25; r.scarf.rotation.x = Math.sin(t * 4.3) * .12 - walk * .25; } if (r.orbit) r.orbit.rotation.y = t * 1.6;
   if (r.leaves) r.leaves.forEach((l, i) => { l.rotation.x = Math.sin(t * 2.4 + i) * .07 + clamp((r.lag || 0) * (i - 4) * .5, -.4, .4) + p.arm * .3 - p.lean * .4; });

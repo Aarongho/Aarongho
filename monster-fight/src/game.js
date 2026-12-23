@@ -70,8 +70,8 @@ function newGame(seed) {
   for (const k in CTL) Object.assign(CTL[k], { x: 0, y: 0, want: null, mega: false });
   const mk = (side, x, y, a) => { const id = TEAM[side], name = NAMES[id], moves = MON[id].moves; return {
     id, side, name, x, y, vx: Math.cos(a), vy: Math.sin(a), hp: CFG.hp[id], max: CFG.hp[id], shown: CFG.hp[id], moves,
-    move: null, wait: 1, cd: {}, last: '', stage: 0, shield: 0, shieldHit: 0, protN: 0, recharge: 0, confuse: 0, flinch: 0,
-    kx: 0, ky: 0, flash: 0, punch: 0, spdMul: 1, dead: false, dealt: 0, mega: false, canMega: false, mt: 0, regen: 0, thorn: 0, dstage: 0,
+    move: null, wait: 1, cd: {}, last: '', st: { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 }, poison: 0, ptick: 0, shield: 0, shieldHit: 0, protN: 0, recharge: 0, confuse: 0, flinch: 0,
+    kx: 0, ky: 0, flash: 0, punch: 0, spdMul: 1, dead: false, dealt: 0, mega: false, canMega: false, mt: 0, regen: 0, thorn: 0,
   }; };
   const r = mulberry(seed * 7919 + 13);
   G = {
@@ -92,17 +92,24 @@ function burst(x, y, n, sp, o) { for (let i = 0; i < n; i++) { const a = vr(0, T
 function ring(x, y, r0, r1, life, col, w = 14) { G.rings.push({ x, y, r0, r1, life, col, w, t: 0 }); }
 function text(x, y, s, col, size = 54) { G.texts.push({ x: clamp(x, 20 + String(s).length * size * .29, S - 20 - String(s).length * size * .29), y: clamp(y, 70, S - 30), s, col, size, t: 0 }); }
 
-function hurt(o, src, bp, type) {
+/* Stat stage seperti di game aslinya: mulai 0, minimal -6, maksimal +6. +1 = x1.5, +2 = x2, +6 = x4, -1 = x0.67, -6 = x0.25 */
+const STAT = { atk: 'ATK', def: 'DEF', spa: 'SP.ATK', spd: 'SP.DEF', spe: 'SPEED' }, stMul = s => s >= 0 ? (2 + s) / 2 : 2 / (2 - s), up = f => Object.values(f.st).some(v => v > 0);
+function boost(f, stat, n, quiet) {
+  const was = f.st[stat], now = clamp(was + n, -6, 6); f.st[stat] = now; if (quiet) return now !== was;
+  if (now === was) text(f.x, f.y - 130, STAT[stat] + (n > 0 ? ' MAX!' : ' MIN!'), '#d7d2c2', 52);
+  else { text(f.x, f.y + (n > 0 ? -130 : 205), STAT[stat] + ' ' + (n > 0 ? '+' : '-') + Math.abs(now - was), n > 0 ? '#ffd34d' : '#8fd0f5', 62); snd(n > 0 ? 'boost' : 'fail'); say(nm(f) + "'s " + STAT[stat] + (n > 0 ? ' rose' : ' fell') + (Math.abs(n) > 1 ? ' sharply!' : '!')); }
+  return now !== was;
+}
+function hurt(o, src, bp, type, phys) { // phys: serangan fisik (ATK lawan DEF), selain itu SP.ATK lawan SP.DEF
   if (o.dead || G.phase !== 'fight') return false;
   if (o.shield > 0 && src !== o) {
     o.shieldHit = 1; text(o.x, o.y - 130, 'BLOCKED!', '#bff6ff', 58); snd('block'); G.shake = Math.max(G.shake, 10);
     ring(o.x, o.y, 120, 260, .4, '#9ef0ff', 10); burst(o.x, o.y, 18, 700, { col: '#c9fbff', k: 'spark', size: 16 });
-    if (o.mega && o.thorn <= 0) { o.thorn = .8; burst(o.x, o.y, 16, 900, { col: '#7be05a', k: 'spark', size: 34, life: .5 }); burst(src.x, src.y, 10, 600, { col: '#7be05a', k: 'spark', size: 26 }); hurt(src, o, 40, 'Normal'); }
+    if (o.mega && o.thorn <= 0) { o.thorn = .8; burst(o.x, o.y, 16, 900, { col: '#7be05a', k: 'spark', size: 34, life: .5 }); burst(src.x, src.y, 10, 600, { col: '#7be05a', k: 'spark', size: 26 }); hurt(src, o, 40, 'Normal', true); }
     return false;
   }
-  const mul = s => s >= 0 ? (2 + s) / 2 : 2 / (2 - s);
   const e = eff(type, o); if (e === 0) { text(o.x, o.y - 120, 'NO EFFECT', '#d7d2c2', 52); return false; }
-  const d = Math.max(1, Math.round(bp * e * (.85 + .15 * G.rnd()) * mul(src.stage) / mul(src === o ? 0 : o.stage + o.dstage)));
+  const d = Math.max(1, Math.round(bp * e * (.85 + .15 * G.rnd()) * stMul(src.st[phys ? 'atk' : 'spa']) / stMul(o.st[phys ? 'def' : 'spd'])));
   o.hp = Math.max(0, o.hp - d); o.flash = 1; o.punch = 1; if (src !== o) src.dealt += d;
   if (e > 1) { text(o.x, o.y + 140, 'SUPER EFFECTIVE!', '#ff9a3c', 56); G.shake = Math.max(G.shake, 20); }
   if (e < 1) text(o.x, o.y + 140, 'NOT VERY EFFECTIVE', '#b9cbd6', 42);
@@ -194,7 +201,7 @@ const DO = {
     m.stage = 'dash'; m.ang += angDiff(m.ang, a) * .3; f.vx = Math.cos(m.ang); f.vy = Math.sin(m.ang); f.spdMul = 4.6;
     part({ x: f.x, y: f.y, k: 'ghost', id: f.id, size: CFG.radius, life: .22 });
     if (Math.hypot(o.x - f.x, o.y - f.y) < CFG.radius * 2 + 14) {
-      snd('claw'); const ok = hurt(o, f, mv(f, 'dragonclaw').bp, MOVES.dragonclaw.type); G.shots.push({ k: 'slash', x: o.x, y: o.y, a: m.ang, t: 0, ok });
+      snd('claw'); const ok = hurt(o, f, mv(f, 'dragonclaw').bp, MOVES.dragonclaw.type, true); G.shots.push({ k: 'slash', x: o.x, y: o.y, a: m.ang, t: 0, ok });
       f.kx = -Math.cos(a) * 700; f.ky = -Math.sin(a) * 700; f.vx *= -1; f.vy *= -1; if (ok) { o.kx = Math.cos(a) * 900; o.ky = Math.sin(a) * 900; burst(o.x, o.y, 22, 800, { col: '#8f9aff', k: 'spark', size: 22 }); }
       if (f.mega && !m.twice) { m.twice = 1; m.t = 0; m.s = 0; return false; }
       return true;
@@ -217,7 +224,7 @@ const DO = {
     f.spdMul = .35;
     while (m.n < m.cnt && m.t > .75 + m.n * .16) { const r = m.rocks[m.n++]; r.held = false; r.a = Math.atan2(o.y - r.y, o.x - r.x); r.sp = 700; snd('throw'); }
     if (m.t > 1.2 + m.cnt * .16) {
-      if (G.rnd() < (f.mega ? .3 : .1)) { f.stage = Math.min(6, f.stage + 1); text(f.x, f.y - 130, 'ALL STATS UP!', '#ffd34d', 62); snd('boost'); ring(f.x, f.y, 30, 260, .6, '#ffd34d', 18); say(nm(f) + "'s stats all rose!"); }
+      if (G.rnd() < (f.mega ? .3 : .1)) { for (const k in f.st) boost(f, k, 1, true); text(f.x, f.y - 130, 'ALL STATS UP!', '#ffd34d', 62); snd('boost'); ring(f.x, f.y, 30, 260, .6, '#ffd34d', 18); say(nm(f) + "'s stats all rose!"); }
       return true;
     }
   },
@@ -271,7 +278,7 @@ Object.assign(DO, {
         m.stage = 'flash'; m.fired = 1; snd('flash'); G.flash = .7; G.flashCol = '#ffffff'; m.ang = Math.atan2(o.y - f.y, o.x - f.x); f.kx -= Math.cos(m.ang) * 260; f.ky -= Math.sin(m.ang) * 260;
         if (hurt(o, f, mv(f, 'flashcannon').bp, 'Steel')) {
           o.kx += Math.cos(m.ang) * 620; o.ky += Math.sin(m.ang) * 620; burst(o.x, o.y, 30, 1000, { col: '#eaf6ff', k: 'spark', size: 28 });
-          if (!o.dead && G.rnd() < (f.mega ? .3 : .1) && o.dstage > -3) { o.dstage--; text(o.x, o.y + 205, 'DEF DOWN!', '#8fd0f5', 58); snd('fail'); }
+          if (!o.dead && G.rnd() < (f.mega ? .3 : .1) ) boost(o, 'spd', -1);
         }
       }
       m.k = (m.u - wind) / shot;
@@ -315,7 +322,7 @@ function start(f, id) {
   const p = Math.hypot(f.vx, f.vy) || 1; f.vx /= p; f.vy /= p;
 }
 function pick(f, table) { // [id, bobot]
-  const l = table.map(([id, w]) => [id, f.cd[id] > 0 ? 0 : w * (f.last === id ? .35 : 1)]); let s = l.reduce((a, b) => a + b[1], 0) * G.rnd();
+  const l = table.map(([id, w]) => [id, f.cd[id] > 0 || MOVES[id].bp && eff(MOVES[id].type, foe(f)) === 0 ? 0 : w * (f.last === id ? .35 : 1)]); let s = l.reduce((a, b) => a + b[1], 0) * G.rnd();
   for (const [id, w] of l) { if (w > 0 && (s -= w) <= 0) return id; } return null;
 }
 function think(f, o) {
@@ -325,7 +332,7 @@ function think(f, o) {
     ['solarbeam', G.weather === 'sun' ? 6 : o.recharge > 0 ? 5 : 3],
     ['petaldance', d < 480 ? 3.4 : 2]]);
   if (f.id === 'T') return pick(f, [['hydrocannon', o.recharge > 0 ? 5 : 2.6], ['darkpulse', o.move && o.move.stage === 'charge' ? 5 : 2.4], ['aurasphere', 2.2], ['flashcannon', 2.2]].map(([id, w]) => [id, w * (.4 + .6 * eff(MOVES[id].type, o))]));
-  return pick(f, [['blastburn', o.hp <= 150 ? 6 : 2.6], ['dragonclaw', d < 520 ? 3 : 2], ['airslash', o.move && o.move.stage === 'charge' ? 5 : 2.4], ['ancientpower', f.stage ? 1 : 1.8]]);
+  return pick(f, [['blastburn', o.hp <= 150 ? 6 : 2.6], ['dragonclaw', d < 520 ? 3 : 2], ['airslash', o.move && o.move.stage === 'charge' ? 5 : 2.4], ['ancientpower', f.st.spa ? 1 : 1.8]]);
 }
 function reflexProtect(f, o) { // prioritas +4: boleh memotong antrian
   if (!f.moves.includes('protect') || f.move || f.flinch > 0 || f.shield > 0 || f.cd.protect > 0) return false;
@@ -339,17 +346,18 @@ function stepFighter(f, o) {
   if (f.regen > 0) { f.regen -= DT; if (G.f % 30 === 0 && f.hp < f.max) { f.hp = Math.min(f.max, f.hp + 12); text(f.x + 80, f.y - 80, '+12', '#8dff6a', 40); } }
   if (f.mega && G.f % 5 === 0) { const a = vr(0, TAU); part({ x: f.x + Math.cos(a) * 105, y: f.y + Math.sin(a) * 105, vy: -110, col: RAIN[G.vr() * 6 | 0], k: 'glow', size: vr(9, 16), life: .7 }); }
   f.spdMul = 1; f.flash = Math.max(0, f.flash - DT * 5); f.punch = Math.max(0, f.punch - DT * 4); f.shieldHit = Math.max(0, f.shieldHit - DT * 4);
+  if (f.poison > 0) { f.poison -= DT; f.ptick += DT; if (G.f % 9 === 0) part({ x: f.x + vr(-70, 70), y: f.y + vr(-50, 50), col: '#b25be0', k: 'dot', size: vr(9, 17), life: .7 }); if (f.ptick >= CFG.turn) { f.ptick = 0; const d = Math.round(f.max / 16); f.hp = Math.max(0, f.hp - d); text(f.x, f.y - 120, '-' + d, '#d58bff', 54); snd('poison'); if (f.hp <= 0) { ko(f, o); return; } } }
   f.shield = Math.max(0, f.shield - DT); f.confuse = Math.max(0, f.confuse - DT); f.shown += (f.hp - f.shown) * .06;
   if (f.flinch > 0) { f.flinch -= DT; f.spdMul = .1; }
   else if (f.recharge > 0) { f.recharge -= DT; f.spdMul = 0; if (f.recharge <= 0) f.wait = .15; }
-  else if (f.move) { const m = f.move; m.t += DT; if (DO[m.id](f, o, m)) { if (G.phase === 'fight') { f.move = null; f.wait = m.id === 'protect' ? .25 : CFG.tempo[f.id] * CFG.turn * (.35 + .25 * G.rnd()) / (f.stage ? 1.5 : 1); } } }
+  else if (f.move) { const m = f.move; m.t += DT; if (DO[m.id](f, o, m)) { if (G.phase === 'fight') { f.move = null; f.wait = m.id === 'protect' ? .25 : CFG.tempo[f.id] * CFG.turn * (.35 + .25 * G.rnd()) / stMul(f.st.spe); } } }
   else {
     f.wait -= DT;
     const w = c.human && c.want && G.t - c.wantT < .6 && !(f.cd[c.want] > 0) ? c.want : null;
     if (c.human ? w === 'protect' : reflexProtect(f, o)) { c.want = null; start(f, 'protect'); }
     else if (f.wait <= 0 && (w || !c.human)) {
       c.want = null;
-      if (f.confuse > 0 && G.rnd() < 1 / 3) { say(nm(f) + ' hurt itself in confusion!'); snd('confuse'); hurt(f, f, 40); burst(f.x, f.y, 14, 500, { col: '#ffe25e', k: 'star', size: 22 }); f.wait = CFG.turn * .7; }
+      if (f.confuse > 0 && G.rnd() < 1 / 3) { say(nm(f) + ' hurt itself in confusion!'); snd('confuse'); hurt(f, f, 40, null, true); burst(f.x, f.y, 14, 500, { col: '#ffe25e', k: 'star', size: 22 }); f.wait = CFG.turn * .7; }
       else { const id = w || think(f, o); if (id) start(f, id); else f.wait = .3; }
     }
   }
@@ -359,7 +367,7 @@ function stepFighter(f, o) {
   move(f);
 }
 function move(f) {
-  const sp = CFG.speed[f.id] * f.spdMul * (1 + f.stage * .3), r = CFG.radius;
+  const sp = CFG.speed[f.id] * f.spdMul * clamp(stMul(f.st.spe), .4, 2.2), r = CFG.radius;
   f.x += (f.vx * sp + f.kx) * DT; f.y += (f.vy * sp + f.ky) * DT; f.kx *= .92; f.ky *= .92;
   let b = 0;
   if (f.x < r) { f.x = r; f.vx = Math.abs(f.vx); f.kx = Math.abs(f.kx); b = 1; } if (f.x > S - r) { f.x = S - r; f.vx = -Math.abs(f.vx); f.kx = -Math.abs(f.kx); b = 1; }
@@ -372,6 +380,7 @@ function collide(a, b) {
   const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
   if (rv < 0) { a.vx += rv * nx; a.vy += rv * ny; b.vx -= rv * nx; b.vy -= rv * ny; for (const f of [a, b]) { const p = Math.hypot(f.vx, f.vy); if (p < .05) { f.vx = f === a ? -nx : nx; f.vy = f === a ? -ny : ny; } else { f.vx /= p; f.vy /= p; } } snd('bump'); burst((a.x + b.x) / 2, (a.y + b.y) / 2, 6, 380, { k: 'spark', col: '#fff6e0', size: 14, life: .3 }); }
 }
+const SHOT = {}; // jenis tembakan tambahan, lihat ghost.js
 function stepShots() {
   for (const s of [...G.shots]) {
     s.t += DT;
@@ -416,7 +425,8 @@ function stepShots() {
       const near = Math.hypot(s.o.x - s.x, s.o.y - s.y) < CFG.radius + 44;
       if (near && !s.grp.hit && !s.grp.miss) { s.grp.hit = true; s.dead = 1; splash(s.o.x, s.o.y, 1); if (hurt(s.o, s.f, mv(s.f, 'hydrocannon').bp, 'Water')) { s.o.kx += Math.cos(s.a) * 1500; s.o.ky += Math.sin(s.a) * 1500; } }
       else if (s.x < 0 || s.y < 0 || s.x > S || s.y > S) { s.dead = 1; splash(clamp(s.x, 0, S), clamp(s.y, 0, S), s.main ? .7 : .35); if (s.main && s.grp.miss) text(s.o.x, s.o.y - 130, 'MISS!', '#e9f6ff', 80); }
-    } else if (s.k === 'splash') { if (s.t > .6) s.dead = 1; }
+    } else if (SHOT[s.k]) SHOT[s.k](s);
+    else if (s.k === 'splash') { if (s.t > .6) s.dead = 1; }
     else if (s.k === 'slash') { if (s.t > .4) s.dead = 1; } else if (s.k === 'boom') { if (s.t > .9) s.dead = 1; }
   }
   G.shots = G.shots.filter(s => !s.dead);
@@ -535,7 +545,7 @@ function ball(f, x, y, r) {
 }
 function drawFighter(f) {
   const { x, y } = f, r = CFG.radius, m = f.move, t = G.f / 60;
-  if (f.stage > 0) { X.globalAlpha = .7; X.strokeStyle = '#ffd34d'; X.lineWidth = 7; X.setLineDash([26, 18]); X.lineDashOffset = -G.f * 2; circ(x, y, r + 17); X.stroke(); X.setLineDash([]); X.globalAlpha = 1; }
+  if (up(f)) { X.globalAlpha = .7; X.strokeStyle = '#ffd34d'; X.lineWidth = 7; X.setLineDash([26, 18]); X.lineDashOffset = -G.f * 2; circ(x, y, r + 17); X.stroke(); X.setLineDash([]); X.globalAlpha = 1; }
   if (m && m.id === 'solarbeam' && m.stage !== 'fire') { const k = m.stage === 'aim' ? 1 : m.k; X.globalCompositeOperation = 'lighter'; const q = r * (1.3 + 1.5 * k) + Math.sin(t * 30) * 8; X.globalAlpha = .75; X.drawImage(glow('#d2ff3c'), x - q, y - q, q * 2, q * 2); X.globalAlpha = 1; X.globalCompositeOperation = 'source-over'; }
   if (m && m.id === 'synthesis') { X.globalAlpha = .3 * Math.sin(clamp(m.t / 1.35, 0, 1) * 3.14); X.fillStyle = '#f2ffa0'; X.beginPath(); X.moveTo(x - 60, 0); X.lineTo(x + 60, 0); X.lineTo(x + 150, y + 80); X.lineTo(x - 150, y + 80); X.fill(); X.globalAlpha = 1; }
   if (f.mega) { X.globalCompositeOperation = 'lighter'; X.globalAlpha = .45 + .15 * Math.sin(t * 6); X.drawImage(glow(MON[f.id].glow), x - 190, y - 190, 380, 380); X.globalAlpha = 1; X.globalCompositeOperation = 'source-over'; }
@@ -721,6 +731,10 @@ function synth(ac, out) {
     auracharge(t) { tone(t, 180, 620, .6, .14, 'sine', .4); tone(t, 270, 930, .6, .07, 'triangle', .4); }, aurathrow(t) { tone(t, 700, 220, .35, .2, 'sine'); noise(t, 900, 3000, .25, .15, 'bandpass'); }, aurahit(t) { tone(t, 520, 60, .45, .35, 'sine'); arp(t, [79, 86], .04, .25, .08, 'triangle'); },
     dark(t) { tone(t, 110, 48, 1.1, .3, 'sawtooth', .2); noise(t, 250, 1400, 1.2, .4, 'bandpass', .35, 2); noise(t + .4, 1400, 400, .7, .3, 'bandpass', .05, 2); },
     hydrocharge(t) { noise(t, 300, 2600, .75, .26, 'bandpass', .55, 2); tone(t, 80, 420, .75, .14, 'sine', .5); }, hydro(t) { tone(t, 190, 34, .5, .6, 'sine'); noise(t, 5000, 600, .6, .55, 'lowpass'); }, splash(t, b) { noise(t, 7000, 350, .5 + b * .6, .3 + b * .4); tone(t, 120, 30, .3 + b * .4, .5 * b, 'sine'); },
+    shadow(t) { tone(t, 320, 70, .6, .2, 'sine', .3); tone(t, 335, 74, .6, .12, 'triangle', .3); noise(t, 500, 2200, .55, .16, 'bandpass', .4, 4); }, shadowthrow(t) { tone(t, 480, 90, .5, .24, 'sine'); noise(t, 2600, 300, .4, .22, 'bandpass', .02, 2); }, shadowhit(t) { tone(t, 210, 30, .7, .45, 'sine'); noise(t, 2200, 120, .5, .4); tone(t, 880, 233, .6, .08, 'triangle'); },
+    sludge(t) { for (let i = 0; i < 9; i++) tone(t + i * .07, 130 + (i * 53) % 170, 320 + (i * 71) % 200, .08, .13, 'sine'); noise(t + .35, 260, 1100, .9, .5, 'lowpass', .25); }, poison(t) { tone(t, 240, 420, .09, .13, 'sine'); tone(t + .1, 200, 380, .09, .11, 'sine'); },
+    focus(t) { tone(t, 90, 760, .85, .16, 'sawtooth', .6); noise(t, 300, 5200, .85, .16, 'bandpass', .7, 3); }, focusthrow(t) { tone(t, 260, 60, .5, .4, 'sine'); noise(t, 3200, 500, .4, .3); }, focushit(t) { tone(t, 150, 24, 1, .7, 'sine'); noise(t, 7000, 120, .9, .6); arp(t, [64, 71, 76, 83], .03, .3, .07, 'sawtooth'); },
+    plot(t) { [45, 48, 51, 54].forEach((n, i) => tone(t + i * .16, hz(n), hz(n), .4, .12, 'triangle')); arp(t + .7, [57, 63, 69, 75, 81], .05, .25, .1); noise(t, 200, 1800, .9, .16, 'bandpass', .6, 5); },
     ready(t) { arp(t, [76, 80, 83], .06, .2, .1); },
     megacharge(t) { tone(t, 70, 1100, 1.7, .13, 'sawtooth', 1.3); noise(t, 300, 7000, 1.7, .16, 'bandpass', 1.3, 3); for (let i = 0; i < 20; i++) tone(t + i * .085, hz(57 + [0, 4, 7, 11, 14][i % 5] + (i / 5 | 0) * 4), hz(57 + [0, 4, 7, 11, 14][i % 5] + (i / 5 | 0) * 4), .12, .07, 'triangle'); },
     megaburst(t) { tone(t, 120, 24, 1.2, .7, 'sine'); noise(t, 8000, 150, 1.1, .6); [52, 64, 68, 71, 76, 83].forEach(n => tone(t + .03, hz(n), hz(n), 1.1, .07, 'sawtooth')); arp(t + .1, [76, 80, 83, 88, 92, 95], .06, .35, .08, 'triangle'); },

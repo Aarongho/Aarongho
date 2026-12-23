@@ -37,5 +37,5 @@ function dropFighter(id, keep) {
 }
 const thinkOwn = think; think = function (f, o) { // AI untuk fighter custom: pilih jurus menurut kekuatan, tipe, dan keadaan
   if (!MON[f.id].custom) return thinkOwn(f, o); const low = 1 - f.hp / f.max;
-  return pick(f, f.moves.filter(m => m !== 'protect').map(m => [m, m === 'synthesis' ? (low > .35 ? 5 * low : .05) : (1.4 + MOVES[m].bp / 90) * (.3 + .7 * eff(MOVES[m].type, o)) * (o.recharge > 0 && MOVES[m].bp >= 120 ? 2 : 1)]));
+  return pick(f, f.moves.filter(m => m !== 'protect').map(m => [m, m === 'synthesis' ? (low > .35 ? 5 * low : .05) : m === 'nastyplot' ? (f.st.spa < 4 ? 1.6 : .05) : (1.4 + MOVES[m].bp / 90) * (.3 + .7 * eff(MOVES[m].type, o)) * (o.recharge > 0 && MOVES[m].bp >= 120 ? 2 : 1)]));
 };
