@@ -75,9 +75,9 @@ const BUILD = { // desain orisinal
   },
   /* ---- Turtleguy: ksatria laut, cangkang karang dan meriam keong ---- */
   T(k, mega) {
-    const C = mega ? '#1fae9a' : '#45c4a0', SH = mega ? '#1d2f6b' : '#2f4a8f', GO = '#f2c14a', CO = mega ? '#ff4f7a' : '#ff7f6a', Y = '#eafbd8', CR = '#7ff2ff', g = new T3.Group(), body = k.grp(g), r = { g, body, legs: [], wings: [], arms: [], fly: 0 };
+    const C = mega ? '#ffab1f' : '#ffcb45', SH = mega ? '#0b4a4c' : '#12706c', GO = '#fff1d0', CO = mega ? '#d81f7a' : '#f0468f', Y = '#fff8e2', CR = '#7ff2ff', g = new T3.Group(), body = k.grp(g), r = { g, body, legs: [], wings: [], arms: [], fly: 0 };
     k.loft(body, [[0, .36, 0, .2], [0, .5, 0, .46, .38], [0, .85, 0, .52, .42], [0, 1.18, 0, .46, .38], [0, 1.36, .02, .22]], C, { seg: 18 });
-    k.loft(body, [[0, .46, .16, .16], [0, .62, .24, .34, .2], [0, .88, .26, .4, .23], [0, 1.14, .22, .32, .2], [0, 1.28, .14, .12]], Y, { seg: 14 }); k.loft(body, [[0, .52, .43, .015], [0, .86, .52, .02], [0, 1.2, .4, .015]], '#9ecb9a', { seg: 6, line: false, up: [1, 0, 0] });
+    k.loft(body, [[0, .46, .16, .16], [0, .62, .24, .34, .2], [0, .88, .26, .4, .23], [0, 1.14, .22, .32, .2], [0, 1.28, .14, .12]], Y, { seg: 14 }); k.loft(body, [[0, .52, .43, .015], [0, .86, .52, .02], [0, 1.2, .4, .015]], '#e0b868', { seg: 6, line: false, up: [1, 0, 0] });
     const sh = k.grp(body, 0, .92, -.16); k.ell(sh, 0, 0, -.12, .66, .68, .46, SH); const rim = new T3.TorusGeometry(.63, .075, 10, 36); k.add(sh, rim, GO);
     const n = mega ? 9 : 6; for (let i = 0; i < n; i++) { const a = i / n * TAU + .5, q = i % 2 ? .3 : .42, x = Math.cos(a) * q, y = Math.sin(a) * q; k.cone(sh, x, y, -.4, .1, (mega ? .62 : .32) * (i % 2 ? 1 : .8), i % 2 ? CR : CO, [-1.57 + y * .9, 0, -x * 1.1], { seg: 6, glow: i % 2 ? .55 : .1 }); } k.cone(sh, 0, 0, -.48, .15, mega ? .8 : .42, CR, [-1.57, 0, 0], { seg: 6, glow: .55 });
     const head = r.head = k.grp(body, 0, 1.52, .12); k.loft(body, [[0, 1.2, .02, .2], [0, 1.45, .08, .17], [0, 1.6, .1, .15]], C); k.ell(head, 0, .14, .04, .3, .28, .33, C); k.loft(head, [[0, .08, .16, .22, .17], [0, .05, .36, .13, .12], [0, -.02, .47, .03, .06]], GO, { up: [0, 1, 0], seg: 12 });
