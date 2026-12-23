@@ -1,0 +1,18 @@
+{
+  "name": "monster-clash-3d",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "3D monster arena: AI vs AI or playable, with custom GLB fighters",
+  "scripts": {
+    "start": "node server.mjs",
+    "build": "node build.mjs",
+    "render": "node render3d.mjs",
+    "balance": "node sim.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.0",
+    "fflate": "^0.8.2",
+    "three": "0.188.0"
+  }
+}

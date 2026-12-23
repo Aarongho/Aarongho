@@ -101,13 +101,14 @@ function makeRig(id, mega) {
 }
 /* Terapkan pose. t: detik, walk: 0..1 */
 function animRig(r, t, walk) {
+  if (r.mixer) { const a = r.acts, hit = a.hit ? clamp((Math.abs(r.pose.arm) - .5) * 2, 0, 1) : 0, w = a.walk ? walk * (1 - hit) : 0; r.mixer.setTime(t); a.idle.setEffectiveWeight(1 - hit - w); if (a.walk) a.walk.setEffectiveWeight(w); if (a.hit) a.hit.setEffectiveWeight(hit); r.mixer.setTime(t); }
   const p = r.pose, b = r.body, br = Math.sin(t * 2.6) * .5 + .5; r.g.rotation.y = r.yaw;
-  b.rotation.set(p.lean, 0, p.roll + Math.sin(r.ph) * .05 * walk); b.position.set(0, p.y + (r.fly ? r.fly + Math.sin(t * 5.2) * .07 : Math.abs(Math.sin(r.ph)) * .09 * walk), p.back); b.scale.set(1 / Math.sqrt(p.sq), p.sq * (1 + br * .015), 1 / Math.sqrt(p.sq));
+  b.rotation.set(p.lean, 0, p.roll + Math.sin(r.ph) * (r.rigid ? .16 : .05) * walk); b.position.set(0, p.y + (r.fly ? r.fly + Math.sin(t * 5.2) * .07 : Math.abs(Math.sin(r.ph)) * (r.rigid ? .3 : .09) * walk), p.back); b.scale.set(1 / Math.sqrt(p.sq), p.sq * (1 + br * .015), 1 / Math.sqrt(p.sq));
   r.legs.forEach((l, i) => { const s = r.legs.length === 4 ? (i % 2 ^ i >> 1 ? 1 : -1) : i ? 1 : -1; l.rotation.x = r.fly ? .35 + Math.sin(t * 4 + i) * .1 : Math.sin(r.ph) * .55 * walk * s; });
-  r.arms.forEach((a, i) => { const s = i ? 1 : -1; a.rotation.x = -p.arm * 1.5 + Math.sin(t * 2.6 + i) * .06 + Math.sin(r.ph) * .3 * walk * -s; a.rotation.z = p.arm * .35 * s; });
+  r.arms.forEach((a, i) => { const s = i ? 1 : -1; a.rotation.x = -p.arm * (r.soft ? 1.1 : 1.5) + Math.sin(t * 2.6 + i) * .06 + Math.sin(r.ph) * .3 * walk * -s; a.rotation.z = p.arm * .35 * s; });
   if (r.head) r.head.rotation.x = -p.lean * .6 + Math.sin(t * 2.6) * .03; if (r.jaw) r.jaw.rotation.x = p.jaw * .5;
   r.wings.forEach(w => { const s = w.userData.s, fl = Math.sin(t * (7 + p.wing * 4)) * .38; w.rotation.set(0, (.3 - fl * .5 - p.wing * .3) * s, (fl * .45 + p.wing * .2) * s); });
-  if (r.tail) r.tail.rotation.y = Math.sin(t * 2.2) * .22; if (r.scarf) { r.scarf.rotation.y = Math.sin(t * 3.1) * .25; r.scarf.rotation.x = Math.sin(t * 4.3) * .12 - walk * .25; } if (r.orbit) r.orbit.rotation.y = t * 1.6;
-  if (r.leaves) r.leaves.forEach((l, i) => { l.rotation.x = Math.sin(t * 2.4 + i) * .07 + p.arm * .3 - p.lean * .4; });
+  if (r.tail) r.tail.rotation.y = Math.sin(t * 2.2) * .22 + clamp((r.lag || 0) * 6, -.9, .9); if (r.scarf) { r.scarf.rotation.y = Math.sin(t * 3.1) * .25; r.scarf.rotation.x = Math.sin(t * 4.3) * .12 - walk * .25; } if (r.orbit) r.orbit.rotation.y = t * 1.6;
+  if (r.leaves) r.leaves.forEach((l, i) => { l.rotation.x = Math.sin(t * 2.4 + i) * .07 + clamp((r.lag || 0) * (i - 4) * .5, -.4, .4) + p.arm * .3 - p.lean * .4; });
 }
 function tintRig(r, col, k) { const c = new T3.Color(col); for (const m of r.mats) m.emissive.copy(m.userData.base).multiplyScalar(m.userData.glow).lerp(c, k); }
